@@ -1,161 +1,105 @@
 <?php
 /**
- * Admin template: commission overview
+ * Admin template: sales fees
  */
 defined( 'ABSPATH' ) || exit;
 
-$stats = \SK\Modules\Payments\Commission\Generator::get_stats();
-$rate  = \SK\Modules\Payments\Commission\Generator::get_rate();
+use SK\Core\Vendor\Suspension;
+use SK\Modules\Payments\Commission\Generator;
 
 global $wpdb;
-$table = $wpdb->prefix . 'sk_commissions';
-$table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
 
-// Filters.
-$filter_status = isset( $_GET['status'] ) ? sanitize_text_field( wp_unslash( $_GET['status'] ) ) : '';
+$stats    = Generator::get_stats();
 $page_url = admin_url( 'admin.php?page=sk-commissions' );
+$filter   = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
+$filters  = [ '' => 'Alle', 'pending' => 'Offen', 'paid' => 'Bezahlt', 'waived' => 'Erlassen' ];
 
-$commissions = [];
-if ( $table_exists ) {
-    $where = [ '1=1' ];
-    $args  = [];
+$rows = $wpdb->get_results( $wpdb->prepare(
+    'SELECT c.*, p.product_id, p.context, p.status AS payment_status
+     FROM ' . Generator::table() . " c
+     LEFT JOIN {$wpdb->prefix}sk_lightning_payments p ON p.payment_hash = c.payment_hash
+     WHERE ( %s = '' OR c.status = %s )
+     ORDER BY c.created_at DESC LIMIT 100",
+    $filter,
+    $filter
+) );
 
-    if ( $filter_status ) {
-        $where[] = 'c.status = %s';
-        $args[]  = $filter_status;
-    }
-
-    $where_sql = implode( ' AND ', $where );
-
-    if ( ! empty( $args ) ) {
-        $commissions = $wpdb->get_results( $wpdb->prepare(
-            "SELECT c.*, p.product_id, p.context, p.status as payment_status
-             FROM {$table} c
-             LEFT JOIN {$wpdb->prefix}sk_lightning_payments p ON p.payment_hash = c.payment_hash
-             WHERE {$where_sql}
-             ORDER BY c.created_at DESC LIMIT 100",
-            ...$args
-        ) );
-    } else {
-        $commissions = $wpdb->get_results(
-            "SELECT c.*, p.product_id, p.context, p.status as payment_status
-             FROM {$table} c
-             LEFT JOIN {$wpdb->prefix}sk_lightning_payments p ON p.payment_hash = c.payment_hash
-             ORDER BY c.created_at DESC LIMIT 100"
-        );
-    }
-}
-
-$status_badges = [
-    'pending'  => '<span style="color:#d97706;">Ausstehend</span>',
-    'invoiced' => '<span style="color:#3b82f6;">Invoice erstellt</span>',
-    'paid'     => '<span style="color:#16a34a;">Bezahlt</span>',
-    'waived'   => '<span style="color:#9ca3af;">Erlassen</span>',
-];
-
-$payment_status_badges = [
-    'pending'   => '<span style="color:#d97706;">Ausstehend</span>',
-    'confirmed' => '<span style="color:#16a34a;">Bezahlt</span>',
-    'delivered' => '<span style="color:#16a34a;">Erhalten</span>',
-    'expired'   => '<span style="color:#9ca3af;">Abgelaufen</span>',
-    'disputed'  => '<span style="color:#dc2626;">Problem</span>',
+$fee_labels     = [ 'pending' => 'Offen', 'invoiced' => 'Offen', 'paid' => 'Bezahlt', 'waived' => 'Erlassen' ];
+$payment_labels = [ 'confirmed' => 'Bezahlt', 'delivered' => 'Erhalten', 'disputed' => 'Problem — Gebühr ruht', 'refunded' => 'Erstattet — Gebühr ruht' ];
+$cards          = [
+    'Gesamt'        => $stats['total'],
+    'Bezahlt'       => $stats['paid'],
+    'Offen'         => $stats['open'],
+    'Erlassen'      => $stats['waived'],
+    'Sats erhalten' => $stats['paid_sats'],
+    'Sats offen'    => $stats['unpaid_sats'],
 ];
 ?>
 <div class="wrap">
-    <h1>Kommissionen (<?php echo esc_html( $rate ); ?>%)</h1>
+    <h1>Verkaufsgebühren (<?php echo esc_html( Generator::get_rate() ); ?> %)</h1>
 
-    <!-- Stats -->
-    <div class="card" style="max-width:100%;margin-bottom:20px;">
-        <h2>Übersicht</h2>
-        <div style="display:flex;gap:20px;flex-wrap:wrap;">
-            <div style="background:#f0f0f1;padding:12px 20px;border-radius:6px;min-width:140px;">
-                <div style="font-size:28px;font-weight:bold;"><?php echo esc_html( $stats['total'] ); ?></div>
-                <div style="color:#666;">Gesamt</div>
+    <div class="card" style="max-width:100%;margin-bottom:20px;display:flex;gap:30px;flex-wrap:wrap;">
+        <?php foreach ( $cards as $label => $value ) : ?>
+            <div>
+                <div style="font-size:24px;font-weight:bold;"><?php echo esc_html( number_format_i18n( $value ) ); ?></div>
+                <div><?php echo esc_html( $label ); ?></div>
             </div>
-            <div style="background:#f0fdf4;padding:12px 20px;border-radius:6px;min-width:140px;">
-                <div style="font-size:28px;font-weight:bold;color:#16a34a;"><?php echo esc_html( $stats['paid'] ); ?></div>
-                <div style="color:#666;">Bezahlt</div>
-            </div>
-            <div style="background:#eff6ff;padding:12px 20px;border-radius:6px;min-width:140px;">
-                <div style="font-size:28px;font-weight:bold;color:#3b82f6;"><?php echo esc_html( $stats['invoiced'] ); ?></div>
-                <div style="color:#666;">Invoice erstellt</div>
-            </div>
-            <div style="background:#fef3c7;padding:12px 20px;border-radius:6px;min-width:140px;">
-                <div style="font-size:28px;font-weight:bold;color:#d97706;"><?php echo esc_html( $stats['pending'] ); ?></div>
-                <div style="color:#666;">Ausstehend</div>
-            </div>
-            <div style="background:#f0fdf4;padding:12px 20px;border-radius:6px;min-width:140px;">
-                <div style="font-size:28px;font-weight:bold;color:#16a34a;"><?php echo number_format( $stats['paid_sats'], 0, ',', '.' ); ?></div>
-                <div style="color:#666;">Sats erhalten</div>
-            </div>
-            <div style="background:#fef3c7;padding:12px 20px;border-radius:6px;min-width:140px;">
-                <div style="font-size:28px;font-weight:bold;color:#d97706;"><?php echo number_format( $stats['unpaid_sats'], 0, ',', '.' ); ?></div>
-                <div style="color:#666;">Sats offen</div>
-            </div>
-        </div>
+        <?php endforeach; ?>
     </div>
 
-    <!-- Transactions -->
-    <div class="card" style="max-width:100%;">
-        <h2>Transaktionen</h2>
+    <p>
+        <?php foreach ( $filters as $key => $label ) : ?>
+            <a href="<?php echo esc_url( $key ? add_query_arg( 'status', $key, $page_url ) : $page_url ); ?>" class="button <?php echo $filter === $key ? 'button-primary' : ''; ?>"><?php echo esc_html( $label ); ?></a>
+        <?php endforeach; ?>
+    </p>
 
-        <div style="margin-bottom:12px;display:flex;gap:8px;align-items:center;">
-            <strong>Filter:</strong>
-            <a href="<?php echo esc_url( $page_url ); ?>" class="button <?php echo ! $filter_status ? 'button-primary' : ''; ?>">Alle</a>
-            <a href="<?php echo esc_url( add_query_arg( 'status', 'pending', $page_url ) ); ?>" class="button <?php echo $filter_status === 'pending' ? 'button-primary' : ''; ?>">Ausstehend</a>
-            <a href="<?php echo esc_url( add_query_arg( 'status', 'invoiced', $page_url ) ); ?>" class="button <?php echo $filter_status === 'invoiced' ? 'button-primary' : ''; ?>">Invoiced</a>
-            <a href="<?php echo esc_url( add_query_arg( 'status', 'paid', $page_url ) ); ?>" class="button <?php echo $filter_status === 'paid' ? 'button-primary' : ''; ?>">Bezahlt</a>
-        </div>
-
-        <?php if ( empty( $commissions ) ) : ?>
-            <p>Keine Kommissionen gefunden.</p>
-        <?php else : ?>
-            <table class="widefat striped">
-                <thead>
-                    <tr>
-                        <th>Datum</th>
-                        <th>Vendor</th>
-                        <th>Produkt</th>
-                        <th>Typ</th>
-                        <th style="text-align:right;">Zahlung</th>
-                        <th style="text-align:right;">Kommission</th>
-                        <th>Zahlung Status</th>
-                        <th>Kommission Status</th>
-                        <th>Invoice</th>
-                    </tr>
-                </thead>
-                <tbody>
-                <?php foreach ( $commissions as $c ) :
-                    $vendor = get_userdata( $c->vendor_id );
-                    $vendor_name = $vendor ? $vendor->display_name : '#' . $c->vendor_id;
-                    $product = ! empty( $c->product_id ) ? get_the_title( $c->product_id ) : '—';
-                    $type = $c->context === 'onchain' ? 'Onchain' : 'Lightning';
-                    $date = wp_date( 'd.m.Y H:i', strtotime( $c->created_at ) );
+    <?php if ( ! $rows ) : ?>
+        <p>Keine Gebühren gefunden.</p>
+    <?php else : ?>
+        <table class="widefat striped">
+            <thead>
+                <tr>
+                    <th>Datum</th>
+                    <th>Anbieter</th>
+                    <th>Inserat</th>
+                    <th>Verkauf (Sats)</th>
+                    <th>Satz</th>
+                    <th>Gebühr (Sats)</th>
+                    <th>Verkauf</th>
+                    <th>Gebühr</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php foreach ( $rows as $row ) :
+                $user   = get_userdata( $row->vendor_id );
+                $locked = Suspension::is_suspended_by( (int) $row->vendor_id, Suspension::SOURCE_COMMISSION );
                 ?>
-                    <tr>
-                        <td><?php echo esc_html( $date ); ?></td>
-                        <td><?php echo esc_html( $vendor_name ); ?></td>
-                        <td><?php echo esc_html( $product ); ?></td>
-                        <td><?php echo esc_html( $type ); ?></td>
-                        <td style="text-align:right;font-family:monospace;"><?php echo number_format( $c->original_amount_sats, 0, ',', '.' ); ?></td>
-                        <td style="text-align:right;font-family:monospace;font-weight:bold;"><?php echo number_format( $c->commission_sats, 0, ',', '.' ); ?></td>
-                        <td><?php echo $payment_status_badges[ $c->payment_status ] ?? esc_html( $c->payment_status ?? '—' ); ?></td>
-                        <td><?php echo $status_badges[ $c->status ] ?? esc_html( $c->status ); ?></td>
-                        <td>
-                            <?php if ( ! empty( $c->invoice_payment_request ) ) : ?>
-                                <code title="<?php echo esc_attr( $c->invoice_payment_request ); ?>" style="font-size:10px;cursor:pointer;max-width:120px;display:inline-block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
-                                    <?php echo esc_html( substr( $c->invoice_payment_request, 0, 20 ) . '...' ); ?>
-                                </code>
-                            <?php elseif ( $c->status === 'pending' ) : ?>
-                                <em style="color:#9ca3af;">Kein LNDHub</em>
-                            <?php else : ?>
-                                —
-                            <?php endif; ?>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
-    </div>
+                <tr>
+                    <td><?php echo esc_html( mysql2date( 'd.m.Y H:i', $row->created_at ) ); ?></td>
+                    <td>
+                        <a href="<?php echo esc_url( admin_url( 'user-edit.php?user_id=' . (int) $row->vendor_id ) ); ?>"><?php echo esc_html( $user ? $user->display_name : '#' . $row->vendor_id ); ?></a>
+                        <?php echo $locked ? '<strong>(gesperrt)</strong>' : ''; ?>
+                    </td>
+                    <td><?php echo esc_html( $row->product_id ? get_the_title( $row->product_id ) : '—' ); ?></td>
+                    <td><?php echo esc_html( number_format_i18n( $row->original_amount_sats ) ); ?></td>
+                    <td><?php echo esc_html( (float) $row->commission_rate ); ?> %</td>
+                    <td><strong><?php echo esc_html( number_format_i18n( $row->commission_sats ) ); ?></strong></td>
+                    <td><?php echo esc_html( $payment_labels[ $row->payment_status ] ?? ( $row->payment_status ?? '—' ) ); ?></td>
+                    <td><?php echo esc_html( $fee_labels[ $row->status ] ?? $row->status ); ?></td>
+                    <td>
+                        <?php if ( in_array( $row->status, Generator::OPEN_STATES, true ) ) : ?>
+                            <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('Diese Gebühr erlassen?');">
+                                <input type="hidden" name="action" value="sk_commission_waive">
+                                <input type="hidden" name="commission_id" value="<?php echo (int) $row->id; ?>">
+                                <?php wp_nonce_field( 'sk_commission_waive_' . (int) $row->id ); ?>
+                                <button type="submit" class="button button-small">Erlassen</button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
 </div>

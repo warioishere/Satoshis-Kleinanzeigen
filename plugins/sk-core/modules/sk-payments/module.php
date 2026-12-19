@@ -87,8 +87,13 @@ final class Module {
             new Chat\ChatIntegration();
         }
 
-        // Commission system.
+        // Notices settled payments even when nobody has the page open.
+        new Sweep();
+
+        // Sales fee.
         new Commission\Generator();
+        new Commission\Checkout();
+        new Commission\Lockout();
     }
 
     /**
@@ -105,6 +110,8 @@ final class Module {
     }
 
     public function deactivate() {
+        wp_clear_scheduled_hook( Sweep::HOOK );
+        wp_clear_scheduled_hook( 'sk_commission_check' );
         flush_rewrite_rules( true );
     }
 

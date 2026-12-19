@@ -225,6 +225,7 @@ final class Notify {
                 ? add_query_arg( 'chat_id', (int) $payment->chat_id, sk_get_navigation_url( 'vendor-chat' ) )
                 : '',
             'verkaeufe' => sk_get_navigation_url( 'lightning-transactions' ),
+            'gebuehr'   => Commission\Generator::fee_for( (string) $payment->payment_hash ),
         ];
     }
 

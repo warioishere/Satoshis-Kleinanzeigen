@@ -155,6 +155,13 @@ final class FreePack {
         self::assign_free_pack_via_order( $user_id );
     }
 
+    /** Does this user hold a running package other than the free one? */
+    public static function has_paid_pack( int $user_id ): bool {
+        $status = self::get_pack_status( $user_id );
+
+        return $status['has_active'] && self::FREE_PACK_PRODUCT_ID !== $status['pack_id'];
+    }
+
     private static function get_pack_status( int $user_id ): array {
         $pack_id = (int) get_user_meta( $user_id, 'product_package_id', true );
         $raw     = get_user_meta( $user_id, 'product_pack_enddate', true );

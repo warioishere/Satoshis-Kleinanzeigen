@@ -469,6 +469,7 @@
 	margin-bottom: 6px;
 }
 
+.uob-form input[type="email"],
 .uob-form input[type="text"] {
 	width: 100%;
 	box-sizing: border-box;
@@ -482,13 +483,25 @@
 	line-height: 1.3;
 }
 
+.uob-form input[type="email"]:focus,
 .uob-form input[type="text"]:focus {
 	border-color: #f7931a;
 	outline: none;
 }
 
+.uob-form input[type="email"]::placeholder,
 .uob-form input[type="text"]::placeholder {
 	color: #6b7280;
+}
+
+#uob-save-wallet {
+	justify-content: center;
+}
+
+.uob-slide .uob-wallet-ok {
+	color: #5cb85c;
+	font-weight: 600;
+	text-align: center;
 }
 
 .uob-field-hint {

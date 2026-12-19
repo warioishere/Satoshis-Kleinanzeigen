@@ -39,8 +39,13 @@ class Notices {
             <p>Standardmäßig kannst du bis zu <strong><?php echo (int) $free; ?> Inserate kostenlos</strong> einstellen und bearbeiten.
                Wenn du mehr Inserate gleichzeitig online haben möchtest, kannst du uns mit einem
                <a href="<?php echo $abo_url; ?>">Abo</a> unterstützen.</p>
+            <?php if ( sk_module_active( 'sk_payments' ) && \SK\Modules\Payments\Commission\Generator::is_enabled() ) : ?>
+            <p>Inserieren kostet nichts. Erst wenn du etwas verkaufst, fällt eine <strong>Verkaufsgebühr von <?php echo esc_html( str_replace( '.', ',', (string) \SK\Modules\Payments\Commission\Generator::get_rate( get_current_user_id() ) ) ); ?> %</strong> an
+               (höchstens <?php echo esc_html( number_format_i18n( \SK\Modules\Payments\Commission\Generator::get_cap() ) ); ?> Sats pro Verkauf). Damit bezahlen wir Server, Wartung und Entwicklung.</p>
+            <?php else : ?>
             <p>Wir möchten bewusst <strong>keine Verkaufsgebühren</strong> erheben – denn damit würden in vielen Ländern rechtliche KYC-Pflichten greifen.
                Um weiterhin <strong>KYC-frei</strong> zu bleiben und deine <strong>Privatsphäre</strong> zu schützen, finanzieren wir die Plattform über Abos statt über Gebühren.</p>
+            <?php endif; ?>
             <p>So stellen wir sicher, dass SatoshisKleinanzeigen langfristig bestehen bleibt – unabhängig, nutzerfreundlich und mit maximalem Fokus auf Privatsphäre.</p>
             <p>Wenn du Probleme oder Anregungen hast, lass uns gerne ein
                <a class="feedback-link" href="<?php echo esc_url( $feedback_url ); ?>">Feedback</a> da.</p>

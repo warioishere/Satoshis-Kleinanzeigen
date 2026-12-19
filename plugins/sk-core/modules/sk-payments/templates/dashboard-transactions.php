@@ -148,18 +148,12 @@ do_action( 'sk_dashboard_wrap_start' );
                         <i class="fas fa-arrow-up"></i> Käufe
                     </a>
                     <?php if ( class_exists( 'SK\Modules\Payments\Commission\Generator' ) && \SK\Modules\Payments\Commission\Generator::is_enabled() ) :
-                        $com_unpaid = 0;
-                        $com_tbl = $wpdb->prefix . 'sk_commissions';
-                        if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $com_tbl ) ) ) {
-                            $com_unpaid = (int) $wpdb->get_var( $wpdb->prepare(
-                                "SELECT COUNT(*) FROM {$com_tbl} WHERE vendor_id = %d AND status IN ('pending', 'invoiced')",
-                                $user_id
-                            ) );
-                        }
+                        $com_open   = \SK\Modules\Payments\Commission\Generator::unpaid( $user_id );
+                        $com_unpaid = $com_open['count'];
                     ?>
                     <a href="<?php echo esc_url( add_query_arg( [ 'tab' => 'commissions', 'filter' => 'all' ], $base_url ) ); ?>"
                        class="sk-review-filter-tab <?php echo $tab === 'commissions' ? 'active' : ''; ?>">
-                        <i class="fas fa-file-invoice"></i> Kommissionen
+                        <i class="fas fa-file-invoice"></i> Gebühren
                         <?php if ( $com_unpaid > 0 ) : ?>
                             <span style="display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:4px;background:#dc2626;color:#fff;border-radius:9px;font-size:11px;font-weight:700;line-height:1;"><?php echo esc_html( $com_unpaid ); ?></span>
                         <?php endif; ?>
@@ -198,7 +192,7 @@ do_action( 'sk_dashboard_wrap_start' );
                     $vendor_commissions = [];
                     if ( $com_table_exists ) {
                         $vendor_commissions = $wpdb->get_results( $wpdb->prepare(
-                            "SELECT c.*, p.product_id, p.context
+                            "SELECT c.*, p.product_id, p.context, p.status AS payment_status
                              FROM {$com_table} c
                              LEFT JOIN {$table} p ON p.payment_hash = c.payment_hash
                              WHERE c.vendor_id = %d
@@ -208,15 +202,26 @@ do_action( 'sk_dashboard_wrap_start' );
                     }
                     $com_status_labels = [
                         'pending'  => [ '🟡', 'Offen' ],
-                        'invoiced' => [ '🔵', 'Invoice erstellt' ],
+                        'invoiced' => [ '🟡', 'Offen' ],
                         'paid'     => [ '🟢', 'Bezahlt' ],
                         'waived'   => [ '⚪', 'Erlassen' ],
                     ];
                 ?>
+                    <?php if ( isset( $_GET['sk_fee_error'] ) ) : ?>
+                        <div class="sk-alert sk-alert-danger">Die Rechnung konnte gerade nicht erstellt werden. Bitte versuche es in einer Minute nochmal.</div>
+                    <?php endif; ?>
+
+                    <?php if ( ! empty( $com_open['count'] ) ) : ?>
+                        <div class="skp-fee-summary">
+                            <p>Offen: <strong><?php echo esc_html( number_format_i18n( $com_open['sats'] ) ); ?> Sats</strong>. Fällig ist eine Gebühr <?php echo (int) \SK\Modules\Payments\Commission\Generator::DUE_DAYS; ?> Tage nach dem Verkauf. Mit einer Zahlung begleichst du alles auf einmal.</p>
+                            <?php \SK\Modules\Payments\Commission\Checkout::render_button( $com_open['sats'] ); ?>
+                        </div>
+                    <?php endif; ?>
+
                     <?php if ( empty( $vendor_commissions ) ) : ?>
                         <div class="sk-reviews-empty">
                             <i class="fas fa-file-invoice"></i>
-                            <p>Keine Kommissionen vorhanden.</p>
+                            <p>Keine Gebühren vorhanden.</p>
                         </div>
                     <?php else : ?>
                         <ul class="sk-reviews-list">
@@ -224,9 +229,13 @@ do_action( 'sk_dashboard_wrap_start' );
                             $product    = ! empty( $c->product_id ) ? get_the_title( $c->product_id ) : '—';
                             $product_url = ! empty( $c->product_id ) ? get_permalink( $c->product_id ) : '';
                             $com_status = $com_status_labels[ $c->status ] ?? [ '⚪', $c->status ];
+                            if ( in_array( $c->status, [ 'pending', 'invoiced' ], true )
+                                && in_array( $c->payment_status, [ 'disputed', 'refunded' ], true ) ) {
+                                $com_status = [ '⚪', 'Ruht (Problem gemeldet)' ];
+                            }
                             $com_sats   = number_format( $c->commission_sats, 0, ',', '.' );
                             $orig_sats  = number_format( $c->original_amount_sats, 0, ',', '.' );
-                            $com_date   = wp_date( 'd.m.Y H:i', strtotime( $c->created_at ) );
+                            $com_date   = mysql2date( 'd.m.Y H:i', $c->created_at );
                         ?>
                             <li class="sk-review-card">
                                 <div class="sk-review-card__body">
@@ -250,26 +259,9 @@ do_action( 'sk_dashboard_wrap_start' );
                                         <span style="margin-left:10px;"><?php echo $com_status[0]; ?> <?php echo esc_html( $com_status[1] ); ?></span>
                                     </div>
 
-                                    <?php if ( $c->status === 'invoiced' && ! empty( $c->invoice_payment_request ) ) : ?>
-                                    <div class="sk-review-card__footer">
-                                        <div style="margin-top:8px;background:#0f1923;border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:10px;word-break:break-all;font-family:monospace;font-size:11px;color:#8a9bb0;max-height:60px;overflow:hidden;">
-                                            <?php echo esc_html( $c->invoice_payment_request ); ?>
-                                        </div>
-                                        <div style="margin-top:6px;display:flex;gap:8px;">
-                                            <button class="skl-copy-btn" data-copy="<?php echo esc_attr( $c->invoice_payment_request ); ?>" style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);padding:6px 10px;border-radius:5px;cursor:pointer;font-size:12px;color:#e8ecf0;">
-                                                <i class="fas fa-copy"></i> Invoice kopieren
-                                            </button>
-                                            <a href="lightning:<?php echo esc_attr( $c->invoice_payment_request ); ?>" style="padding:6px 10px;background:#f7931a;border-radius:5px;color:#fff;font-size:12px;text-decoration:none;">
-                                                <i class="fas fa-bolt"></i> In Wallet öffnen
-                                            </a>
-                                        </div>
-                                    </div>
-
-                                    <?php endif; ?>
-
                                     <?php if ( $c->status === 'paid' && $c->paid_at ) : ?>
                                     <div class="sk-review-card__footer">
-                                        <span style="font-size:12px;color:#5cb85c;">Bezahlt am <?php echo esc_html( wp_date( 'd.m.Y H:i', strtotime( $c->paid_at ) ) ); ?></span>
+                                        <span style="font-size:12px;color:#5cb85c;">Bezahlt am <?php echo esc_html( mysql2date( 'd.m.Y H:i', $c->paid_at ) ); ?></span>
                                     </div>
                                     <?php endif; ?>
                                 </div>

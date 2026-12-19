@@ -419,6 +419,17 @@ class LightningController extends WP_REST_Controller {
             return new WP_Error( 'forbidden', 'Keine Berechtigung für diese Zahlung.', [ 'status' => 403 ] );
         }
 
+        return $this->poll_payment( $payment );
+    }
+
+    /**
+     * Ask the vendor's wallet whether an invoice was paid, and book it if so.
+     *
+     * No permission check: callers are check_payment() above and the cron sweep.
+     */
+    public function poll_payment( object $payment ): WP_REST_Response {
+        $payment_hash = $payment->payment_hash;
+
         if ( $payment->status === 'confirmed' ) {
             return new WP_REST_Response( [
                 'status'       => 'confirmed',
@@ -822,6 +833,20 @@ class LightningController extends WP_REST_Controller {
         if ( $payment->context !== 'onchain' ) {
             return new WP_Error( 'not_onchain', 'Keine Onchain-Zahlung.', [ 'status' => 400 ] );
         }
+
+        return $this->poll_onchain( $payment );
+    }
+
+    /**
+     * Look for an on-chain payment, and book it if it has a confirmation.
+     *
+     * No permission check, see poll_payment().
+     */
+    public function poll_onchain( object $payment ): WP_REST_Response {
+        global $wpdb;
+
+        $table        = $wpdb->prefix . 'sk_lightning_payments';
+        $payment_hash = $payment->payment_hash;
 
         if ( $payment->status === 'confirmed' || $payment->status === 'delivered' ) {
             return new WP_REST_Response( [

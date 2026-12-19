@@ -103,6 +103,8 @@ class ChatMessages {
 			return 0;
 		}
 
+		$message_id = (int) $wpdb->insert_id;
+
 		update_post_meta( $chat_id, '_dvc_last_message_time', current_time( 'timestamp' ) );
 
 		// A new message revives the thread for anyone who had deleted it, so
@@ -137,7 +139,11 @@ class ChatMessages {
 			);
 		}
 
-		return (int) $wpdb->insert_id;
+		if ( class_exists( ChatMail::class ) ) {
+			ChatMail::queue( $chat_id, $user_id );
+		}
+
+		return $message_id;
 	}
 
 	/**

@@ -203,37 +203,16 @@ class ProductPage {
     }
 
     /**
-     * Only published listings are purchasable.
-     *
-     * A draft is invisible to everyone; without this check it could still be
-     * ordered via its ID and would then show up with its title in the chat.
-     */
-    /**
      * May this listing be bought straight away?
      *
-     * The instant purchase is a shop counter: fixed price, delivery address,
-     * order mail, shipping. Without an arbiter, "pay first" is only fair
-     * when the seller is identifiable — which is what a shop package brings
-     * with it (address, Impressum, opening hours).
+     * Open to every seller, private or shop; whether a payment can be proven
+     * is the wallet's question, asked separately for each method.
      *
-     * A private seller is not cut off from selling. They invoice from the
-     * chat, which produces the same confirmed payments and therefore the
-     * same reputation; only the counter itself is a shop.
-     *
-     * Checked here rather than at the button: the two AJAX handlers can be
-     * called directly, and a check that only hides a button protects
-     * nothing.
+     * Only published listings: a draft is invisible to everyone, but could
+     * still be ordered via its ID and would show up with its title in the chat.
      */
     public static function is_purchasable( int $product_id ): bool {
-        if ( get_post_status( $product_id ) !== 'publish' ) {
-            return false;
-        }
-
-        if ( ! function_exists( 'sk_is_shop_pack' ) ) {
-            return true;
-        }
-
-        return sk_is_shop_pack( (int) get_post_field( 'post_author', $product_id ) );
+        return get_post_status( $product_id ) === 'publish';
     }
 
     /**

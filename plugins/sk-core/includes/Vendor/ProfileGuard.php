@@ -2,10 +2,15 @@
 
 namespace SK\Core\Vendor;
 
+use SK\Core\Wallet\Settings;
+use SK\Modules\Payments\Commission\Generator;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
- * No listing without a shop name and profile picture.
+ * No listing without a shop name and profile picture — and, while the sales
+ * fee is on, none without a wallet that can prove a payment and a mailbox that
+ * reminders reach. Listings from before the fee are exempt from the latter two.
  *
  * Until the mandatory-contact requirement was removed, it enforced this as a
  * side effect: whoever hadn't filled those in couldn't publish, because the
@@ -68,11 +73,11 @@ class ProfileGuard {
 
         $vendor_id = (int) $post->post_author ?: get_current_user_id();
 
-        if ( $vendor_id !== get_current_user_id() || ! $this->guarded( $vendor_id ) ) {
+        if ( $vendor_id !== get_current_user_id() || ! $this->guarded( $vendor_id, (int) $post->ID ) ) {
             return;
         }
 
-        $fehlt = self::missing( $vendor_id );
+        $fehlt = self::missing( $vendor_id, (int) $post->ID );
 
         if ( empty( $fehlt ) ) {
             return;
@@ -92,9 +97,10 @@ class ProfileGuard {
     /**
      * What this vendor is still missing.
      *
+     * @param int $product_id The listing in question, 0 for a new one.
      * @return string[] Empty if everything is present.
      */
-    public static function missing( int $vendor_id ): array {
+    public static function missing( int $vendor_id, int $product_id = 0 ): array {
         if ( $vendor_id <= 0 || ! function_exists( 'sk_get_store_info' ) ) {
             return [];
         }
@@ -112,11 +118,37 @@ class ProfileGuard {
             $fehlt[] = __( 'ein Profilbild', 'sk-core' );
         }
 
+        if ( self::fee_rules_apply( $product_id ) ) {
+            if ( ! Settings::can_receive( $vendor_id ) ) {
+                $fehlt[] = __( 'eine Wallet, die Zahlungen nachweisen kann,', 'sk-core' );
+            }
+
+            if ( ! Settings::has_mailbox( $vendor_id ) ) {
+                $fehlt[] = __( 'eine E-Mail-Adresse', 'sk-core' );
+            }
+        }
+
         return $fehlt;
     }
 
-    public static function is_complete( int $vendor_id ): bool {
-        return empty( self::missing( $vendor_id ) );
+    /**
+     * Do the two requirements of the sales fee apply to this listing?
+     *
+     * Not to listings that were there before it: an edit must not take an old
+     * listing offline because of a rule that came later.
+     */
+    private static function fee_rules_apply( int $product_id ): bool {
+        if ( ! sk_module_active( 'sk_payments' ) || ! Generator::is_enabled() || ! Settings::enabled() ) {
+            return false;
+        }
+
+        $since = (string) get_option( Generator::OPTION_SINCE );
+
+        return ! $product_id || ! $since || get_post_field( 'post_date', $product_id ) >= $since;
+    }
+
+    public static function is_complete( int $vendor_id, int $product_id = 0 ): bool {
+        return empty( self::missing( $vendor_id, $product_id ) );
     }
 
     /**
@@ -166,7 +198,7 @@ class ProfileGuard {
 
         $author = (int) get_post_field( 'post_author', $product_id );
 
-        if ( ! $author || ! $this->guarded( $author ) ) {
+        if ( ! $author || ! $this->guarded( $author, $product_id ) ) {
             return;
         }
 
@@ -176,7 +208,7 @@ class ProfileGuard {
 
         wp_update_post( [ 'ID' => $product_id, 'post_status' => 'draft' ] );
 
-        $this->add_notice( $author );
+        $this->add_notice( $author, $product_id );
     }
 
     /**
@@ -203,12 +235,16 @@ class ProfileGuard {
                 continue;
             }
 
+            if ( ! $this->guarded( $vendor_id, $product_id ) ) {
+                continue;
+            }
+
             if ( in_array( get_post_status( $product_id ), [ 'publish', 'pending', 'future', 'private' ], true ) ) {
                 wp_update_post( [ 'ID' => $product_id, 'post_status' => 'draft' ] );
             }
-        }
 
-        $this->add_notice( $vendor_id );
+            $this->add_notice( $vendor_id, $product_id );
+        }
     }
 
     /**
@@ -224,9 +260,10 @@ class ProfileGuard {
      * "Publish" disappears from the selection.
      */
     public function filter_post_statuses( $statuses, $product_id = 0 ) {
-        $statuses = (array) $statuses;
+        $statuses   = (array) $statuses;
+        $product_id = is_object( $product_id ) ? (int) ( $product_id->ID ?? 0 ) : (int) $product_id;
 
-        if ( ! $this->guarded( get_current_user_id() ) ) {
+        if ( ! $this->guarded( get_current_user_id(), $product_id ) ) {
             return $statuses;
         }
 
@@ -240,7 +277,7 @@ class ProfileGuard {
     }
 
     /** Does the lock apply to this user? */
-    private function guarded( int $vendor_id ): bool {
+    private function guarded( int $vendor_id, int $product_id = 0 ): bool {
         if ( $vendor_id <= 0 ) {
             return false;
         }
@@ -249,10 +286,10 @@ class ProfileGuard {
             return false;
         }
 
-        return ! self::is_complete( $vendor_id );
+        return ! self::is_complete( $vendor_id, $product_id );
     }
 
-    private function add_notice( int $vendor_id ): void {
+    private function add_notice( int $vendor_id, int $product_id = 0 ): void {
         if ( ! function_exists( 'sk_add_notice' ) ) {
             return;
         }
@@ -265,7 +302,7 @@ class ProfileGuard {
 
         $gemeldet = true;
 
-        $fehlt = self::missing( $vendor_id );
+        $fehlt = self::missing( $vendor_id, $product_id );
 
         sk_add_notice(
             wp_kses_post( sprintf(

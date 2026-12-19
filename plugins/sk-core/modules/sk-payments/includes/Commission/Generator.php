@@ -2,162 +2,235 @@
 
 namespace SK\Modules\Payments\Commission;
 
-use SK\Core\Wallet\LNDHub\Client as LNDHubClient;
+use SK\Core\FreePack;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Generates commission invoices for the marketplace.
+ * The sales fee: one row per confirmed sale.
  *
- * Triggered when a payment is verified:
- *   - Buyer clicks "Produkt erhalten" (instant)
- *   - 7-day timeout via Cron
- *
- * Creates a Lightning invoice on the marketplace LNDHub wallet
- * and tracks payment status.
+ * The row is written the moment the payment is confirmed, so the rate is the
+ * one that applied at the sale and the vendor sees the fee right away. It
+ * becomes due a week later (see Enforcement) and is paid through Checkout.
  */
 class Generator {
 
+    /** When the fee was switched on; listings from before are left alone. */
+    const OPTION_SINCE = 'sk_commission_since';
+
+    /** Days between the sale and the fee being due. */
+    const DUE_DAYS = 7;
+
+    const OPEN_STATES = [ 'pending', 'invoiced' ];
+
     public function __construct() {
-        // Hook into payment delivery confirmation (instant path).
-        add_action( 'sk_payment_delivered', [ $this, 'create_commission' ], 10, 1 );
+        // 5: before the sale mail goes out, which names the fee.
+        add_action( 'sk_payment_confirmed', [ __CLASS__, 'create_for_payment' ], 5, 1 );
 
-        // Hook into cron reputation processing (7-day timeout path).
-        add_action( 'sk_payment_reputation_credited', [ $this, 'create_commission' ], 10, 1 );
-
-        // Own cron hook — runs independently of reputation module.
-        add_action( 'sk_commission_check', [ __CLASS__, 'cron_check' ] );
+        add_action( 'sk_commission_check', [ Enforcement::class, 'process' ] );
         if ( ! wp_next_scheduled( 'sk_commission_check' ) ) {
             wp_schedule_event( time(), 'six_hours', 'sk_commission_check' );
         }
 
-        // Admin menu for commission overview.
+        // Merging two accounts deletes one of them; its fees move along.
+        add_action( 'deleted_user', [ __CLASS__, 'reassign' ], 10, 2 );
+
         add_action( 'admin_menu', [ $this, 'add_admin_page' ], 21 );
+        add_action( 'admin_post_sk_commission_waive', [ __CLASS__, 'handle_waive' ] );
+
+        self::track_since();
     }
 
-    /**
-     * Independent cron: check pending invoices + run enforcement.
-     */
-    public static function cron_check() {
-        self::check_pending_invoices();
-        if ( class_exists( Enforcement::class ) ) {
-            Enforcement::process();
+    private static function track_since(): void {
+        $since = get_option( self::OPTION_SINCE );
+
+        if ( self::is_enabled() && ! $since ) {
+            update_option( self::OPTION_SINCE, current_time( 'mysql' ) );
+        } elseif ( ! self::is_enabled() && $since ) {
+            delete_option( self::OPTION_SINCE );
         }
     }
 
+    public static function table(): string {
+        global $wpdb;
+
+        return $wpdb->prefix . 'sk_commissions';
+    }
+
+    public static function is_enabled(): bool {
+        return sk_get_option( 'sk_commission_enabled', 'sk_lightning', 'off' ) === 'on';
+    }
+
+    /** Percentage for this vendor: lower with a paid package. */
+    public static function get_rate( int $vendor_id = 0 ): float {
+        if ( $vendor_id && FreePack::has_paid_pack( $vendor_id ) ) {
+            return (float) sk_get_option( 'sk_commission_rate_abo', 'sk_lightning', '2.5' );
+        }
+
+        return (float) sk_get_option( 'sk_commission_rate', 'sk_lightning', '5' );
+    }
+
+    public static function get_cap(): int {
+        return (int) sk_get_option( 'sk_commission_max', 'sk_lightning', '250000' );
+    }
+
     /**
-     * Create a commission invoice for a verified payment.
+     * Fee in sats for a sale.
      *
-     * @param object $payment Row from sk_lightning_payments.
+     * @param int $cap Upper limit per sale, 0 for none.
      */
-    public function create_commission( $payment ) {
+    public static function calculate( int $sats, float $rate, int $cap ): int {
+        if ( $sats <= 0 || $rate <= 0 ) {
+            return 0;
+        }
+
+        $fee = (int) max( 1, round( $sats * $rate / 100 ) );
+
+        return $cap > 0 ? min( $fee, $cap ) : $fee;
+    }
+
+    public static function create_for_payment( $payment_hash ): void {
         if ( ! self::is_enabled() ) {
             return;
         }
 
-        if ( ! is_object( $payment ) || empty( $payment->payment_hash ) ) {
-            return;
-        }
-
-        // Check if commission already exists for this payment.
         global $wpdb;
-        $table = $wpdb->prefix . 'sk_commissions';
 
-        $exists = $wpdb->get_var( $wpdb->prepare(
-            "SELECT COUNT(*) FROM {$table} WHERE payment_hash = %s",
-            $payment->payment_hash
+        $payment = $wpdb->get_row( $wpdb->prepare(
+            "SELECT * FROM {$wpdb->prefix}sk_lightning_payments WHERE payment_hash = %s",
+            (string) $payment_hash
         ) );
 
-        if ( $exists ) {
+        // The escrow charges its own service fee.
+        if ( ! $payment || 'escrow' === $payment->context ) {
             return;
         }
 
-        $rate = self::get_rate();
-        if ( $rate <= 0 ) {
+        $vendor_id = (int) $payment->vendor_id;
+        $rate      = self::get_rate( $vendor_id );
+        $fee       = self::calculate( (int) $payment->amount_sats, $rate, self::get_cap() );
+
+        if ( $fee < 1 ) {
             return;
         }
 
-        $commission_sats = (int) max( 1, round( $payment->amount_sats * $rate / 100 ) );
-
-        // Create invoice on marketplace LNDHub.
-        $client = self::get_marketplace_client();
-        $invoice_pr   = '';
-        $invoice_hash = '';
-
-        if ( $client ) {
-            $vendor = get_userdata( $payment->vendor_id );
-            $vendor_name = $vendor ? $vendor->display_name : '#' . $payment->vendor_id;
-            $product_title = $payment->product_id ? get_the_title( $payment->product_id ) : '';
-            $memo = "Kommission {$rate}%: {$vendor_name}";
-            if ( $product_title ) {
-                $memo .= " — {$product_title}";
-            }
-
-            $result = $client->make_invoice( $commission_sats, $memo );
-            if ( ! is_wp_error( $result ) ) {
-                $invoice_pr   = $result['pr'];
-                $invoice_hash = $result['payment_hash'] ?? '';
-
-                // Fallback: extract payment_hash from bolt11 if LNDHub didn't return it.
-                if ( empty( $invoice_hash ) && ! empty( $invoice_pr ) ) {
-                    $extracted = \SK\Core\Wallet\LNURL\Bolt11Parser::get_payment_hash( $invoice_pr );
-                    if ( ! is_wp_error( $extracted ) ) {
-                        $invoice_hash = $extracted;
-                    }
-                }
-            }
-        }
-
-        $wpdb->insert( $table, [
-            'payment_id'              => $payment->id,
-            'payment_hash'            => $payment->payment_hash,
-            'vendor_id'               => $payment->vendor_id,
-            'original_amount_sats'    => $payment->amount_sats,
-            'commission_rate'         => $rate,
-            'commission_sats'         => $commission_sats,
-            'invoice_payment_request' => $invoice_pr,
-            'invoice_payment_hash'    => $invoice_hash,
-            'status'                  => $invoice_pr ? 'invoiced' : 'pending',
-            'created_at'              => current_time( 'mysql' ),
-        ], [ '%d', '%s', '%d', '%d', '%f', '%d', '%s', '%s', '%s', '%s' ] );
+        // payment_hash is unique, a second confirmation changes nothing.
+        $wpdb->query( $wpdb->prepare(
+            'INSERT IGNORE INTO ' . self::table() . "
+             ( payment_id, payment_hash, vendor_id, original_amount_sats, commission_rate, commission_sats, status, created_at )
+             VALUES ( %d, %s, %d, %d, %f, %d, 'pending', %s )",
+            $payment->id,
+            $payment->payment_hash,
+            $vendor_id,
+            $payment->amount_sats,
+            $rate,
+            $fee,
+            current_time( 'mysql' )
+        ) );
     }
 
     /**
-     * Check if a commission invoice has been paid. Called by cron.
+     * The fee booked for a sale, 0 if there is none.
      */
-    public static function check_pending_invoices() {
+    public static function fee_for( string $payment_hash ): int {
         if ( ! self::is_enabled() ) {
-            return;
+            return 0;
         }
 
-        $client = self::get_marketplace_client();
-        if ( ! $client ) {
+        global $wpdb;
+
+        return (int) $wpdb->get_var( $wpdb->prepare(
+            'SELECT commission_sats FROM ' . self::table() . ' WHERE payment_hash = %s',
+            $payment_hash
+        ) );
+    }
+
+    /**
+     * Open fees of a vendor.
+     *
+     * A sale the buyer has reported, or one that was refunded, is not counted:
+     * while a problem is open the fee waits.
+     *
+     * @param bool $due_only Only fees past the seven days.
+     * @return array{ids:int[],sats:int,count:int}
+     */
+    public static function unpaid( int $vendor_id, bool $due_only = false ): array {
+        global $wpdb;
+
+        $before = $due_only ? time() - self::DUE_DAYS * DAY_IN_SECONDS : time() + DAY_IN_SECONDS;
+
+        $rows = $wpdb->get_results( $wpdb->prepare(
+            'SELECT c.id, c.commission_sats FROM ' . self::table() . " c
+             LEFT JOIN {$wpdb->prefix}sk_lightning_payments p ON p.payment_hash = c.payment_hash
+             WHERE c.vendor_id = %d AND c.status IN ( 'pending', 'invoiced' ) AND c.created_at <= %s
+             AND ( p.status IS NULL OR p.status NOT IN ( 'disputed', 'refunded' ) )
+             ORDER BY c.id",
+            $vendor_id,
+            wp_date( 'Y-m-d H:i:s', $before )
+        ) );
+
+        return [
+            'ids'   => array_map( 'intval', wp_list_pluck( $rows, 'id' ) ),
+            'sats'  => (int) array_sum( wp_list_pluck( $rows, 'commission_sats' ) ),
+            'count' => count( $rows ),
+        ];
+    }
+
+    /**
+     * Vendors with at least one fee that is due.
+     *
+     * @return int[]
+     */
+    public static function vendors_due(): array {
+        global $wpdb;
+
+        $ids = $wpdb->get_col( $wpdb->prepare(
+            'SELECT DISTINCT vendor_id FROM ' . self::table() . "
+             WHERE status IN ( 'pending', 'invoiced' ) AND created_at <= %s",
+            wp_date( 'Y-m-d H:i:s', time() - self::DUE_DAYS * DAY_IN_SECONDS )
+        ) );
+
+        return array_map( 'intval', $ids );
+    }
+
+    /**
+     * Close fees of one vendor.
+     *
+     * @param int[]  $ids
+     * @param string $status 'paid' or 'waived'.
+     * @return int Rows that were still open.
+     */
+    public static function close( int $vendor_id, array $ids, string $status ): int {
+        $ids = array_filter( array_map( 'intval', $ids ) );
+
+        if ( ! $ids ) {
+            return 0;
+        }
+
+        global $wpdb;
+
+        $closed = (int) $wpdb->query( $wpdb->prepare(
+            'UPDATE ' . self::table() . " SET status = %s, paid_at = %s
+             WHERE vendor_id = %d AND status IN ( 'pending', 'invoiced' )
+             AND id IN ( " . implode( ',', $ids ) . ' )',
+            $status,
+            current_time( 'mysql' ),
+            $vendor_id
+        ) );
+
+        Enforcement::review( $vendor_id );
+
+        return $closed;
+    }
+
+    public static function reassign( $user_id, $reassign = null ): void {
+        if ( ! $reassign ) {
             return;
         }
 
         global $wpdb;
-        $table = $wpdb->prefix . 'sk_commissions';
 
-        $pending = $wpdb->get_results(
-            "SELECT * FROM {$table} WHERE status = 'invoiced' AND invoice_payment_hash != '' LIMIT 50"
-        );
-
-        foreach ( $pending as $commission ) {
-            $result = $client->lookup_invoice( $commission->invoice_payment_hash );
-
-            if ( ! is_wp_error( $result ) && ! empty( $result['settled'] ) ) {
-                $wpdb->update(
-                    $table,
-                    [
-                        'status'  => 'paid',
-                        'paid_at' => current_time( 'mysql' ),
-                    ],
-                    [ 'id' => $commission->id ],
-                    [ '%s', '%s' ],
-                    [ '%d' ]
-                );
-            }
-        }
+        $wpdb->update( self::table(), [ 'vendor_id' => (int) $reassign ], [ 'vendor_id' => (int) $user_id ] );
     }
 
     public function add_admin_page() {
@@ -167,8 +240,8 @@ class Generator {
 
         add_submenu_page(
             'sk',
-            'Kommissionen',
-            'Kommissionen',
+            'Verkaufsgebühren',
+            'Verkaufsgebühren',
             'manage_options',
             'sk-commissions',
             [ $this, 'render_admin_page' ]
@@ -179,22 +252,23 @@ class Generator {
         require SK_PAYMENTS_TEMPLATES . '/admin-commissions.php';
     }
 
-    public static function is_enabled(): bool {
-        return sk_get_option( 'sk_commission_enabled', 'sk_lightning', 'off' ) === 'on';
-    }
+    public static function handle_waive(): void {
+        $id = absint( $_POST['commission_id'] ?? 0 );
 
-    public static function get_rate(): float {
-        return (float) sk_get_option( 'sk_commission_rate', 'sk_lightning', '2' );
-    }
-
-    public static function get_marketplace_client(): ?LNDHubClient {
-        $connection = \SK\Modules\Payments\Admin\AdminSettings::get_marketplace_lndhub();
-        if ( empty( $connection ) ) {
-            return null;
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( 'Keine Berechtigung.' );
         }
 
-        $client = LNDHubClient::from_connection_string( $connection );
-        return is_wp_error( $client ) ? null : $client;
+        check_admin_referer( 'sk_commission_waive_' . $id );
+
+        global $wpdb;
+
+        $vendor_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT vendor_id FROM ' . self::table() . ' WHERE id = %d', $id ) );
+
+        self::close( $vendor_id, [ $id ], 'waived' );
+
+        wp_safe_redirect( admin_url( 'admin.php?page=sk-commissions' ) );
+        exit;
     }
 
     /**
@@ -203,7 +277,7 @@ class Generator {
     public static function create_table() {
         global $wpdb;
         $charset = $wpdb->get_charset_collate();
-        $table   = $wpdb->prefix . 'sk_commissions';
+        $table   = self::table();
 
         $sql = "CREATE TABLE {$table} (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -233,29 +307,25 @@ class Generator {
      */
     public static function get_stats(): array {
         global $wpdb;
-        $table = $wpdb->prefix . 'sk_commissions';
 
-        $table_exists = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) );
-        if ( ! $table_exists ) {
-            return [
-                'total'       => 0,
-                'invoiced'    => 0,
-                'paid'        => 0,
-                'pending'     => 0,
-                'total_sats'  => 0,
-                'paid_sats'   => 0,
-                'unpaid_sats' => 0,
-            ];
+        $stats = [ 'total' => 0, 'paid' => 0, 'open' => 0, 'waived' => 0, 'paid_sats' => 0, 'unpaid_sats' => 0 ];
+
+        $rows = $wpdb->get_results( 'SELECT status, COUNT(*) AS n, SUM(commission_sats) AS sats FROM ' . self::table() . ' GROUP BY status' );
+
+        foreach ( (array) $rows as $row ) {
+            $stats['total'] += (int) $row->n;
+
+            if ( in_array( $row->status, self::OPEN_STATES, true ) ) {
+                $stats['open']        += (int) $row->n;
+                $stats['unpaid_sats'] += (int) $row->sats;
+            } elseif ( 'paid' === $row->status ) {
+                $stats['paid']      = (int) $row->n;
+                $stats['paid_sats'] = (int) $row->sats;
+            } elseif ( 'waived' === $row->status ) {
+                $stats['waived'] = (int) $row->n;
+            }
         }
 
-        return [
-            'total'       => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table}" ),
-            'invoiced'    => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'invoiced'" ),
-            'paid'        => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'paid'" ),
-            'pending'     => (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$table} WHERE status = 'pending'" ),
-            'total_sats'  => (int) $wpdb->get_var( "SELECT COALESCE(SUM(commission_sats), 0) FROM {$table}" ),
-            'paid_sats'   => (int) $wpdb->get_var( "SELECT COALESCE(SUM(commission_sats), 0) FROM {$table} WHERE status = 'paid'" ),
-            'unpaid_sats' => (int) $wpdb->get_var( "SELECT COALESCE(SUM(commission_sats), 0) FROM {$table} WHERE status IN ('pending', 'invoiced')" ),
-        ];
+        return $stats;
     }
 }

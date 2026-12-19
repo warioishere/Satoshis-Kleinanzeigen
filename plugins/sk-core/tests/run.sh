@@ -55,7 +55,9 @@
 #   test-marketplace-key  Keys::marketplace_privkey. A key left in the option as
 #                     plain text is encrypted on first read, keeps opening under
 #                     its own namespace and under no other, garbage is untouched.
-#   test-recovery-code  RecoveryCode. Only the hash is stored, a code opens its
+#   test-sales-fee    Fee amount with rate and cap, and the cron walked through
+#                     40 days: reminders on day 7, 14 and 21, lock on day 28.
+#   test-recovery-code RecoveryCode. Only the hash is stored, a code opens its
 #                     own account exactly once, a new code kills the old one,
 #                     misread characters and partial codes are rejected.
 #

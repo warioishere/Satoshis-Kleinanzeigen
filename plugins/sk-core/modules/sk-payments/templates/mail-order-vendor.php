@@ -46,6 +46,19 @@ defined( 'ABSPATH' ) || exit;
         </p>
     <?php endif; ?>
 
+    <?php if ( $data['gebuehr'] > 0 ) : ?>
+        <p style="margin:0 0 18px;">
+            <?php
+            printf(
+                /* translators: 1: fee in sats, 2: days */
+                esc_html__( 'Für diesen Verkauf fällt eine Verkaufsgebühr von %1$s Sats an. Bitte bezahle sie innerhalb von %2$d Tagen unter Käufe/Verkäufe → Gebühren.', 'sk-core' ),
+                esc_html( number_format_i18n( $data['gebuehr'] ) ),
+                (int) \SK\Modules\Payments\Commission\Generator::DUE_DAYS
+            );
+            ?>
+        </p>
+    <?php endif; ?>
+
     <p style="margin:0 0 8px;">
         <a href="<?php echo esc_url( $data['verkaeufe'] ); ?>" style="color:#f7931a;"><?php esc_html_e( 'Zur Verkaufsübersicht', 'sk-core' ); ?></a>
         <?php if ( $data['chat'] !== '' ) : ?>

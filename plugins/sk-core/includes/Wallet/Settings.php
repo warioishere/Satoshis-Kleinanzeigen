@@ -111,7 +111,8 @@ class Settings {
         check_ajax_referer( 'skp_test_connection', 'nonce' );
         $this->guard_test_endpoint();
 
-        $value = sanitize_text_field( wp_unslash( $_POST['value'] ?? '' ) );
+        // sanitize_text_field() would drop the %XX of a URL-encoded relay.
+        $value = trim( wp_strip_all_tags( (string) wp_unslash( $_POST['value'] ?? '' ) ) );
         if ( empty( $value ) ) {
             wp_send_json_error( [ 'message' => 'Kein NWC-String angegeben.' ] );
         }
@@ -411,7 +412,7 @@ class Settings {
             return;
         }
 
-        $nwc_raw = sanitize_text_field( wp_unslash( $_POST['nwc_connection'] ?? '' ) );
+        $nwc_raw = trim( wp_strip_all_tags( (string) wp_unslash( $_POST['nwc_connection'] ?? '' ) ) );
         if ( empty( $nwc_raw ) ) {
             return;
         }
@@ -736,6 +737,103 @@ class Settings {
          * would hang. Zaps are unaffected: they need no proof.
          */
         return self::address_is_provable( $vendor_id );
+    }
+
+    /**
+     * Is there any way to pay this vendor where we can tell that it happened?
+     */
+    public static function can_receive( int $vendor_id ): bool {
+        return self::has_lightning( $vendor_id ) || self::has_onchain( $vendor_id );
+    }
+
+    /**
+     * Does mail reach this account, or is the address one we generated?
+     */
+    public static function has_mailbox( int $user_id ): bool {
+        $user = get_userdata( $user_id );
+
+        return $user && ! \SK\Core\Emails\Manager::is_placeholder_email( (string) $user->user_email );
+    }
+
+    /**
+     * Check a wallet and connect it — one value, whatever kind it is.
+     *
+     * For the onboarding, where a single field takes a Lightning address, an
+     * NWC string or an LNDHub URL. Unlike the settings form it stores nothing
+     * that did not pass the check.
+     *
+     * @return true|\WP_Error
+     */
+    public static function connect( int $user_id, string $value ) {
+        $value = trim( $value );
+        $kind  = self::wallet_kind( $value );
+
+        if ( $kind === 'nwc' || $kind === 'lndhub' ) {
+            $client = $kind === 'nwc'
+                ? NWC\Client::from_connection_string( $value )
+                : LNDHub\Client::from_connection_string( $value );
+
+            $info = is_wp_error( $client ) ? $client : $client->get_info();
+
+            if ( is_wp_error( $info ) ) {
+                return $info;
+            }
+
+            $methods = is_array( $info ) ? (array) ( $info['methods'] ?? [] ) : [];
+
+            // Without both, a sale could not be invoiced or never be proven.
+            if ( $kind === 'nwc' && $methods && array_diff( [ 'make_invoice', 'lookup_invoice' ], $methods ) ) {
+                return new \WP_Error( 'nwc_methods', __( 'Diese Verbindung darf keine Rechnungen erstellen und nachsehen. Erlaube in deiner Wallet make_invoice und lookup_invoice.', 'sk-core' ) );
+            }
+
+            $encrypted = Secret::encrypt( $value );
+
+            if ( $encrypted === '' ) {
+                return new \WP_Error( 'wallet_store', __( 'Die Verbindung konnte nicht gespeichert werden.', 'sk-core' ) );
+            }
+
+            update_user_meta( $user_id, 'sk_' . $kind . '_connection', $encrypted );
+
+            $changes = [ 'lightning_' . $kind => true ];
+
+            if ( $kind === 'nwc' ) {
+                $changes['lightning_nwc_pay'] = in_array( 'pay_invoice', $methods, true );
+            }
+        } elseif ( $kind === 'address' ) {
+            $provable = self::is_local_address( $value )
+                ? new \WP_Error( 'lnaddr_local', __( 'Das ist deine Adresse hier auf dem Marktplatz. Wir brauchen die Adresse deiner eigenen Wallet.', 'sk-core' ) )
+                : self::check_lud21( $value );
+
+            if ( is_wp_error( $provable ) ) {
+                return $provable;
+            }
+
+            $changes = [ 'lightning_address' => $value, 'lightning_lud21' => true ];
+        } else {
+            return new \WP_Error( 'wallet_format', __( 'Das erkennen wir nicht. Erwartet wird eine Lightning-Adresse (name@wallet.com), eine NWC-Verbindung (nostr+walletconnect://…) oder eine LNDHub-URL (lndhub://…).', 'sk-core' ) );
+        }
+
+        // Read after the network round trip, not before it.
+        $settings = get_user_meta( $user_id, 'sk_profile_settings', true );
+
+        update_user_meta( $user_id, 'sk_profile_settings', array_merge( is_array( $settings ) ? $settings : [], $changes ) );
+
+        return true;
+    }
+
+    /**
+     * @return string 'nwc', 'lndhub', 'address' or '' for anything else.
+     */
+    public static function wallet_kind( string $value ): string {
+        if ( preg_match( '#^nostr\+walletconnect://#i', $value ) ) {
+            return 'nwc';
+        }
+
+        if ( preg_match( '#^lndhub://#i', $value ) ) {
+            return 'lndhub';
+        }
+
+        return self::is_valid_lightning_address( $value ) || self::is_valid_lnurl( $value ) ? 'address' : '';
     }
 
     /**

@@ -2,6 +2,9 @@
 
 namespace SK\Core\Dashboard\Modules;
 
+use SK\Core\Wallet\Banner;
+use SK\Core\Wallet\Settings;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -21,6 +24,7 @@ class UserOnboarding {
 		add_action( 'wp_ajax_sk_delete_nostr_identity', [ $this, 'ajax_delete_nostr_identity' ] );
 		add_action( 'wp_ajax_sk_get_nostr_nsec', [ $this, 'ajax_get_nostr_nsec' ] );
 		add_action( 'wp_ajax_uob_save_shop', [ $this, 'ajax_save_shop' ] );
+		add_action( 'wp_ajax_uob_save_wallet', [ $this, 'ajax_save_wallet' ] );
 		add_action( 'wp_ajax_uob_upload_image', [ $this, 'ajax_upload_image' ] );
 		add_action( 'deleted_user', [ $this, 'cleanup' ] );
 
@@ -109,6 +113,7 @@ class UserOnboarding {
 					<span class="uob-dot" data-slide="5"></span>
 					<span class="uob-dot" data-slide="6"></span>
 					<span class="uob-dot" data-slide="7"></span>
+					<span class="uob-dot" data-slide="8"></span>
 				</div>
 
 				<button type="button" class="uob-close" aria-label="<?php esc_attr_e( 'Schließen', 'sk-core' ); ?>">
@@ -146,7 +151,7 @@ class UserOnboarding {
 							<i class="fab fa-bitcoin"></i>
 							<div>
 								<strong><?php _e( 'Mit Bitcoin bezahlen', 'sk-core' ); ?></strong>
-								<span><?php _e( 'Bezahlmethode untereinander ausmachen', 'sk-core' ); ?></span>
+								<span><?php _e( 'Über „Sofortkauf“ am Inserat, direkt in die Wallet des Anbieters', 'sk-core' ); ?></span>
 							</div>
 						</li>
 					</ul>
@@ -177,6 +182,24 @@ class UserOnboarding {
 								<span><?php _e( 'Produktbild, Preis, Versand und Beschreibung hinzufügen, absenden, fertig!', 'sk-core' ); ?></span>
 							</div>
 						</li>
+						<?php if ( sk_module_active( 'sk_payments' ) && \SK\Modules\Payments\Commission\Generator::is_enabled() ) : ?>
+						<li>
+							<i class="fas fa-percent"></i>
+							<div>
+								<strong><?php _e( 'Gebühr nur beim Verkauf', 'sk-core' ); ?></strong>
+								<span>
+									<?php
+									printf(
+										/* translators: 1: percentage, 2: sats */
+										esc_html__( 'Inserieren ist gratis. Nach einem Verkauf zahlst du %1$s %%, höchstens %2$s Sats', 'sk-core' ),
+										esc_html( str_replace( '.', ',', (string) \SK\Modules\Payments\Commission\Generator::get_rate() ) ),
+										esc_html( number_format_i18n( \SK\Modules\Payments\Commission\Generator::get_cap() ) )
+									);
+									?>
+								</span>
+							</div>
+						</li>
+						<?php endif; ?>
 					</ul>
 				</div>
 
@@ -248,8 +271,54 @@ class UserOnboarding {
 					<div id="uob-shop-status" class="uob-status"></div>
 				</div>
 
-				<!-- Slide 6: Communication -->
+				<!-- Slide 6: Wallet -->
+				<?php
+				$uob_wallet  = Settings::can_receive( get_current_user_id() );
+				$uob_mailbox = Settings::has_mailbox( get_current_user_id() );
+				$uob_fee     = sk_module_active( 'sk_payments' ) && \SK\Modules\Payments\Commission\Generator::is_enabled();
+				?>
 				<div class="uob-slide" data-slide="5">
+					<h2><?php _e( 'Deine Wallet', 'sk-core' ); ?></h2>
+					<p><?php _e( 'Käufer bezahlen direkt in deine Wallet. Wir verwahren nichts, müssen aber prüfen können, ob eine Zahlung angekommen ist.', 'sk-core' ); ?></p>
+
+					<div class="uob-form">
+						<?php if ( $uob_wallet ) : ?>
+							<p class="uob-wallet-ok"><i class="fas fa-check-circle"></i> <?php _e( 'Wallet bereits verbunden!', 'sk-core' ); ?></p>
+						<?php else : ?>
+							<label class="uob-field">
+								<span class="uob-field-label"><?php _e( 'Lightning-Adresse, NWC oder LNDHub', 'sk-core' ); ?></span>
+								<input type="text" id="uob-wallet" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="name@getalby.com">
+								<span class="uob-field-hint"><?php echo wp_kses( Banner::wallet_hint(), [ 'strong' => [] ] ); ?></span>
+							</label>
+						<?php endif; ?>
+
+						<?php if ( ! $uob_mailbox ) : ?>
+							<label class="uob-field">
+								<span class="uob-field-label"><?php _e( 'E-Mail-Adresse', 'sk-core' ); ?></span>
+								<input type="email" id="uob-email" autocomplete="email">
+								<span class="uob-field-hint"><?php _e( 'Für Bestellungen und Nachrichten. Wird nicht öffentlich angezeigt.', 'sk-core' ); ?></span>
+							</label>
+						<?php endif; ?>
+
+						<?php if ( ! $uob_wallet || ! $uob_mailbox ) : ?>
+							<button type="button" class="uob-btn uob-btn-primary" id="uob-save-wallet">
+								<i class="fas fa-plug"></i> <?php _e( 'Prüfen und speichern', 'sk-core' ); ?>
+							</button>
+						<?php endif; ?>
+					</div>
+					<div id="uob-wallet-status" class="uob-status" role="status"></div>
+
+					<p class="uob-tip"><i class="fas fa-lightbulb"></i>
+						<?php
+						$uob_fee
+							? _e( 'Du kannst das überspringen und nachholen. Bis dahin kannst du stöbern und kaufen, aber keine Inserate veröffentlichen.', 'sk-core' )
+							: _e( 'Du kannst das überspringen und nachholen. Bis dahin haben deine Inserate keinen Kaufknopf.', 'sk-core' );
+						?>
+					</p>
+				</div>
+
+				<!-- Slide 7: Communication -->
+				<div class="uob-slide" data-slide="6">
 					<div class="uob-slide-icon"><i class="fas fa-comments"></i></div>
 					<h2><?php _e( 'Kommunikation', 'sk-core' ); ?></h2>
 					<p><?php _e( 'Der Chat ist der direkte Weg zum Anbieter — er steht auf jedem Inserat und du brauchst dafür nichts weiter als dein Konto hier.', 'sk-core' ); ?></p>
@@ -282,9 +351,9 @@ class UserOnboarding {
 					<p class="uob-tip"><i class="fas fa-lightbulb"></i> <?php printf( __( 'Tipp: Folge uns auf <a href="%s" target="_blank" rel="noopener">Nostr</a> oder tritt dem offiziellen <a href="%s" target="_blank" rel="noopener">Telegram Kanal</a> bei', 'sk-core' ), 'https://nostrich.org/p/nprofile1qqsg3fglunsprjgg0z2efc0qpcshrjkvyksfk9lracjawpuzs0quy8cqxrg92', 'https://t.me/satoshiskleinanzeige' ); ?></p>
 				</div>
 
-				<!-- Slide 7: Nostr Identity -->
+				<!-- Slide 8: Nostr Identity -->
 				<?php $has_nostr = ! empty( get_user_meta( get_current_user_id(), 'nostr_public_key', true ) ); ?>
-				<div class="uob-slide" data-slide="6" <?php if ( $has_nostr ) echo 'data-skip="true"'; ?>>
+				<div class="uob-slide" data-slide="7"<?php if ( $has_nostr ) echo 'data-skip="true"'; ?>>
 					<div class="uob-slide-icon"><i class="fas fa-key"></i></div>
 					<h2><?php _e( 'Nostr-Identität erstellen', 'sk-core' ); ?></h2>
 					<p><?php _e( 'Wir empfehlen dir, eine Nostr-Identität zu erstellen. Damit werden deine Inserate kryptographisch signiert und deine Reputation nachweisbar.', 'sk-core' ); ?></p>
@@ -344,8 +413,8 @@ class UserOnboarding {
 					<?php endif; ?>
 				</div>
 
-				<!-- Slide 8: Get Started -->
-				<div class="uob-slide" data-slide="7">
+				<!-- Slide 9: Get Started -->
+				<div class="uob-slide" data-slide="8">
 					<div class="uob-slide-icon"><i class="fas fa-rocket"></i></div>
 					<h2><?php _e( 'Los geht\'s!', 'sk-core' ); ?></h2>
 					<p><?php _e( 'Du bist startklar! Hier sind deine nächsten Schritte:', 'sk-core' ); ?></p>
@@ -459,6 +528,68 @@ class UserOnboarding {
 		// No sk_store_profile_saved here: its listeners read the settings form
 		// out of $_POST and would blank what this request does not send.
 		wp_send_json_success( [ 'store_name' => $name ] );
+	}
+
+	/**
+	 * Check and save what the wallet slide asked for.
+	 *
+	 * Both fields are optional; each is saved on its own, so a wallet that
+	 * fails the check does not cost the mail address.
+	 */
+	public function ajax_save_wallet(): void {
+		check_ajax_referer( 'uob_ajax_nonce', 'nonce' );
+
+		$user_id = get_current_user_id();
+
+		if ( ! $user_id ) {
+			wp_send_json_error( [ 'message' => __( 'Nicht angemeldet.', 'sk-core' ) ] );
+		}
+
+		// The check contacts a server the caller names, same limit as the
+		// test buttons in the settings.
+		if ( ! sk_rate_limit( 'wallet-test:' . $user_id, 10 ) ) {
+			wp_send_json_error( [ 'message' => __( 'Zu viele Versuche, bitte kurz warten.', 'sk-core' ) ] );
+		}
+
+		$email = sanitize_email( wp_unslash( $_POST['email'] ?? '' ) );
+
+		// Only for accounts without a mailbox. Changing a real address asks
+		// for the password, and that happens in the settings.
+		if ( ! empty( $_POST['email'] ) && ! Settings::has_mailbox( $user_id ) ) {
+			if ( ! is_email( $email ) || \SK\Core\Emails\Manager::is_placeholder_email( $email ) ) {
+				wp_send_json_error( [ 'message' => __( 'Diese E-Mail-Adresse ist ungültig.', 'sk-core' ) ] );
+			}
+
+			$result = email_exists( $email )
+				? new \WP_Error( 'email_taken', __( 'Diese E-Mail-Adresse gehört schon zu einem anderen Konto.', 'sk-core' ) )
+				: wp_update_user( [ 'ID' => $user_id, 'user_email' => $email ] );
+
+			if ( is_wp_error( $result ) ) {
+				wp_send_json_error( [ 'message' => $result->get_error_message() ] );
+			}
+
+			$settings                  = get_user_meta( $user_id, 'sk_profile_settings', true );
+			$settings                  = is_array( $settings ) ? $settings : [];
+			$settings['setting_email'] = $email;
+			update_user_meta( $user_id, 'sk_profile_settings', $settings );
+		}
+
+		// Not sanitize_text_field(): it drops %XX sequences, and an NWC string
+		// may carry its relay URL-encoded. connect() accepts known formats only.
+		$wallet = trim( wp_strip_all_tags( (string) wp_unslash( $_POST['wallet'] ?? '' ) ) );
+
+		if ( '' !== $wallet ) {
+			$result = Settings::connect( $user_id, $wallet );
+
+			if ( is_wp_error( $result ) ) {
+				wp_send_json_error( [ 'message' => $result->get_error_message() ] );
+			}
+		}
+
+		wp_send_json_success( [
+			'wallet'  => Settings::can_receive( $user_id ),
+			'mailbox' => Settings::has_mailbox( $user_id ),
+		] );
 	}
 
 	/**

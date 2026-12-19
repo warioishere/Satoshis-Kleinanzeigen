@@ -19,7 +19,16 @@ class ChatIntegration {
         add_action( 'wp_ajax_sk_confirm_delivery', [ $this, 'ajax_confirm_delivery' ] );
         add_action( 'wp_ajax_sk_payment_confirmed_message', [ $this, 'ajax_payment_confirmed_message' ] );
 
+        // The browser asks for this card as well; it is only written once.
+        add_action( 'sk_payment_confirmed', [ $this, 'on_payment_confirmed' ], 10, 2 );
+
         add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_assets' ] );
+    }
+
+    public function on_payment_confirmed( $payment_hash, $via = '' ) {
+        if ( 'escrow' !== $via ) {
+            $this->add_payment_confirmed_message( (string) $payment_hash );
+        }
     }
 
     public function enqueue_assets() {

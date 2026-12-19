@@ -6,11 +6,15 @@
 
 	var UOB = {
 		currentSlide: 0,
-		totalSlides: 8,
+		totalSlides: 9,
 
 		// The shop slide is the only one that asks for input.
 		shopSlide: 4,
 		place: { lat: 0, lng: 0 },
+
+		// The last wallet/mail input that was sent off.
+		walletSlide: 5,
+		walletTried: '',
 
 		init: function () {
 			this.showModal();
@@ -94,6 +98,7 @@
 			});
 
 			this.bindShopSlide();
+			$('#uob-save-wallet').on('click', function () { UOB.saveWallet(); });
 
 			// Keyboard navigation
 			$(document).on('keydown', function (e) {
@@ -162,6 +167,13 @@
 			// arrow key. A rejected name keeps the user here to correct it.
 			if (this.currentSlide === this.shopSlide && index !== this.shopSlide && !this.saving) {
 				this.saveShop(function () { UOB.goToSlide(index); });
+				return;
+			}
+
+			// The same for the wallet slide, but only once per input: whoever
+			// presses Next again after a rejection wants to move on without.
+			if (this.currentSlide === this.walletSlide && index !== this.walletSlide && this.walletInput() && this.walletInput() !== this.walletTried) {
+				this.saveWallet(function () { UOB.goToSlide(index); });
 				return;
 			}
 
@@ -344,6 +356,58 @@
 				done();
 			}).always(function () {
 				UOB.saving = false;
+			});
+		},
+
+		// ── Wallet slide ──────────────────────────────────────────────
+
+		walletInput: function () {
+			return $.trim(($('#uob-wallet').val() || '') + ' ' + ($('#uob-email').val() || ''));
+		},
+
+		saveWallet: function (done) {
+			var $btn = $('#uob-save-wallet');
+			var $status = $('#uob-wallet-status');
+			var wallet = $.trim($('#uob-wallet').val() || '');
+			var email = $.trim($('#uob-email').val() || '');
+
+			// Disabled means a check is already running.
+			if ((!wallet && !email) || $btn.prop('disabled')) {
+				return;
+			}
+
+			this.walletTried = this.walletInput();
+			$btn.prop('disabled', true);
+			$status.removeClass('is-error').text('Wird geprüft…');
+
+			$.post(uobAjax.ajaxurl, {
+				action: 'uob_save_wallet',
+				nonce: uobAjax.nonce,
+				wallet: wallet,
+				email: email
+			}).done(function (res) {
+				if (!res || !res.success) {
+					$status.addClass('is-error').text((res && res.data && res.data.message) || 'Konnte nicht gespeichert werden');
+					return;
+				}
+
+				// What is in place disappears, what is missing stays.
+				if (res.data.wallet) {
+					$('#uob-wallet').closest('.uob-field').remove();
+				}
+				if (res.data.mailbox) {
+					$('#uob-email').closest('.uob-field').remove();
+				}
+				$status.text(res.data.wallet ? 'Geprüft und gespeichert.' : 'Gespeichert. Es fehlt noch eine Wallet.');
+				$btn.toggle(!res.data.wallet || !res.data.mailbox);
+
+				if (done) {
+					done();
+				}
+			}).fail(function () {
+				$status.addClass('is-error').text('Netzwerkfehler');
+			}).always(function () {
+				$btn.prop('disabled', false);
 			});
 		},
 

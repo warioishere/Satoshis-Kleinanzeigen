@@ -29,6 +29,21 @@ class AccountDeletion {
             wp_send_json_error( [ 'message' => 'Admin-Accounts können nicht über das Dashboard gelöscht werden.' ] );
         }
 
+        // Deleting and signing up again with the same key must not clear a debt.
+        if ( sk_module_active( 'sk_payments' ) && \SK\Modules\Payments\Commission\Generator::is_enabled() ) {
+            $open = \SK\Modules\Payments\Commission\Generator::unpaid( $user_id );
+
+            if ( $open['count'] ) {
+                wp_send_json_error( [
+                    'message' => sprintf(
+                        /* translators: %s: sats */
+                        __( 'Es sind noch %s Sats Verkaufsgebühr offen. Bezahle sie unter Käufe/Verkäufe → Gebühren, danach kannst du dein Konto löschen.', 'sk-core' ),
+                        number_format_i18n( $open['sats'] )
+                    ),
+                ] );
+            }
+        }
+
         // Delete all products by this vendor.
         $products = get_posts( [
             'post_type'      => 'product',

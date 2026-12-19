@@ -73,6 +73,10 @@ add_action( 'init', [ \SK\Core\Antispam::class, 'init' ], 20 );
 // and the LNURL-pay endpoint that mints invoices from them.
 new \SK\Core\Wallet\Settings();
 new \SK\Core\Wallet\LnurlPayEndpoint();
+new \SK\Core\Wallet\Banner();
+
+// Mail about chat messages nobody has read yet.
+new \SK\Core\Dashboard\ChatMail();
 
 // Public questions on a listing, with the vendor answering from the dashboard.
 \SK\Core\Product\QuestionsTab::init();
