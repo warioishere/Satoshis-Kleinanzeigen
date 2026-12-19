@@ -437,8 +437,8 @@
 				return array("You have to set <strong><u><a target='_blank' href='https://www.wpfastestcache.com/tutorial/how-to-change-default-permalink-in-wordpress/'>permalinks</a></u></strong>", "error");
 			}else if($res = $this->checkSuperCache($path, $htaccess)){
 				return $res;
-			}else if($this->isPluginActive('cookie-notice/cookie-notice.php')){
-				return array("Cookie Notice & Compliance for GDPR / CCPA needs to be deactivated", "error");
+			// }else if($this->isPluginActive('cookie-notice/cookie-notice.php')){
+			// 	return array("Cookie Notice & Compliance for GDPR / CCPA needs to be deactivated", "error");
 			}else if($this->isPluginActive('fast-velocity-minify/fvm.php')){
 				return array("Fast Velocity Minify needs to be deactivated", "error");
 			}else if($this->isPluginActive('far-future-expiration/far-future-expiration.php')){
@@ -772,6 +772,31 @@
 			return $forceTo;
 		}
 
+		public function getCacheableQueryStringHtaccessRule($cache_path){
+			$params = $this->getCacheableQueryStringParams();
+			if(!$params){
+				return '';
+			}
+
+			$param_pattern = implode('|', array_map(function($param){
+				return preg_quote($param, '/');
+			}, $params));
+			// Query-string values are used as filesystem path components below.
+			// Keep them deliberately restrictive so a request cannot inject path
+			// separators, dot segments, or rewrite metacharacters through %1.
+			$safe_value_pattern = '[A-Za-z0-9_-]*';
+			$query_pattern = '^((?:'.$param_pattern.')(?:='.$safe_value_pattern.')?(?:&(?:'.$param_pattern.')(?:='.$safe_value_pattern.')?)*)$';
+			$base = '/'.$this->getRewriteBase().WPFC_WP_CONTENT_BASENAME.$cache_path.$this->getRewriteBase(true);
+			$document_root_path = '%{DOCUMENT_ROOT}/'.WPFC_WP_CONTENT_BASENAME.$cache_path;
+			$content_path = str_replace(' ', '\\ ', WPFC_WP_CONTENT_DIR).$cache_path.$this->getRewriteBase(true);
+
+			return "RewriteCond %{QUERY_STRING} ".$query_pattern." [NC]\n".
+				   "RewriteCond ".$document_root_path."$1__wpfc_qs__%1/index.html -f [or]\n".
+				   "RewriteCond ".$content_path."$1__wpfc_qs__%1/index.html -f\n".
+				   "RewriteCond %{QUERY_STRING} ".$query_pattern." [NC]\n".
+				   "RewriteRule ^(.*) \"".$base."$1__wpfc_qs__%1/index.html\" [L]\n";
+		}
+
 		public function getHtaccess(){
 			$mobile = "";
 			$loggedInUser = "";
@@ -850,13 +875,14 @@
 					"RewriteCond %{REQUEST_URI} !(\/){2,}"."\n".
 					"RewriteCond %{THE_REQUEST} !(\/){2,}"."\n".
 					$trailing_slash_rule.
-					$query_string.
 					$loggedInUser.
 					$consent_cookie.
 					"RewriteCond %{HTTP:Cookie} !comment_author_"."\n".
 					//"RewriteCond %{HTTP:Cookie} !woocommerce_items_in_cart"."\n".
 					'RewriteCond %{HTTP:Profile} !^[a-z0-9\"]+ [NC]'."\n".$mobile;
 			
+
+			$data = $data.$query_string;
 
 			if(ABSPATH == "//"){
 				$data = $data."RewriteCond %{DOCUMENT_ROOT}/".WPFC_WP_CONTENT_BASENAME.$cache_path."$1/index.html -f"."\n";
@@ -873,6 +899,9 @@
 
 			// XML responses are stored as index.xml. Keep them on the web server
 			// path as well so sitemap/feed requests do not fall back to PHP.
+
+            $data = $data."RewriteCond %{QUERY_STRING} !.+"."\n";
+
 			if(ABSPATH == "//"){
 				$data = $data."RewriteCond %{DOCUMENT_ROOT}/".WPFC_WP_CONTENT_BASENAME.$cache_path."$1/index.xml -f"."\n";
 			}else{
@@ -881,6 +910,30 @@
 			}
 
 			$data = $data.'RewriteRule ^(.*) "/'.$this->getRewriteBase().WPFC_WP_CONTENT_BASENAME.$cache_path.$this->getRewriteBase(true).'$1/index.xml" [L]'."\n";
+
+			// Add the marker only when allowlisted query-string rules are generated.
+            $query_string_cache_rules = $this->getCacheableQueryStringHtaccessRule($cache_path);
+
+            if($query_string_cache_rules){
+                $query_string_data = "";
+
+                $query_string_exclude_rules = $this->excludeRules();
+
+                // Exclude conditions apply only to the next RewriteRule.
+                if(preg_match('/RewriteCond/', $query_string_exclude_rules)){
+                    $query_string_data .= $query_string_exclude_rules;
+                }
+
+                $query_string_data .= $this->excludeAdminCookie();
+                $query_string_data .= $query_string_cache_rules;
+
+                $query_string_data_xml = str_replace("index.html", "index.xml", $query_string_data);
+
+                // Append all query string rules at the end.
+                $data .= "### Query String Cache Rules ###\n";
+                $data .= $query_string_data;
+                $data .= $query_string_data_xml;
+            }
 			
 			//RewriteRule !/  "/wp-content/cache/all/index.html" [L]
 

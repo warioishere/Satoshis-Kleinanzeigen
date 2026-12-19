@@ -9,7 +9,7 @@
  * @package kadence
  */
 
-define( 'KADENCE_VERSION', '1.6.0' );
+define( 'KADENCE_VERSION', '1.6.0.1' );
 define( 'KADENCE_MINIMUM_WP_VERSION', '6.6' );
 define( 'KADENCE_MINIMUM_PHP_VERSION', '7.4' );
 

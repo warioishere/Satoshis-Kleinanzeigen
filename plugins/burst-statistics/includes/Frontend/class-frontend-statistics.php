@@ -3,6 +3,7 @@ namespace Burst\Frontend;
 
 use Burst\Admin\Statistics\Statistics_Query;
 use Burst\Traits\Helper;
+use Burst\Traits\Lookup_Table_Names;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -20,6 +21,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Frontend_Statistics {
 	use Helper;
+	use Lookup_Table_Names;
 
 	/**
 	 * Constructor to initialize class properties
@@ -262,53 +264,6 @@ class Frontend_Statistics {
 	}
 
 	/**
-	 * Get lookup table name by ID
-	 *
-	 * @param string $item The item type (device, browser, platform).
-	 * @param int    $id   The ID to look up.
-	 * @return string The name from the lookup table, or empty string if not found.
-	 */
-	private function get_lookup_table_name_by_id( string $item, int $id ): string {
-		if ( $id === 0 ) {
-			return '';
-		}
-
-		// Validate item type.
-		$allowed_items = [ 'device', 'browser', 'platform' ];
-		if ( ! in_array( $item, $allowed_items, true ) ) {
-			return '';
-		}
-
-		// Try to get from cache first.
-		$cache_key = 'burst_' . $item . '_' . $id;
-		$name      = wp_cache_get( $cache_key, 'burst' );
-
-		if ( false === $name ) {
-			global $wpdb;
-			$table_name = $wpdb->prefix . 'burst_' . $item . 's';
-
-			// Execute query with error handling.
-            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name built from predefined array.
-			$name = $wpdb->get_var( $wpdb->prepare( "SELECT name FROM {$table_name} WHERE ID = %s LIMIT 1", $id ) );
-
-			// Check for database errors.
-			if ( $wpdb->last_error ) {
-				// Log the error for debugging.
-				self::error_log( 'DB Error in get_lookup_table_name_by_id(): ' . $wpdb->last_error );
-				// Return safe default.
-				return '';
-			}
-
-			$name = $name ? (string) $name : '';
-
-			// Cache the result.
-			wp_cache_set( $cache_key, $name, 'burst' );
-		}
-
-		return (string) $name;
-	}
-
-	/**
 	 * Get device name by ID (public method for shortcode usage)
 	 *
 	 * @param int $device_id The device ID.
@@ -462,31 +417,46 @@ class Frontend_Statistics {
 			$end_time = time();
 		}
 
+		// Attachments inherit their status, which the check on the post below resolves.
+		$statuses            = $this->get_publicly_viewable_post_statuses();
+		$status_placeholders = implode( ', ', array_fill( 0, count( $statuses ), '%s' ) );
+
 		global $wpdb;
-		// Get posts sorted by pageviews.
-		$posts  = $wpdb->get_results(
+		// Get posts sorted by pageviews. The page_id of a hit is sent by the client, so
+		// the post itself decides what is listed. Joined after grouping: one lookup per
+		// page instead of one per hit, and unpublished ids do not take up a place in the list.
+		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- The placeholders are generated from the status list.
+		$posts = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT page_id, COUNT(*) as pageview_count
-             FROM {$wpdb->prefix}burst_statistics
-             WHERE page_id > 0
-               AND time >= %d
-               AND time <= %d
-               AND page_type = %s
-             GROUP BY page_id
-             ORDER BY pageview_count DESC
+				"SELECT ranked.page_id, ranked.pageview_count
+             FROM (
+                SELECT page_id, COUNT(*) as pageview_count
+                FROM {$wpdb->prefix}burst_statistics
+                WHERE page_id > 0
+                  AND time >= %d
+                  AND time <= %d
+                  AND page_type = %s
+                GROUP BY page_id
+             ) AS ranked
+             INNER JOIN {$wpdb->posts} AS posts ON posts.ID = ranked.page_id
+             WHERE posts.post_type = %s
+               AND posts.post_status IN ( {$status_placeholders} )
+             ORDER BY ranked.pageview_count DESC
              LIMIT %d",
-				$start_time,
-				$end_time,
-				$post_type,
-				$count
+				array_merge( [ $start_time, $end_time, $post_type, $post_type ], $statuses, [ $count ] )
 			),
 			ARRAY_A
 		);
+		// phpcs:enable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
 		$result = [];
 
 		foreach ( $posts as $post ) {
 			$post_object = get_post( $post['page_id'] );
-			$result[]    = [
+			// An attachment takes its status from its parent, which SQL cannot see.
+			if ( ! $post_object instanceof \WP_Post || ! is_post_publicly_viewable( $post_object ) ) {
+				continue;
+			}
+			$result[] = [
 				'post'  => $post_object,
 				'views' => $post['pageview_count'],
 			];

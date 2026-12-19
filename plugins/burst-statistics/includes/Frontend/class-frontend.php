@@ -1,6 +1,8 @@
 <?php
 namespace Burst\Frontend;
 
+use Burst\Admin\Abilities_Api\Abilities_Api;
+use Burst\Admin\Database\Query_Executor;
 use Burst\Frontend\Events\Events;
 use Burst\Frontend\Goals\Goals;
 use Burst\Frontend\Goals\Goals_Tracker;
@@ -9,7 +11,7 @@ use Burst\Frontend\Search\Search;
 use Burst\Frontend\Share\Share_Expired;
 use Burst\Frontend\Share\Viewer_Lockdown;
 use Burst\Frontend\Tracking\Tracking;
-use Burst\Traits\Admin_Helper;
+use Burst\Traits\Database_Helper;
 use Burst\Traits\Helper;
 
 
@@ -18,8 +20,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 class Frontend {
+	use Database_Helper;
 	use Helper;
-	use Admin_Helper;
 
 	public Tracking $tracking;
 
@@ -93,7 +95,6 @@ class Frontend {
 		add_filter( 'register_block_type_args', [ $this, 'register_burst_goal_block_attributes' ], 10, 2 );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_burst_block_editor_assets' ] );
 		add_filter( 'render_block', [ $this, 'render_block_filter' ], 10, 2 );
-		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_burst_time_tracking_script' ], 0 );
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_burst_tracking_script' ], 0 );
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_burst_events_scripts' ], 0 );
 		add_filter( 'script_loader_tag', [ $this, 'defer_burst_tracking_script' ], 10, 3 );
@@ -104,7 +105,7 @@ class Frontend {
 		// reset clears an expired window), so they must run after the priority-10
 		// health check → diagnostics → summary email chain has read those errors.
 		add_action( 'burst_tracking_health_checked', [ $this, 'maybe_arm_debug_window' ], 20 );
-		add_action( 'burst_daily', [ $this, 'reset_expired_debug_window' ], 20 );
+		add_filter( 'burst_daily_jobs', [ $this, 'register_daily_jobs' ] );
 		add_action( 'template_redirect', [ $this, 'start_buffer' ] );
 		add_action( 'shutdown', [ $this, 'end_buffer' ], 999 );
 		$sessions = new Sessions();
@@ -138,6 +139,11 @@ class Frontend {
 		$green_hosting_badge = new Green_Hosting_Badge_Block();
 		$green_hosting_badge->init();
 
+		// Not behind enable_shortcodes either: that option guards shortcodes that
+		// expose statistics, and this one only lets a visitor refuse tracking.
+		$opt_out_block = new Opt_Out_Block();
+		$opt_out_block->init();
+
 		$share = new Share_Expired();
 		$share->init();
 
@@ -149,6 +155,28 @@ class Frontend {
 			$mainwp_proxy = new MainWP_Proxy();
 			$mainwp_proxy->init();
 		}
+
+		$this->register_abilities_hooks();
+	}
+
+	/**
+	 * Hook Burst ability registration on every request when the Abilities API setting is on.
+	 *
+	 * MCP connectors call abilities through their own endpoints and auth schemes, which
+	 * has_admin_access() can't recognise, so this can't live behind the admin bootstrap.
+	 * The callbacks are class-name strings, so the Abilities_Api class only loads when the
+	 * abilities registry actually initializes. Each ability's permission_callback still
+	 * requires manage_burst_statistics. Track-only mode never boots the admin services the
+	 * abilities execute against, so no abilities are registered there.
+	 */
+	private function register_abilities_hooks(): void {
+		if ( BURST_TRACK_ONLY || ! $this->get_option_bool( 'enable_abilities_api' ) ) {
+			return;
+		}
+
+		add_action( 'wp_abilities_api_categories_init', [ Abilities_Api::class, 'register_category' ] );
+		add_action( 'wp_abilities_api_init', [ Abilities_Api::class, 'register' ] );
+		add_action( 'abilities_api_init', [ Abilities_Api::class, 'register' ] );
 	}
 
 	/**
@@ -381,14 +409,13 @@ class Frontend {
 		}
 
 		$data = [
-			'uid'               => isset( $data['uid'] ) && is_string( $data['uid'] ) ? sanitize_text_field( $data['uid'] ) : false,
-			'fingerprint'       => isset( $data['fingerprint'] ) && is_string( $data['fingerprint'] ) ? sanitize_text_field( $data['fingerprint'] ) : false,
-			'url'               => isset( $data['url'] ) ? esc_url_raw( $data['url'] ) : '',
-			'referrer_url'      => isset( $data['referrer_url'] ) ? esc_url_raw( $data['referrer_url'] ) : '',
-			'user_agent'        => isset( $data['user_agent'] ) ? sanitize_text_field( $data['user_agent'] ) : '',
-			'device_resolution' => isset( $data['device_resolution'] ) ? preg_replace( '/[^0-9x]/', '', $data['device_resolution'] ) : '',
-			'time_on_page'      => isset( $data['time_on_page'] ) ? (int) $data['time_on_page'] : 0,
-			'completed_goals'   => isset( $data['completed_goals'] ) && is_array( $data['completed_goals'] )
+			'uid'             => isset( $data['uid'] ) && is_string( $data['uid'] ) ? sanitize_text_field( $data['uid'] ) : false,
+			'fingerprint'     => isset( $data['fingerprint'] ) && is_string( $data['fingerprint'] ) ? sanitize_text_field( $data['fingerprint'] ) : false,
+			'url'             => isset( $data['url'] ) ? esc_url_raw( $data['url'] ) : '',
+			'referrer_url'    => isset( $data['referrer_url'] ) ? esc_url_raw( $data['referrer_url'] ) : '',
+			'user_agent'      => isset( $data['user_agent'] ) ? sanitize_text_field( $data['user_agent'] ) : '',
+			'time_on_page'    => isset( $data['time_on_page'] ) ? (int) $data['time_on_page'] : 0,
+			'completed_goals' => isset( $data['completed_goals'] ) && is_array( $data['completed_goals'] )
 				? array_map( 'intval', $data['completed_goals'] )
 				: [],
 		];
@@ -465,6 +492,21 @@ class Frontend {
 	 */
 	private function debug_window_expired( array $window ): bool {
 		return (int) ( $window['armed_at'] ?? 0 ) + self::DEBUG_WINDOW_RETENTION < time();
+	}
+
+	/**
+	 * Register Frontend daily jobs.
+	 *
+	 * @param array<string, array{callback: callable, weight?: string, order?: int}> $jobs Registered daily jobs.
+	 * @return array<string, array{callback: callable, weight?: string, order?: int}>
+	 */
+	public function register_daily_jobs( array $jobs ): array {
+		$jobs['reset_expired_debug_window'] = [
+			'callback' => [ $this, 'reset_expired_debug_window' ],
+			'weight'   => 'light',
+			'order'    => 70,
+		];
+		return $jobs;
 	}
 
 	/**
@@ -552,10 +594,10 @@ class Frontend {
 	/**
 	 * Check if the tracking script is served as the combined file under an obfuscated (ghost mode) name.
 	 *
-	 * Memoized, so the timeme and tracking script enqueues share one decision and their
+	 * Memoized, so the events and tracking script enqueues share one decision and their
 	 * handle prefixes can never diverge within a request: the tracking script declares
-	 * its timeme dependency as "{prefix}-timeme", so a diverging prefix would point to an
-	 * unregistered handle and WordPress would silently drop the tracking script.
+	 * its events bootstrap dependency as "{prefix}-events-bootstrap", so a diverging prefix
+	 * would point to an unregistered handle and WordPress would silently drop the tracking script.
 	 */
 	private function uses_obfuscated_combined_file(): bool {
 		if ( $this->uses_obfuscated_combined_file !== null ) {
@@ -569,26 +611,26 @@ class Frontend {
 		}
 
 		$file                                = $this->upload_dir( 'js', true, true ) . $this->get_frontend_js_filename( true );
-		$this->uses_obfuscated_combined_file = file_exists( $file );
+		$this->uses_obfuscated_combined_file = $this->is_combined_file_current( $file );
 		return $this->uses_obfuscated_combined_file;
 	}
 
 	/**
-	 * Enqueue some assets
+	 * Whether a combined tracking file written to uploads can be served: it exists
+	 * and is not older than the bundled build it was made from.
+	 *
+	 * Only admin, cron and WP-CLI requests rewrite the combined file, so after a
+	 * plugin update visitors would otherwise get the previous tracker until one of
+	 * those runs, without the scripts it relied on. The bundled build is served
+	 * until then.
+	 *
+	 * @param string $file Path of the combined file.
 	 */
-	public function enqueue_burst_time_tracking_script( string $hook ): void {
-		// fix phpcs warning.
-		unset( $hook );
-		$script = $this->get_tracking_script_file( 'assets/js/timeme/timeme.min.js' );
-		if ( ! $this->exclude_from_tracking() ) {
-			wp_enqueue_script(
-				$script['prefix'] . '-timeme',
-				$script['src'],
-				[],
-				filemtime( $script['path'] ),
-				false
-			);
+	private function is_combined_file_current( string $file ): bool {
+		if ( ! file_exists( $file ) ) {
+			return false;
 		}
+		return filemtime( $file ) >= filemtime( BURST_PATH . 'assets/js/build/' . $this->get_tracking_script_basename() );
 	}
 
 	/**
@@ -665,6 +707,25 @@ class Frontend {
 	}
 
 	/**
+	 * Path fragments of every file the cookie-mode tracking script can be served
+	 * from, for consent plugins that block scripts by matching their src.
+	 *
+	 * The list does not depend on the current request or on which file is current:
+	 * consent plugins cache it (Complianz for 30 minutes), and enqueue_burst_tracking_script()
+	 * falls back from the combined uploads file to the bundled build at runtime.
+	 *
+	 * @return string[] Fragments that occur in the src of the enqueued tracking script.
+	 */
+	public function get_tracking_script_src_fragments(): array {
+		return [
+			'assets/js/build/burst.min.js',
+			'assets/js/build/burst-essentials.min.js',
+			'burst/js/' . $this->get_frontend_js_filename( false ),
+			'js/' . $this->get_frontend_js_filename( true ),
+		];
+	}
+
+	/**
 	 * When a tracking test or iframe preview is running, we don't want to show the logged in state.
 	 * Forces logged out user state and hides the admin bar for previewing click goals and per-page modal previews.
 	 */
@@ -717,17 +778,17 @@ class Frontend {
 				$upload_url         = $this->upload_url( 'js', $ghost_mode_enabled );
 				$upload_path        = $this->upload_dir( 'js', $ghost_mode_enabled, true );
 
-				// Only use the written file if it exists. For ghost mode the existence check
+				// Only use the written file if it is current. For ghost mode that check
 				// is part of uses_obfuscated_combined_file(), so the prefix always matches
-				// the timeme handle registered in enqueue_burst_time_tracking_script().
-				if ( $ghost_mode_enabled || file_exists( $upload_path . $filename ) ) {
+				// the events handles registered in enqueue_burst_events_scripts().
+				if ( $ghost_mode_enabled || $this->is_combined_file_current( $upload_path . $filename ) ) {
 					$prefix              = $ghost_mode_enabled ? 'b' : 'burst';
 					$file_url            = $upload_url . $filename;
 					$file_path           = $upload_path . $filename;
 					$add_localize_script = false;
 				}
 			}
-			$deps = $this->tracking->beacon_enabled() ? [ $prefix . '-timeme' ] : [ $prefix . '-timeme', 'wp-api-fetch' ];
+			$deps = [];
 			if ( wp_script_is( 'wp-consent-api', 'registered' ) || function_exists( 'wp_has_consent' ) ) {
 				$deps[] = 'wp-consent-api';
 			}
@@ -772,15 +833,9 @@ class Frontend {
 		// Ghost mode registers the scripts under the obfuscated 'b' prefix instead of 'burst',
 		// so we have to match both handle variants here. Otherwise the tracking script loses
 		// its defer/async attribute in ghost mode, which changes when it executes.
-		$is_timeme = ( 'burst-timeme' === $handle || 'b-timeme' === $handle );
 		// The events API loads like the tracking script; its early bootstrap stays
 		// synchronous so burst.event() exists before other scripts run.
 		$is_tracking = in_array( $handle, [ 'burst', 'b', 'burst-events', 'b-events' ], true );
-
-		// time me load asap but async to avoid blocking the page load.
-		if ( $is_timeme ) {
-			return str_replace( ' src', ' async src', $tag );
-		}
 
 		if ( ! $is_tracking ) {
 			return $tag;
@@ -832,18 +887,20 @@ class Frontend {
 	public function register_pageviews_block(): void {
 		wp_register_script(
 			'burst-pageviews-block-editor',
-			// Adjust the path to your JavaScript file.
-			plugins_url( 'blocks/pageviews.js', __FILE__ ),
+			plugins_url( 'blocks/pageviews/index.js', __FILE__ ),
 			[ 'wp-blocks', 'wp-element', 'wp-block-editor' ],
-			filemtime( plugin_dir_path( __FILE__ ) . 'blocks/pageviews.js' ),
+			filemtime( plugin_dir_path( __FILE__ ) . 'blocks/pageviews/index.js' ),
 			true
 		);
 		wp_set_script_translations( 'burst-pageviews-block-editor', 'burst-statistics', BURST_PATH . '/languages' );
 
+		// The name, the editor metadata and the editor script handle come from
+		// blocks/pageviews/block.json. Wordpress.org lists a plugin's blocks
+		// from its block.json files only, so a block registered by name here
+		// would be missing from the plugin page.
 		register_block_type(
-			'burst/pageviews-block',
+			__DIR__ . '/blocks/pageviews',
 			[
-				'editor_script'   => 'burst-pageviews-block-editor',
 				'render_callback' => [ $this, 'render_burst_pageviews' ],
 			]
 		);
@@ -851,7 +908,7 @@ class Frontend {
 
 	/**
 	 * Enqueue the Burst block-editor integration script.
-	 * Adds a "Track clicks with a Burst Goal" inspector panel to supported blocks.
+	 * Adds a "Burst Goal" inspector panel to clickable blocks, or to all blocks unless the block_editor_goal_panel setting is "clickable".
 	 */
 	public function enqueue_burst_block_editor_assets(): void {
 		if ( ! $this->user_can_manage() ) {
@@ -963,6 +1020,7 @@ class Frontend {
 				'active_block_goal_uids' => $active_block_goals,
 				'goals'                  => $goals_list,
 				'clickable_blocks'       => \Burst\Frontend\Goals\Goals::get_clickable_blocks(),
+				'panel_scope'            => 'clickable' === $this->get_option( 'block_editor_goal_panel', 'all' ) ? 'clickable' : 'all',
 			]
 		);
 
@@ -972,28 +1030,53 @@ class Frontend {
 
 
 	/**
-	 * Get the pageviews all time for a post.
+	 * Get the pageviews in a time range for a single post.
+	 *
+	 * Executes a single cached COUNT(*) query by post ID for public frontend
+	 * rendering (e.g. render_burst_pageviews block).
+	 *
+	 * @param int $post_id WordPress post ID.
+	 * @param int $start   Start timestamp.
+	 * @param int $end     End timestamp.
 	 */
 	public function get_post_pageviews( int $post_id, int $start = 0, int $end = 0 ): int {
+		if ( $post_id <= 0 ) {
+			return 0;
+		}
+
 		$cache_key    = 'burst_post_views_' . $post_id . $start . $end;
 		$cached_views = wp_cache_get( $cache_key, 'burst' );
 
 		// Get last midnight (start of today).
 		$end_default   = self::convert_date_to_unix( gmdate( 'Y-m-d', strtotime( 'today' ) ) . ' 00:00:00' );
 		$start_default = $end_default - 30 * DAY_IN_SECONDS;
-		$end           = $end === 0 ? $end_default : $end;
-		$start         = $start === 0 ? $start_default : $start;
+		$end           = 0 === $end ? $end_default : $end;
+		$start         = 0 === $start ? $start_default : $start;
 
-		if ( $cached_views !== false ) {
+		if ( false !== $cached_views ) {
 			return (int) $cached_views;
 		}
 
 		global $wpdb;
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery
-		$views = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) as total_views FROM {$wpdb->prefix}burst_statistics WHERE page_id = %d AND time > %d and time < %d", $post_id, $start, $end ) );
-		wp_cache_set( $cache_key, $views, 'burst', HOUR_IN_SECONDS );
+		$timeout_ms = $this->resolve_query_timeout_ms( 'burst_query_timeout_ms', 'burst_query_timeout_ms_background' );
+		$sql        = $wpdb->prepare(
+			"SELECT COUNT(*) as pageviews FROM {$wpdb->prefix}burst_statistics WHERE page_id = %d AND time >= %d AND time <= %d",
+			$post_id,
+			$start,
+			$end
+		);
+		$sql        = $this->add_query_timeout_hint( $sql, $timeout_ms );
 
-		return $views;
+		$page_views = Query_Executor::create()
+			->fingerprint( 'fe_post_views' )
+			->cache_ttl( HOUR_IN_SECONDS )
+			->timeout_ms( $timeout_ms )
+			->run( $sql, 'get_var' );
+
+		$page_views = ! empty( $page_views ) ? (int) $page_views : 0;
+		wp_cache_set( $cache_key, $page_views, 'burst', HOUR_IN_SECONDS );
+
+		return $page_views;
 	}
 
 

@@ -1,0 +1,1524 @@
+# Translation of Themes - Ipsum in German
+# This file is distributed under the same license as the Themes - Ipsum package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-12-14 19:44:33+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: de\n"
+"Project-Id-Version: Themes - Ipsum\n"
+
+#. Theme Name of the theme
+#: style.css
+#, gp-priority: high
+msgid "Ipsum"
+msgstr "Ipsum"
+
+#. Description of the theme
+#: style.css
+#, gp-priority: high
+msgid "Ipsum is a blank canvas built around the blogging experience, our proposal for what a default theme should be. Named after lorem ipsum, the placeholder that fills a page until real content arrives, it is composed enough to stand on its own and to be transformed the moment people start writing."
+msgstr "Ipsum ist eine leere Leinwand, die ganz auf das Bloggen zugeschnitten ist – unser Vorschlag dafür, wie ein Standard-Theme aussehen sollte. Benannt nach „Lorem ipsum“, dem Platzhaltertext, der eine Seite ausfüllt, bis echte Inhalte eintreffen, ist es so einfach gestaltet, dass es für sich allein stehen kann, um sich in dem Moment zu verwandeln, in dem die Benutzer anfangen zu schreiben."
+
+#: inc/abilities.php:219
+msgid "Theme"
+msgstr "Theme"
+
+#: inc/abilities.php:202
+msgid "Role"
+msgstr "Rolle"
+
+#: inc/abilities.php:179 inc/abilities.php:224 inc/abilities.php:379
+msgid "Name"
+msgstr "Name"
+
+#: inc/abilities.php:174 inc/abilities.php:408 inc/abilities.php:463
+#: inc/abilities.php:502
+msgid "Slug"
+msgstr "Titelform"
+
+#: inc/abilities.php:144
+msgid "Color Scheme"
+msgstr "Farbschema"
+
+#: inc/abilities.php:78
+msgid "The page background."
+msgstr "Der Seitenhintergrund."
+
+#: inc/abilities.php:190 inc/abilities.php:259 inc/abilities.php:352
+msgid "Colors"
+msgstr "Farben"
+
+#: inc/abilities.php:195
+msgid "Color"
+msgstr "Farbe"
+
+#: inc/abilities.php:229
+msgid "Stylesheet"
+msgstr "Stylesheet"
+
+#: inc/abilities.php:230
+msgid "The theme stylesheet slug."
+msgstr "Die Titelform des Theme-Stylesheets."
+
+#: inc/abilities.php:238
+msgid "Whether the active palette is light or dark."
+msgstr "Ob die aktive Palette hell oder dunkel ist."
+
+#: inc/abilities.php:242
+msgid "Gradients"
+msgstr "Farbverläufe"
+
+#: inc/abilities.php:225
+msgid "The active theme name."
+msgstr "Der Name des aktiven Themes."
+
+#: inc/abilities.php:247
+msgid "Gradient"
+msgstr "Farbverlauf"
+
+#: inc/abilities.php:248
+msgid "The CSS gradient value."
+msgstr "Der CSS-Farbverlaufswert."
+
+#: inc/abilities.php:253
+msgid "Duotone"
+msgstr "Duoton"
+
+#: inc/abilities.php:267
+msgid "Typography"
+msgstr "Typografie"
+
+#: inc/abilities.php:290
+msgid "Font Family"
+msgstr "Schriftfamilie"
+
+#: inc/abilities.php:285
+msgid "Font Families"
+msgstr "Schriftfamilien"
+
+#: inc/abilities.php:296
+msgid "Font Sizes"
+msgstr "Schriftgrößen"
+
+#: inc/abilities.php:301 inc/abilities.php:316
+msgid "Size"
+msgstr "Größe"
+
+#: inc/abilities.php:311
+msgid "Spacing"
+msgstr "Abstand"
+
+#: inc/abilities.php:323
+msgid "Layout"
+msgstr "Layout"
+
+#: inc/abilities.php:346 inc/abilities.php:413 inc/abilities.php:468
+#: inc/abilities.php:507
+msgid "Title"
+msgstr "Titel"
+
+#: inc/abilities.php:366
+msgid "Blocks"
+msgstr "Blöcke"
+
+#: inc/abilities.php:384 inc/abilities.php:539
+msgid "Label"
+msgstr "Beschriftung"
+
+#: inc/abilities.php:385
+msgid "The human-readable block style label."
+msgstr "Die für Menschen lesbare Beschriftung des Blockstils."
+
+#: inc/abilities.php:389
+msgid "Class Name"
+msgstr "Name der Klasse"
+
+#: inc/abilities.php:390
+msgid "The CSS class to add to the block, such as is-style-outline."
+msgstr "Die CSS-Klasse, die dem Block hinzugefügt werden soll, z. B. „is-style-outline“."
+
+#: inc/abilities.php:395 inc/abilities.php:431
+msgid "Block Types"
+msgstr "Blocktypen"
+
+#: inc/abilities.php:396
+msgid "The block names this style can be applied to."
+msgstr "Die Blocknamen, auf die dieser Stil angewendet werden kann."
+
+#: inc/abilities.php:403
+msgid "Patterns"
+msgstr "Vorlagen"
+
+#: functions.php:181
+msgctxt "Block pattern category"
+msgid "Pages"
+msgstr "Seiten"
+
+#: functions.php:189
+msgctxt "Block pattern category"
+msgid "Post formats"
+msgstr "Beitragsformate"
+
+#: functions.php:243
+msgctxt "Block style label"
+msgid "Evening"
+msgstr "Abend"
+
+#: functions.php:252
+msgctxt "Block style label"
+msgid "Sharp"
+msgstr "Scharf"
+
+#: functions.php:267
+msgctxt "Block style label"
+msgid "Pinned to Bottom"
+msgstr "Unten angeheftet"
+
+#: functions.php:291
+msgctxt "Block style label"
+msgid "Outline"
+msgstr "Kontur"
+
+#: inc/abilities.php:37
+msgid "Fields"
+msgstr "Felder"
+
+#: inc/abilities.php:196
+msgid "The CSS color value."
+msgstr "Der CSS-Farbwert."
+
+#: inc/abilities.php:341
+msgid "Style Variations"
+msgstr "Stilvarianten"
+
+#: inc/abilities.php:418 inc/abilities.php:473 inc/abilities.php:544
+msgid "Description"
+msgstr "Beschreibung"
+
+#: inc/abilities.php:424 patterns/hidden-sidebar.php:16
+msgid "Categories"
+msgstr "Kategorien"
+
+#: inc/abilities.php:451
+msgid "Hidden"
+msgstr "Ausgeblendet"
+
+#: inc/abilities.php:458
+msgid "Templates"
+msgstr "Templates"
+
+#: inc/abilities.php:478 inc/abilities.php:517
+msgid "Pattern"
+msgstr "Vorlagen"
+
+#: functions.php:116
+msgid "Be the first to comment"
+msgstr "Schreib den ersten Kommentar"
+
+#: inc/abilities.php:445 inc/abilities.php:489
+msgid "Post Types"
+msgstr "Inhaltstypen"
+
+#: inc/abilities.php:483 inc/abilities.php:522
+msgid "Customized"
+msgstr "Angepasst"
+
+#: inc/abilities.php:512 inc/abilities.php:534
+msgid "Area"
+msgstr "Bereich"
+
+#: patterns/about-row.php:18
+msgid "About this blog"
+msgstr "Über diesen Blog"
+
+#: inc/abilities.php:552
+msgid "Guidelines"
+msgstr "Richtlinien"
+
+#: patterns/archive-compact.php:35 patterns/archive-lead.php:42
+#: patterns/archive-standard.php:39 patterns/hidden-search.php:43
+msgid "Read more"
+msgstr "Weiterlesen"
+
+#: patterns/cta-membership.php:38
+msgid "View plans"
+msgstr "Tarife anzeigen"
+
+#: patterns/cta-membership.php:34
+msgid "Join Us"
+msgstr "Schließ dich uns an"
+
+#: patterns/cta-search.php:20
+msgctxt "Accessible name of the search form"
+msgid "Posts"
+msgstr "Beiträge"
+
+#: patterns/events-list.php:19
+msgid "Out of the browser"
+msgstr "Außerhalb des Browsers"
+
+#: patterns/events-list.php:37
+msgid "Thu, Nov 12"
+msgstr "Do, 12. Nov."
+
+#: patterns/events-list.php:42
+msgid "Porto, Portugal"
+msgstr "Porto, Portugal"
+
+#: patterns/events-list.php:46 patterns/events-list.php:74
+#: patterns/events-list.php:102 patterns/events-list.php:130
+msgctxt "Name of the link and icon group"
+msgid "Link and Icon"
+msgstr "Link und Symbol"
+
+#: patterns/events-list.php:47 patterns/events-list.php:75
+#: patterns/events-list.php:103 patterns/events-list.php:131
+#: patterns/format-link.php:22 patterns/overlay-profile.php:41
+#: patterns/overlay-profile.php:45 patterns/overlay-profile.php:49
+#: patterns/overlay-profile.php:53
+msgctxt "Name of the link paragraph"
+msgid "Link"
+msgstr "Link"
+
+#: patterns/events-list.php:48 patterns/events-list.php:76
+#: patterns/events-list.php:104 patterns/events-list.php:132
+msgid "Reserve a seat"
+msgstr "Einen Platz reservieren"
+
+#: patterns/events-list.php:65
+msgid "Sat, Nov 28"
+msgstr "Sa, 28. Nov."
+
+#: patterns/events-list.php:93
+msgid "Fri, Dec 11"
+msgstr "Fr, 11. Dez."
+
+#: patterns/events-list.php:121
+msgid "Sat, Jan 9"
+msgstr "Sa,, 9. Januar"
+
+#: patterns/footer-centered.php
+msgctxt "Pattern title"
+msgid "Footer Centered"
+msgstr "Footer zentriert"
+
+#: patterns/footer-centered.php:15
+msgctxt "Name of the centered footer group"
+msgid "Footer Centered"
+msgstr "Footer zentriert"
+
+#. translators: Designed with WordPress. %s: WordPress link.
+#: patterns/footer-centered.php:28 patterns/footer-social.php:35
+#: patterns/footer-subscribe.php:40 patterns/footer-wide.php:22
+#: patterns/footer.php:22
+msgid "Designed with %s"
+msgstr "Gestaltet mit %s"
+
+#: patterns/footer-subscribe.php:29 patterns/overlay-profile.php:42
+#: patterns/page-blog-home.php:104
+msgid "Subscribe"
+msgstr "Abonnieren"
+
+#: patterns/footer-subscribe.php:47
+msgctxt "Name of the back to top paragraph"
+msgid "Back to Top"
+msgstr "Zurück nach oben"
+
+#: patterns/footer-subscribe.php:48
+msgid "Back to top"
+msgstr "Zurück nach oben"
+
+#: patterns/footer.php
+msgctxt "Pattern title"
+msgid "Footer"
+msgstr "Footer"
+
+#: patterns/footer-wide.php:16 patterns/footer.php:16
+msgctxt "Name of the footer row group"
+msgid "Footer Row"
+msgstr "Footer-Zeile"
+
+#: patterns/footer-wide.php:15
+msgctxt "Name of the wide footer group"
+msgid "Footer Wide"
+msgstr "Footer breit"
+
+#: patterns/footer.php:15
+msgctxt "Name of the footer group"
+msgid "Footer"
+msgstr "Footer"
+
+#: patterns/format-link.php:23
+msgid "https://example.com"
+msgstr "https://beispiel.com"
+
+#: functions.php:108 patterns/archive-full.php:47
+#: patterns/hidden-index-sidebar.php:55 patterns/hidden-index.php:53
+#: patterns/page-blog-home.php:61
+msgid "Join the conversation"
+msgstr "Der Unterhaltung beitreten"
+
+#: inc/abilities.php:409
+msgid "The pattern slug."
+msgstr "Die Titelform der Vorlage."
+
+#: inc/abilities.php:414
+msgid "The pattern title."
+msgstr "Der Titel der Vorlage."
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Header"
+msgstr "Header"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Header Sticky"
+msgstr "Header oben gehalten"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Footer"
+msgstr "Footer"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Footer Wide"
+msgstr "Footer breit"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Search Bar"
+msgstr "Suchleiste"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Navigation Overlay"
+msgstr "Navigations-Overlay"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Sidebar"
+msgstr "Seitenleiste"
+
+#: styles/colors/02-sunrise.json
+msgctxt "Style variation name"
+msgid "Sunrise"
+msgstr "Sonnenaufgang"
+
+#: styles/colors/03-morning.json
+msgctxt "Style variation name"
+msgid "Morning"
+msgstr "Vormittag"
+
+#: styles/colors/04-high-noon.json
+msgctxt "Style variation name"
+msgid "High Noon"
+msgstr "Mittagssonne"
+
+#: styles/colors/04-high-noon.json
+msgctxt "Duotone name"
+msgid "Black and acid"
+msgstr "Schwarz und Acid"
+
+#: styles/colors/05-golden-hour.json
+msgctxt "Style variation name"
+msgid "Golden Hour"
+msgstr "Goldene Stunde"
+
+#: styles/colors/05-golden-hour.json
+msgctxt "Duotone name"
+msgid "Peach on maroon"
+msgstr "Pfirsich auf Bordeauxrot"
+
+#: styles/colors/06-evening.json
+msgctxt "Style variation name"
+msgid "Evening"
+msgstr "Abend"
+
+#: styles/colors/07-after-hours.json
+msgctxt "Style variation name"
+msgid "After Hours"
+msgstr "Späte Stunden"
+
+#: styles/colors/07-after-hours.json
+msgctxt "Duotone name"
+msgid "Pink on black"
+msgstr "Rosa auf Schwarz"
+
+#: styles/typography/archivo-condensed.json
+msgctxt "Style variation name"
+msgid "Archivo Condensed"
+msgstr "Archivo Condensed"
+
+#: styles/typography/archivo.json
+msgctxt "Style variation name"
+msgid "Archivo"
+msgstr "Archivo"
+
+#: styles/typography/besley.json
+msgctxt "Style variation name"
+msgid "Besley"
+msgstr "Besley"
+
+#: styles/typography/jetbrains-mono.json
+msgctxt "Style variation name"
+msgid "JetBrains Mono"
+msgstr "JetBrains Mono"
+
+#: styles/typography/stix-two-text.json
+msgctxt "Style variation name"
+msgid "STIX Two Text"
+msgstr "STIX Two Text"
+
+#: styles/colors/03-morning.json
+msgctxt "Duotone name"
+msgid "Moss on paper"
+msgstr "Moos auf Papier"
+
+#: styles/colors/02-sunrise.json
+msgctxt "Duotone name"
+msgid "Pumice on paper"
+msgstr "Bimsstein auf Papier"
+
+#: styles/colors/01-blue-hour.json
+msgctxt "Style variation name"
+msgid "Blue Hour"
+msgstr "Blaue Stunde"
+
+#: styles/colors/01-blue-hour.json
+msgctxt "Duotone name"
+msgid "Ink on paper"
+msgstr "Tinte auf Papier"
+
+#: patterns/hidden-index-sidebar.php:18 patterns/hidden-index.php:18
+msgid "Posts"
+msgstr "Beiträge"
+
+#: patterns/hidden-index.php
+msgctxt "Pattern title"
+msgid "Index"
+msgstr "Index"
+
+#: patterns/hidden-keep-reading.php
+msgctxt "Pattern title"
+msgid "Keep Reading"
+msgstr "Weiterlesen"
+
+#: patterns/hidden-keep-reading.php:13
+msgctxt "Name of the keep reading group"
+msgid "Keep Reading"
+msgstr "Weiterlesen"
+
+#: patterns/hidden-keep-reading.php:15
+msgid "Keep Reading"
+msgstr "Weiterlesen"
+
+#: patterns/hidden-keep-reading.php:20 patterns/hidden-sidebar.php:29
+msgctxt "Name of the group holding one recent post"
+msgid "Recent Post"
+msgstr "Neuester Beitrag"
+
+#: patterns/hidden-page-no-title.php:17 patterns/hidden-page-sidebar.php:27
+#: patterns/hidden-single-sidebar.php:37 patterns/hidden-single.php:35
+#: patterns/page-blog-home.php:48
+msgctxt "Name of the group holding the post content"
+msgid "Post Content"
+msgstr "Beitragsinhalt"
+
+#: patterns/hidden-page-sidebar.php
+msgctxt "Pattern title"
+msgid "Pages Sidebar"
+msgstr "Seiten-Seitenleiste"
+
+#: patterns/hidden-page.php
+msgctxt "Pattern title"
+msgid "Pages"
+msgstr "Seiten"
+
+#: patterns/hidden-search-bar.php
+msgctxt "Pattern title"
+msgid "Search Bar"
+msgstr "Suchleiste"
+
+#: patterns/hidden-search-bar.php:13
+msgctxt "Name of the search bar group"
+msgid "Search Bar"
+msgstr "Suchleiste"
+
+#: patterns/hidden-sidebar.php
+msgctxt "Pattern title"
+msgid "Sidebar"
+msgstr "Seitenleiste"
+
+#: patterns/hidden-sidebar.php:13
+msgctxt "Name of the sidebar group"
+msgid "Sidebar"
+msgstr "Seitenleiste"
+
+#: patterns/hidden-sidebar.php:14
+msgctxt "Name of the categories group"
+msgid "Categories"
+msgstr "Kategorien"
+
+#: patterns/hidden-single-sidebar.php:48 patterns/hidden-single.php:46
+msgctxt "Name of the byline paragraph"
+msgid "Written by"
+msgstr "Verfasst von"
+
+#. translators: The post author name follows in a separate block. If your
+#. language puts the name first, translate this as a label, such as "Author:".
+#: patterns/hidden-single-sidebar.php:49 patterns/hidden-single.php:47
+msgctxt "Label before the post author name"
+msgid "Written by"
+msgstr "Verfasst von"
+
+#: patterns/hidden-single.php
+msgctxt "Pattern title"
+msgid "Single Posts"
+msgstr "Einzelne Beiträge"
+
+#: patterns/kind-words.php
+msgctxt "Pattern title"
+msgid "Kind Words"
+msgstr "Nette Worte"
+
+#: patterns/kind-words.php:15
+msgctxt "Name of the kind words group"
+msgid "Kind Words"
+msgstr "Nette Worte"
+
+#: patterns/kind-words.php:36
+msgid "Maria Mercer, Leipzig"
+msgstr "Maria Mercer, Leipzig"
+
+#: patterns/kind-words.php:24
+msgid "June Alvarado, Porto"
+msgstr "June Alvarado, Porto"
+
+#: patterns/navigation-overlay.php
+msgctxt "Pattern title"
+msgid "Navigation Overlay"
+msgstr "Navigations-Overlay"
+
+#: patterns/navigation-overlay.php:15
+msgctxt "Name of the navigation overlay group"
+msgid "Navigation Overlay"
+msgstr "Navigations-Overlay"
+
+#: patterns/navigation-overlay.php:16 patterns/overlay-contents.php:17
+#: patterns/overlay-profile.php:17
+msgctxt "Name of the action bar group"
+msgid "Action Bar"
+msgstr "Aktionsleiste"
+
+#: patterns/navigation-overlay.php:33
+msgctxt "Name of the navigation group"
+msgid "Navigation"
+msgstr "Navigation"
+
+#: patterns/overlay-contents.php:23
+msgid "Menu"
+msgstr "Menü"
+
+#: patterns/overlay-profile.php:21
+msgctxt "Name of the identity group"
+msgid "Identity"
+msgstr "Identität"
+
+#: patterns/overlay-profile.php:28 patterns/page-bio.php:29
+msgid "Lorem"
+msgstr "Lorem"
+
+#: patterns/overlay-profile.php:31
+msgctxt "Name of the role paragraph"
+msgid "Role"
+msgstr "Rolle"
+
+#: patterns/overlay-profile.php:32
+msgid "Teacher in Porto"
+msgstr "Lehrer in Porto"
+
+#: patterns/overlay-profile.php:37
+msgctxt "Name of the menu group"
+msgid "Menu"
+msgstr "Menü"
+
+#: patterns/overlay-profile.php:40
+msgctxt "Name of the extra links group"
+msgid "Extra Links"
+msgstr "Weitere Links"
+
+#: patterns/overlay-profile.php:46
+msgid "Say hello"
+msgstr "Sag hallo"
+
+#: patterns/overlay-profile.php:54
+msgid "RSS"
+msgstr "RSS"
+
+#: patterns/page-blog-home.php:90
+msgctxt "Name of the Subscribe element"
+msgid "Subscribe"
+msgstr "Abonnieren"
+
+#: patterns/page-soon.php
+msgctxt "Pattern title"
+msgid "Coming Soon"
+msgstr "Demnächst verfügbar"
+
+#: patterns/page-soon.php:17
+msgctxt "Name of the coming soon group"
+msgid "Coming Soon"
+msgstr "Demnächst verfügbar"
+
+#: patterns/page-soon.php:21
+msgid "Until real words arrive."
+msgstr "Bis echte Worte kommen."
+
+#: patterns/text-alternating.php:40
+msgid "Pictures"
+msgstr "Bilder"
+
+#: patterns/text-faqs.php:17
+msgid "Frequently Asked Questions"
+msgstr "Häufig gestellte Fragen"
+
+#: patterns/text-faqs.php:23
+msgid "Who writes here?"
+msgstr "Wer schreibt hier?"
+
+#: theme.json styles/colors/01-blue-hour.json styles/colors/02-sunrise.json
+#: styles/colors/03-morning.json styles/colors/04-high-noon.json
+#: styles/colors/05-golden-hour.json styles/colors/06-evening.json
+#: styles/colors/07-after-hours.json
+msgctxt "Color name"
+msgid "Contrast"
+msgstr "Kontrast"
+
+#: theme.json styles/colors/01-blue-hour.json styles/colors/02-sunrise.json
+#: styles/colors/03-morning.json styles/colors/04-high-noon.json
+#: styles/colors/05-golden-hour.json styles/colors/06-evening.json
+#: styles/colors/07-after-hours.json
+msgctxt "Color name"
+msgid "Accent"
+msgstr "Akzentfarbe"
+
+#: theme.json styles/colors/01-blue-hour.json styles/colors/02-sunrise.json
+#: styles/colors/03-morning.json styles/colors/04-high-noon.json
+#: styles/colors/05-golden-hour.json styles/colors/06-evening.json
+#: styles/colors/07-after-hours.json
+msgctxt "Color name"
+msgid "Strong Contrast"
+msgstr "Starker Kontrast"
+
+#: theme.json styles/colors/01-blue-hour.json styles/colors/02-sunrise.json
+#: styles/colors/03-morning.json styles/colors/04-high-noon.json
+#: styles/colors/05-golden-hour.json styles/colors/06-evening.json
+#: styles/colors/07-after-hours.json
+msgctxt "Color name"
+msgid "Surface"
+msgstr "Oberfläche"
+
+#: theme.json
+msgctxt "Shadow name"
+msgid "Soft"
+msgstr "Weich"
+
+#: inc/abilities.php:145
+msgid "Whether the palette is light or dark."
+msgstr "Ob die aktive Palette hell oder dunkel ist."
+
+#: inc/abilities.php:272 inc/abilities.php:358
+msgid "Body Font"
+msgstr "Body-Schrift"
+
+#: inc/abilities.php:276 inc/abilities.php:362
+msgid "Heading Font"
+msgstr "Schrift für Überschriften"
+
+#: inc/abilities.php:280
+msgid "Block Fonts"
+msgstr "Block-Schriften"
+
+#: inc/abilities.php:302
+msgid "The CSS font-size value."
+msgstr "Der CSS-Wert für die Schriftgröße."
+
+#: inc/abilities.php:291
+msgid "The CSS font-family value."
+msgstr "Der CSS-Wert für die Schriftfamilie."
+
+#: inc/abilities.php:317
+msgid "The CSS spacing size value."
+msgstr "Der CSS-Wert für den Abstand."
+
+#: inc/abilities.php:374
+msgid "Block Styles"
+msgstr "Block-Stile"
+
+#: inc/abilities.php:438
+msgid "Template Types"
+msgstr "Template-Typen"
+
+#: inc/abilities.php:260
+msgid "The two colors in the duotone filter."
+msgstr "Die beiden Farben im Duoton-Filter."
+
+#: inc/abilities.php:464
+msgid "The template slug."
+msgstr "Die Template-Titelform."
+
+#: inc/abilities.php:469
+msgid "The template title."
+msgstr "Der Template-Titel."
+
+#: inc/abilities.php:474
+msgid "The template description."
+msgstr "Die Template-Beschreibung."
+
+#: inc/abilities.php:419
+msgid "The pattern description."
+msgstr "Die Beschreibung der Vorlage."
+
+#: inc/abilities.php:497
+msgid "Template Parts"
+msgstr "Template-Teile"
+
+#: patterns/about-row.php:32 patterns/overlay-profile.php:23
+#: patterns/page-bio.php:22
+msgid "Portrait of the author."
+msgstr "Porträt des Autors."
+
+#: patterns/archive-columns.php:17
+msgctxt "Name of the group holding the media and content"
+msgid "Media and Content"
+msgstr "Medien und Inhalte"
+
+#: patterns/archive-columns.php:20
+msgctxt "Name of the group holding the post title and meta"
+msgid "Title and Meta"
+msgstr "Titel und Meta"
+
+#: patterns/archive-compact.php:18 patterns/archive-full.php:22
+#: patterns/archive-lead.php:25 patterns/archive-standard.php:22
+#: patterns/hidden-404.php:17 patterns/hidden-index-sidebar.php:30
+#: patterns/hidden-index.php:28 patterns/hidden-page-sidebar.php:23
+#: patterns/hidden-page.php:21 patterns/hidden-search.php:26
+#: patterns/hidden-single-sidebar.php:23 patterns/hidden-single.php:21
+#: patterns/page-blog-home.php:34
+msgctxt "Name of the group holding the post title"
+msgid "Post Title"
+msgstr "Beitragstitel"
+
+#: patterns/archive-compact.php:21 patterns/archive-full.php:25
+#: patterns/archive-lead.php:28 patterns/archive-simple.php:20
+#: patterns/archive-standard.php:25 patterns/hidden-archive-sidebar.php:28
+#: patterns/hidden-index-sidebar.php:33 patterns/hidden-index.php:31
+#: patterns/hidden-search.php:29 patterns/hidden-single-sidebar.php:26
+#: patterns/hidden-single.php:24 patterns/page-blog-home.php:37
+msgctxt "Name of the group holding the post date and categories"
+msgid "Date and Categories"
+msgstr "Datum und Kategorien"
+
+#: patterns/archive-compact.php:24 patterns/archive-full.php:28
+#: patterns/archive-full.php:42 patterns/archive-lead.php:31
+#: patterns/archive-simple.php:23 patterns/archive-simple.php:29
+#: patterns/archive-standard.php:28 patterns/hidden-archive-sidebar.php:31
+#: patterns/hidden-archive-sidebar.php:37 patterns/hidden-index-sidebar.php:36
+#: patterns/hidden-index-sidebar.php:50 patterns/hidden-index.php:34
+#: patterns/hidden-index.php:48 patterns/hidden-search.php:32
+#: patterns/hidden-single-sidebar.php:29 patterns/hidden-single.php:27
+#: patterns/page-blog-home.php:40 patterns/page-blog-home.php:56
+msgctxt "Name of the paragraph separating post meta items"
+msgid "Meta Separator"
+msgstr "Meta-Trennzeichen"
+
+#: patterns/archive-lead.php:18
+msgid "Watch, Read, Listen"
+msgstr "Sehen, Lesen, Hören"
+
+#: patterns/archive-lead.php:22
+msgctxt "Name of the archive list query"
+msgid "Archive List"
+msgstr "Archivliste"
+
+#: patterns/cta-membership.php:22 patterns/page-bio.php:27
+#: patterns/page-blog-home.php:92 patterns/text-alternating.php:24
+#: patterns/text-alternating.php:38 patterns/text-alternating.php:64
+msgctxt "Name of the Title and Paragraph element"
+msgid "Title and Paragraph"
+msgstr "Titel und Absatz"
+
+#: patterns/cta-membership.php:24
+msgid "Become a friend of the blog"
+msgstr "Werde ein Freund des Blogs"
+
+#: patterns/cta-search.php:20 patterns/hidden-404.php:27
+#: patterns/hidden-search-bar.php:14 patterns/hidden-search.php:20
+#: patterns/overlay-contents.php:29
+msgid "Search"
+msgstr "Suche"
+
+#: patterns/cta-search.php:20
+msgid "A word you remember…"
+msgstr "Ein Wort, an das du dich erinnerst …"
+
+#: patterns/events-list.php
+msgctxt "Pattern title"
+msgid "Events List"
+msgstr "Veranstaltungsliste"
+
+#: patterns/events-list.php:15
+msgctxt "Name of the events list group"
+msgid "Events List"
+msgstr "Veranstaltungsliste"
+
+#: patterns/cta-membership.php:17
+msgctxt "Name of the site screenshot cover"
+msgid "Site Screenshot"
+msgstr "Screenshot der Website"
+
+#: patterns/cta-search.php:14
+msgctxt "Name of the search call to action group"
+msgid "CTA Search"
+msgstr "CTA-Suche"
+
+#: patterns/cta-search.php:15
+msgctxt "Name of the group holding the search call to action heading and field"
+msgid "CTA Search Wrapper"
+msgstr "CTA-Such-Wrapper"
+
+#: patterns/cta-search.php:17
+msgid "Find the post you half-remember."
+msgstr "Finde den Beitrag, an den du dich nur vage erinnerst."
+
+#: patterns/events-list.php:33 patterns/events-list.php:61
+#: patterns/events-list.php:89 patterns/events-list.php:117
+msgctxt "Name of the group holding the event date, place and link"
+msgid "Event Details"
+msgstr "Veranstaltungsdetails"
+
+#: patterns/events-list.php:34 patterns/events-list.php:62
+#: patterns/events-list.php:90 patterns/events-list.php:118
+msgctxt "Name of the group holding the event date and place"
+msgid "Date and Place"
+msgstr "Datum und Ort"
+
+#: patterns/events-list.php:35 patterns/events-list.php:63
+#: patterns/events-list.php:91 patterns/events-list.php:119
+msgctxt "Name of the group holding the event date"
+msgid "Event Date"
+msgstr "Veranstaltungsdatum"
+
+#: patterns/events-list.php:70
+msgid "Lisbon, Portugal"
+msgstr "Lissabon, Portugal"
+
+#: patterns/events-list.php:98
+msgid "São Paulo, Brazil"
+msgstr "São Paulo, Brasilien"
+
+#: inc/abilities.php:425
+msgid "Pattern categories for the inserter."
+msgstr "Vorlagenkategorien für den Inserter."
+
+#: patterns/gallery-grid-full.php:19 patterns/gallery-grid-wide.php:19
+#: patterns/gallery-grid.php:19
+msgid "Instagram"
+msgstr "Instagram"
+
+#: patterns/gallery-grid-full.php:23 patterns/gallery-grid-wide.php:23
+#: patterns/gallery-grid.php:23
+msgid "@ipsum"
+msgstr "@ipsum"
+
+#: patterns/gallery-grid-full.php:29 patterns/gallery-grid-wide.php:29
+#: patterns/gallery-grid.php:29 patterns/gallery-offset-full.php:18
+#: patterns/gallery-offset.php:18
+msgctxt "Alt text for the metal table image"
+msgid "A dark metal tabletop on a single thin leg against a hazy sky."
+msgstr "Eine dunkle Metalltischplatte auf einem einzigen dünnen Bein vor einem dunstigen Himmel."
+
+#: patterns/gallery-grid-full.php:33 patterns/gallery-grid-wide.php:33
+#: patterns/gallery-grid.php:33 patterns/gallery-offset-full.php:26
+#: patterns/gallery-offset.php:26
+msgctxt "Alt text for the staircase image"
+msgid "A black staircase climbing a white wall."
+msgstr "Eine schwarze Treppe, die an einer weißen Wand emporführt."
+
+#: patterns/gallery-grid-full.php:37 patterns/gallery-grid-wide.php:37
+#: patterns/gallery-grid.php:37 patterns/gallery-offset-full.php:34
+#: patterns/gallery-offset.php:34
+msgctxt "Alt text for the pendant lamp image"
+msgid "A glowing pendant lamp above a warm orange room."
+msgstr "Eine leuchtende Pendelleuchte über einem Raum in warmem Orange."
+
+#: patterns/gallery-grid-full.php:49 patterns/gallery-grid-wide.php:49
+#: patterns/gallery-grid.php:49 patterns/gallery-offset-full.php:66
+#: patterns/gallery-offset.php:66
+msgctxt "Alt text for the capital letter image"
+msgid "A capital A pressed into brushed metal."
+msgstr "Ein großes „A“, das in gebürstetes Metall eingeprägt ist."
+
+#: patterns/gallery-grid-full.php:53 patterns/gallery-grid-wide.php:53
+#: patterns/gallery-grid.php:53
+msgctxt "Alt text for the back view of the monobloc chair image"
+msgid "A blurred plastic chair seen from behind, in iridescent pastel tones."
+msgstr "Ein verschwommener Plastikstuhl, von hinten gesehen, in schillernden Pastelltönen."
+
+#: patterns/gallery-grid-full.php:57 patterns/gallery-grid-wide.php:57
+#: patterns/gallery-grid.php:57
+msgctxt "Alt text for the studio close-up image"
+msgid "Metal cylinders standing on a gray surface."
+msgstr "Metallzylinder, die auf einer grauen Oberfläche stehen."
+
+#: patterns/gallery-grid-full.php:61 patterns/gallery-grid-wide.php:61
+#: patterns/gallery-grid.php:61 patterns/gallery-offset-full.php:60
+#: patterns/gallery-offset.php:60
+msgctxt "Alt text for the lead letter image"
+msgid "The number 27 fading into blue and pink light."
+msgstr "Die Zahl 27, die in blaues und rosa Licht übergeht."
+
+#: patterns/gallery-grid.php
+msgctxt "Pattern title"
+msgid "Gallery Grid"
+msgstr "Galerieraster"
+
+#: patterns/gallery-grid.php:14
+msgctxt "Name of the gallery grid group"
+msgid "Gallery Grid"
+msgstr "Galerieraster"
+
+#: patterns/header-collapsed.php
+msgctxt "Pattern title"
+msgid "Header Collapsed"
+msgstr "Header eingeklappt"
+
+#: patterns/header-collapsed.php:26 patterns/header-default.php:23
+#: patterns/header-sticky.php:24 patterns/header-vertical.php:18
+#: patterns/hero-colophon.php:29 patterns/hero-epigraph.php:26
+#: patterns/navigation-overlay.php:34 patterns/overlay-contents.php:26
+#: patterns/overlay-profile.php:38
+msgctxt "Accessible name of the main site navigation"
+msgid "Primary"
+msgstr "Primär"
+
+#: patterns/header-sticky.php
+msgctxt "Pattern title"
+msgid "Header Sticky"
+msgstr "Header oben gehalten"
+
+#: patterns/header-default.php
+msgctxt "Pattern title"
+msgid "Header Default"
+msgstr "Standard-Header"
+
+#: patterns/header-sticky.php:16
+msgctxt "Name of the sticky header group"
+msgid "Header Sticky"
+msgstr "Header oben gehalten"
+
+#: patterns/header-vertical.php
+msgctxt "Pattern title"
+msgid "Header Vertical"
+msgstr "Header vertikal"
+
+#: patterns/header-vertical.php:15
+msgctxt "Name of the vertical header group"
+msgid "Header Vertical"
+msgstr "Header vertikal"
+
+#: patterns/hero-colophon.php:22
+msgid "Howdy, I’m Lorem"
+msgstr "Hallo, ich bin Lorem"
+
+#: patterns/hero-colophon.php:26
+msgid "Teacher in Porto. This is where I keep my notes on books, slow mornings, and the occasional recipe that actually works."
+msgstr "Lehrerin in Porto. Hier sammle ich meine Notizen zu Büchern, gemütlichen Morgenstunden und dem einen oder anderen Rezept, das tatsächlich funktioniert."
+
+#: patterns/hero-epigraph.php
+msgctxt "Pattern title"
+msgid "Hero Epigraph"
+msgstr "Hero-Epigraph"
+
+#: patterns/hero-epigraph.php:16
+msgctxt "Name of the hero epigraph group"
+msgid "Hero Epigraph"
+msgstr "Hero-Epigraph"
+
+#: patterns/hidden-404.php
+msgctxt "Pattern title"
+msgid "404"
+msgstr "404"
+
+#: patterns/hidden-404.php:16 patterns/hidden-archive-sidebar.php:16
+#: patterns/hidden-index-sidebar.php:16 patterns/hidden-index.php:16
+#: patterns/hidden-page-no-title.php:16 patterns/hidden-page-sidebar.php:16
+#: patterns/hidden-page.php:16 patterns/hidden-search.php:16
+#: patterns/hidden-single-sidebar.php:16 patterns/hidden-single.php:16
+msgctxt "Name of the main content area group"
+msgid "Body"
+msgstr "Body"
+
+#: patterns/hidden-404.php:19
+msgid "Page not found."
+msgstr "Die Seite wurde nicht gefunden."
+
+#: patterns/hidden-404.php:23
+msgid "The page you are looking for doesn't exist, or it has been moved. Please try searching using the form below."
+msgstr "Die Seite, nach der du suchst, existiert nicht oder sie wurde verschoben. Bitte versuche die Suche mit dem untenstehenden Formular."
+
+#: patterns/hidden-404.php:27 patterns/hidden-search.php:20
+msgid "Type here..."
+msgstr "Hier eingeben …"
+
+#: patterns/hidden-404.php:27 patterns/hidden-search-bar.php:14
+#: patterns/hidden-search.php:20 patterns/overlay-contents.php:29
+msgctxt "Accessible name of the search form"
+msgid "Site"
+msgstr "Website"
+
+#: patterns/hidden-archive.php
+msgctxt "Pattern title"
+msgid "All Archives"
+msgstr "Alle Archive"
+
+#: patterns/hidden-archive.php:16
+msgctxt "Group block defining the main content area"
+msgid "Body"
+msgstr "Body"
+
+#: patterns/hidden-archive.php:17
+msgctxt "Group containing the archive title"
+msgid "Section Title"
+msgstr "Abschnittstitel"
+
+#: patterns/hidden-comments.php
+msgctxt "Pattern title"
+msgid "Comments"
+msgstr "Kommentare"
+
+#: patterns/hidden-comments.php:16
+msgid "Comments"
+msgstr "Kommentare"
+
+#: patterns/hidden-search.php
+msgctxt "Pattern title"
+msgid "Search Results"
+msgstr "Suchergebnisse"
+
+#: patterns/hidden-search.php:51
+msgid "Sorry, but nothing matched your search terms. Please try again with some different keywords."
+msgstr "Es konnte leider nichts Passendes gefunden werden. Bitte versuche es mit anderen Suchbegriffen."
+
+#: patterns/hidden-single-sidebar.php:40
+msgctxt "Name of the group holding the tags and author"
+msgid "Tags and author"
+msgstr "Schlagwörter und Autor"
+
+#: patterns/navigation-overlay.php:22
+msgctxt "Name of the site logo group"
+msgid "Site Logo"
+msgstr "Website-Logo"
+
+#: patterns/hidden-single-sidebar.php:44 patterns/hidden-single.php:42
+msgctxt "Name of the group holding the author avatar and name"
+msgid "Avatar and Author"
+msgstr "Avatar und Autor"
+
+#: patterns/hidden-single-sidebar.php:47 patterns/hidden-single.php:45
+msgctxt "Name of the group holding the byline and author name"
+msgid "Written by Author Name"
+msgstr "Verfasst von Autorenname"
+
+#. translators: %s: Post title.
+#: functions.php:113
+msgid "Be the first to comment<span class=\"screen-reader-text\"> on %s</span>"
+msgstr "Kommentiere als Erster <span class=\"screen-reader-text\">zu %s</span>"
+
+#. translators: Short date format without the year, see
+#. https://www.php.net/manual/datetime.format.php
+#: patterns/archive-minimal.php:20 patterns/archive-simple.php:21
+#: patterns/hidden-archive-sidebar.php:29
+msgctxt "short date format without the year"
+msgid "M j"
+msgstr "j. M"
+
+#: patterns/footer-subscribe.php:48
+msgid "↑"
+msgstr "↑"
+
+#: patterns/footer-wide.php
+msgctxt "Pattern title"
+msgid "Footer Wide"
+msgstr "Footer breit"
+
+#: patterns/header-collapsed.php:17
+msgctxt "Name of the group holding the site logo, title and tagline"
+msgid "Site Logo, Title and Tagline"
+msgstr "Website-Logo, -Titel und -Untertitel"
+
+#: patterns/header-collapsed.php:25
+msgctxt "Name of the inverted card holding the navigation"
+msgid "Navigation Card"
+msgstr "Navigationskarte"
+
+#: patterns/hero-colophon.php
+msgctxt "Pattern title"
+msgid "Hero Colophon"
+msgstr "Hero-Kolophon"
+
+#: patterns/hero-colophon.php:16
+msgctxt "Name of the hero colophon group"
+msgid "Hero Colophon"
+msgstr "Hero-Kolophon"
+
+#: patterns/hero-colophon.php:17
+msgctxt "Name of the colophon card group"
+msgid "Colophon Card"
+msgstr "Kolophon-Karte"
+
+#: patterns/hero-colophon.php:20
+msgctxt "Name of the colophon text group"
+msgid "Colophon Text"
+msgstr "Kolophon-Text"
+
+#: theme.json styles/colors/01-blue-hour.json styles/colors/02-sunrise.json
+#: styles/colors/03-morning.json styles/colors/04-high-noon.json
+#: styles/colors/05-golden-hour.json styles/colors/06-evening.json
+#: styles/colors/07-after-hours.json
+msgctxt "Color name"
+msgid "Base"
+msgstr "Basis"
+
+#: theme.json styles/typography/archivo-condensed.json
+#: styles/typography/archivo.json styles/typography/besley.json
+#: styles/typography/jetbrains-mono.json styles/typography/stix-two-text.json
+msgctxt "Font family name"
+msgid "Manrope"
+msgstr "Manrope"
+
+#: theme.json
+msgctxt "Font family name"
+msgid "Inter"
+msgstr "Inter"
+
+#: theme.json styles/typography/archivo.json
+msgctxt "Font family name"
+msgid "Archivo"
+msgstr "Archivo"
+
+#: theme.json styles/typography/besley.json
+msgctxt "Font family name"
+msgid "Besley"
+msgstr "Besley"
+
+#: theme.json styles/typography/stix-two-text.json
+msgctxt "Font family name"
+msgid "STIX Two Text"
+msgstr "STIX Two Text"
+
+#: theme.json styles/typography/archivo-condensed.json
+#: styles/typography/archivo.json styles/typography/besley.json
+#: styles/typography/jetbrains-mono.json styles/typography/stix-two-text.json
+msgctxt "Font family name"
+msgid "JetBrains Mono"
+msgstr "JetBrains Mono"
+
+#: theme.json styles/typography/archivo-condensed.json
+msgctxt "Font family name"
+msgid "Archivo Condensed"
+msgstr "Archivo Condensed"
+
+#: theme.json
+msgctxt "Template part name"
+msgid "Header Collapsed"
+msgstr "Header eingeklappt"
+
+#: patterns/gallery-offset-full.php:74 patterns/gallery-offset.php:74
+msgctxt "Alt text for the desk fan image"
+msgid "A desk fan blurred mid-spin against a blue background."
+msgstr "Ein Tischventilator, der sich gerade dreht, erscheint vor einem blauen Hintergrund als Unschärfe."
+
+#: patterns/gallery-offset-full.php:82 patterns/gallery-offset.php:82
+msgctxt "Alt text for the editorial portrait image"
+msgid "A person in profile, in shadow against a blue sky."
+msgstr "Eine Person im Profil, als Silhouette vor blauem Himmel."
+
+#: patterns/header-sticky.php:18
+msgctxt "Name of the group holding the site logo and title"
+msgid "Site Logo and Title"
+msgstr "Logo und Titel der Website"
+
+#. Translators: %1$s is a line break HTML element
+#: patterns/hero-epigraph.php:34
+msgid "I cook, I run, and I write about both%1$s—usually in that order."
+msgstr "Ich koche, ich laufe und ich schreibe über beides%1$s– üblicherweise in dieser Reihenfolge."
+
+#: patterns/hidden-404.php
+msgctxt "Pattern description"
+msgid "The 404 template. It has the theme header, a “Page not found.” heading and a short note over the search field, and the theme footer."
+msgstr "Das 404-Template. Es enthält den Theme-Header, die Überschrift „Seite nicht gefunden“ sowie einen kurzen Hinweis über dem Suchfeld und den Footer des Themes."
+
+#: patterns/hidden-single-sidebar.php:43 patterns/hidden-single.php:41
+msgctxt "Name of the author card group"
+msgid "Author Card"
+msgstr "Autorenkarte"
+
+#: patterns/kind-words.php:18
+msgctxt "Alt text for a reader portrait"
+msgid "Black-and-white portrait of a woman with short curly hair in a dark blazer."
+msgstr "Schwarz-Weiß-Porträt einer Frau mit kurzen Locken in einem dunklen Blazer."
+
+#: patterns/kind-words.php:23
+msgid "“I subscribed for the essays and stayed for the pictures. It’s the only email I open slowly.”"
+msgstr "„Ich habe mich wegen der Essays angemeldet und bin wegen der Bilder geblieben. Das ist die einzige E-Mail, die ich ganz in Ruhe öffne.“"
+
+#: patterns/kind-words.php:30
+msgctxt "Alt text for a reader portrait"
+msgid "Black-and-white portrait of a smiling woman with curly hair."
+msgstr "Schwarz-Weiß-Porträt einer lächelnden Frau mit lockigem Haar."
+
+#: patterns/kind-words.php:35
+msgid "“Reads like a letter from a friend who takes their time. Even the quiet weeks feel on purpose.”"
+msgstr "„Das liest sich wie ein Brief von einem Freund, der sich Zeit lässt. Selbst die ruhigen Wochen wirken wie bewusst gewählt.“"
+
+#: patterns/navigation-overlay.php
+msgctxt "Pattern description"
+msgid "The theme’s default navigation overlay, on an inverted background. It has a centered logo, site title and tagline, and a large vertical menu."
+msgstr "Das Standard-Navigations-Overlay des Themes auf einem invertierten Hintergrund. Es verfügt über ein zentriertes Logo, den Titel und Untertitel der Website sowie ein großes vertikales Menü."
+
+#: inc/abilities.php:380
+msgid "The block style slug."
+msgstr "Die Titelform des Blockstils."
+
+#: inc/abilities.php:484
+msgid "Whether the template has a saved customization on this site."
+msgstr "Ob für das Template auf dieser Website eine Anpassung gespeichert ist."
+
+#: inc/abilities.php:523
+msgid "Whether the template part has a saved customization on this site."
+msgstr "Ob für das Template-Teil auf dieser Website eine Anpassung gespeichert ist."
+
+#: patterns/archive-columns.php
+msgctxt "Pattern title"
+msgid "Archive Columns"
+msgstr "Archivspalten"
+
+#: patterns/archive-columns.php:15
+msgctxt "Name of the Archive Columns query"
+msgid "Archive Columns"
+msgstr "Archivspalten"
+
+#: patterns/archive-photographic.php:17
+msgctxt "Name of the photo card group"
+msgid "Photo Card"
+msgstr "Fotokarte"
+
+#: patterns/archive-simple.php
+msgctxt "Pattern title"
+msgid "Archive Simple"
+msgstr "Einfaches Archiv"
+
+#: patterns/archive-simple.php:15 patterns/hidden-archive-sidebar.php:23
+msgctxt "Name of the Archive Simple query"
+msgid "Archive Simple"
+msgstr "Einfaches Archiv"
+
+#: patterns/archive-standard.php
+msgctxt "Pattern title"
+msgid "Archive Standard"
+msgstr "Standardarchiv"
+
+#: patterns/archive-standard.php:15
+msgctxt "Name of the Archive Standard query"
+msgid "Archive Standard"
+msgstr "Standardarchiv"
+
+#: patterns/contact-say-hi.php
+msgctxt "Pattern title"
+msgid "Contact Say Hi"
+msgstr "Kontakt – Sag hallo"
+
+#: patterns/contact-say-hi.php:14
+msgctxt "Name of the say hi contact group"
+msgid "Contact Say Hi"
+msgstr "Kontakt – Sag hallo"
+
+#: patterns/events-list.php:17 patterns/format-audio.php:21
+msgctxt "Name of the title and description group"
+msgid "Title and Description"
+msgstr "Titel und Beschreibung"
+
+#: patterns/events-list.php:23
+msgid "The blog steps off the screen now and then. These are the dates."
+msgstr "Der Blog verschwindet ab und zu mal von der Bildfläche. Hier sind die Termine."
+
+#: patterns/text-alternating.php
+msgctxt "Pattern description"
+msgid "Rows that alternate image and text, to introduce the blog’s sections."
+msgstr "Zeilen, in denen sich Bilder und Text abwechseln, um die Abschnitte des Blogs vorzustellen."
+
+#: patterns/hero-epigraph.php:41
+msgid "Read the blog."
+msgstr "Lies den Blog."
+
+#: patterns/hero-epigraph.php:39
+msgctxt "Name of the group holding the read the blog line"
+msgid "Read the blog line"
+msgstr "Lies-den-Blog-Einleitungstext"
+
+#: patterns/archive-compact.php
+msgctxt "Pattern title"
+msgid "Archive Compact"
+msgstr "Kompaktes Archiv"
+
+#: patterns/archive-compact.php:15 patterns/hidden-search.php:23
+msgctxt "Name of the Archive Compact query"
+msgid "Archive Compact"
+msgstr "Kompaktes Archiv"
+
+#: patterns/archive-full.php
+msgctxt "Pattern title"
+msgid "Archive Full"
+msgstr "Vollständiges Archiv"
+
+#: patterns/archive-minimal.php
+msgctxt "Pattern title"
+msgid "Archive Minimal"
+msgstr "Minimales Archiv"
+
+#: patterns/archive-minimal.php:15
+msgctxt "Name of the Archive Minimal query"
+msgid "Archive Minimal"
+msgstr "Minimales Archiv"
+
+#: inc/abilities.php:553
+msgid "How the theme is meant to be built with."
+msgstr "Wie das Theme eigentlich aufgebaut sein soll."
+
+#: inc/abilities.php:439
+msgid "Template types this pattern is meant to fill. Omitted when empty."
+msgstr "Templatetypen, für die diese Vorlage gedacht ist. Wird weggelassen, wenn das Feld leer ist."
+
+#: inc/abilities.php:136
+msgid "A font family preset slug, a literal font-family value, or null when unset."
+msgstr "Eine Titelform für eine voreingestellte Schriftfamilie, ein konkreter Wert für „font-family“ oder „null“, wenn nicht festgelegt."
+
+#: inc/abilities.php:168
+msgid "The human-readable preset name."
+msgstr "Der für Menschen lesbare Name der Vorgabe."
+
+#: inc/abilities.php:169
+msgid "The human-readable preset name. Omitted when the preset does not set one."
+msgstr "Der für Menschen lesbare Name der Vorgabe. Wird weggelassen, wenn in der Vorgabe kein Name festgelegt wurde."
+
+#: inc/abilities.php:175
+msgid "The preset slug."
+msgstr "Die Titelform der Vorgabe."
+
+#: inc/abilities.php:210
+msgid "A font family preset slug, a literal font-family value, or null when unset. headingFont falls back to bodyFont when headings do not set their own family."
+msgstr "Eine Titelform für eine voreingestellte Schriftfamilie, ein konkreter Wert für „font-family“ oder „null“, wenn nicht festgelegt. „headingFont“ greift auf „bodyFont“ zurück, wenn Überschriften keine eigene Schriftfamilie festlegen."
+
+#: patterns/archive-simple.php:17 patterns/hidden-archive-sidebar.php:25
+msgctxt "Name of the archive row group"
+msgid "Archive Row"
+msgstr "Archiv-Zeile"
+
+#: patterns/format-audio.php:23
+msgid "The keyboard, slowed down"
+msgstr "Die Tastatur, verlangsamt"
+
+#: patterns/gallery-grid-full.php:14
+msgctxt "Name of the full-width gallery grid group"
+msgid "Gallery Grid Full"
+msgstr "Galerieraster in voller Breite"
+
+#: functions.php:157
+msgctxt "Template name"
+msgid "Index Sidebar"
+msgstr "Index-Seitenleiste"
+
+#: functions.php:161
+msgctxt "Template name"
+msgid "All Archives Sidebar"
+msgstr "Alle-Archive-Seitenleiste"
+
+#: patterns/hidden-archive-sidebar.php
+msgctxt "Pattern title"
+msgid "All Archives Sidebar"
+msgstr "Alle-Archive-Seitenleiste"
+
+#: patterns/hidden-index-sidebar.php
+msgctxt "Pattern title"
+msgid "Index Sidebar"
+msgstr "Index-Seitenleiste"
+
+#: patterns/hidden-single-sidebar.php
+msgctxt "Pattern title"
+msgid "Single Posts Sidebar"
+msgstr "Einzelne-Beiträge-Seitenleiste"
+
+#: theme.json
+msgctxt "Custom template name"
+msgid "Single Posts Sidebar"
+msgstr "Einzelne-Beiträge-Seitenleiste"
+
+#: theme.json
+msgctxt "Custom template name"
+msgid "Pages Sidebar"
+msgstr "Seiten-Seitenleiste"
+
+#: functions.php:182
+msgid "Full page layouts, ready to be applied to a page."
+msgstr "Ganzseitige Layouts, bereit zur Anwendung auf einer Seite."
+
+#: functions.php:190
+msgid "Layouts for post formats, like audio and link posts."
+msgstr "Layouts für Beitragsformate wie Audio- und Link-Beiträge."
+
+#: inc/abilities.php:220
+msgid "The active theme. Its stylesheet is the one to use in REST routes such as /wp/v2/global-styles/themes/{stylesheet}."
+msgstr "Das aktive Thema. Sein Stylesheet ist dasjenige, das in REST-Routen wie /wp/v2/global-styles/themes/{stylesheet} verwendet werden soll."
+
+#: inc/abilities.php:243
+msgid "The gradient presets from the theme and any added on the site."
+msgstr "Die Farbverlaufsvoreinstellungen aus dem Theme und alle, die auf der Website hinzugefügt wurden."
+
+#: inc/abilities.php:254
+msgid "The duotone filter presets from the theme and any added on the site."
+msgstr "Die Duotone-Filter-Voreinstellungen aus dem Theme und alle, die auf der Website hinzugefügt wurden."
+
+#: inc/abilities.php:328
+msgid "Content Size"
+msgstr "Inhaltsbreite"
+
+#: inc/abilities.php:333
+msgid "Wide Size"
+msgstr "Weite Breite"
+
+#. Theme URI of the theme
+#: style.css
+#, gp-priority: low
+msgid "https://wordpress.org/themes/ipsum/"
+msgstr "https://de.wordpress.org/themes/ipsum/"
+
+#. Author of the theme
+#: style.css
+#, gp-priority: low
+msgid "the WordPress team"
+msgstr "Das WordPress-Team"
+
+#. Author URI of the theme
+#: style.css patterns/footer-centered.php:29 patterns/footer-social.php:36
+#: patterns/footer-subscribe.php:41 patterns/footer-wide.php:23
+#: patterns/footer.php:23
+#, gp-priority: low
+msgid "https://wordpress.org"
+msgstr "https://de.wordpress.org"

@@ -1,10 +1,7 @@
-// TimeMe.js should be loaded and running to track time as soon as it is loaded.
-
 /**
  * @typedef {Object} BurstOptions
  * @property {string} privacy_level
  * @property {boolean} cookieless
- * @property {string} pageUrl
  * @property {boolean} beacon_enabled
  * @property {boolean} do_not_track
  * @property {boolean} enable_turbo_mode
@@ -28,11 +25,12 @@
  * @property {string|null} tracking.currentUrl
  * @property {string} tracking.beacon_url
  * @property {string} tracking.ajaxUrl
+ * @property {string} [tracking.rest_url] REST track route, missing in vars printed by older versions.
  * @property {BurstOptions} options
  * @property {Object} pageWeight
  * @property {boolean} pageWeight.eligible
  * @property {boolean} pageWeight.sampled
- * @property {number|null} pageWeight.bytes
+ * @property {{page_weight_bytes: number, page_load_ms?: number, page_ttfb_ms?: number}|null} pageWeight.sample
  * @property {string|null} pageWeight.url
  * @property {Object} goals
  * @property {number[]} goals.completed
@@ -102,11 +100,16 @@ const burst_get_cookie = name => {
 };
 /**
  * Set a cookie
+ *
+ * Writes nothing for a visitor who is not tracked: without consent, or when
+ * the site honors Do Not Track / Global Privacy Control and the browser sends
+ * it. Every Burst cookie write passes here, including the one a consent tool
+ * triggers with the burst_enable_cookies event, which skips the hit path.
  * @param name
  * @param value
  */
 const burst_set_cookie = (name, value) => {
-  if (!burst_has_tracking_consent() || !value) return;
+  if (!burst_has_tracking_consent() || burst_is_do_not_track() || !value) return;
   const path = '/';
   let domain = '';
   let secure = location.protocol === 'https:' ? ';secure' : '';
@@ -188,7 +191,13 @@ const burst_fingerprint = () => {
     // apple-pay-sdk.js, which installs it in every browser). Including it gives
     // a buyer a new fingerprint on checkout, so the order is attributed to a
     // different visitor than the cart and the cart is never marked converted.
-    exclude: ['webgl', 'system.applePayVersion'],
+    // speech lists the text-to-speech voices, which Chrome loads in the
+    // background. Until they are ready the list is empty, so the same visitor
+    // got another fingerprint on the first page after a browser start.
+    exclude: ['webgl', 'system.applePayVersion', 'speech'],
+    // ThumbmarkJS logs a sample of visits by default: it posts the fingerprint
+    // and page path to its own server, and runs code it downloads from there.
+    logging: false,
 
     permissions_to_check: [
       'geolocation',
@@ -207,6 +216,8 @@ const burst_fingerprint = () => {
   return tm.get().then(result => {
     let baseFingerprint = result.thumbmark;
 
+    // Leave out navigator.connection.effectiveType: it is a measured speed
+    // estimate, so it can change between two page loads.
     const extraEntropy = [
       // Screen details
       screen.availWidth + 'x' + screen.availHeight,
@@ -230,8 +241,6 @@ const burst_fingerprint = () => {
       // Platform details
       navigator.platform,
       navigator.oscpu || '',
-
-      navigator.connection ? navigator.connection.effectiveType || '' : '',
 
       'ontouchstart' in window ? '1' : '0',
       typeof window.orientation !== 'undefined' ? '1' : '0',
@@ -259,22 +268,33 @@ const burst_fingerprint = () => {
   });
 };
 
-const burst_get_time_on_page = () => {
-  if (typeof TimeMe === 'undefined') return Promise.resolve(0);
-  const time = TimeMe.getTimeOnCurrentPageInMilliseconds();
-  TimeMe.resetAllRecordedPageTimes();
-  TimeMe.initialize({ idleTimeoutInSeconds: 30 });
-  return Promise.resolve(time);
-};
+/**
+ * Get the active time on page since the previous call, and start counting again.
+ * @returns {Promise<number>} Milliseconds.
+ */
+const burst_get_time_on_page = () => Promise.resolve(burstActiveTimer.take());
 /**
  * Check if this is a user agent
  * @returns {boolean}
  */
 const burst_is_user_agent = () => {
   if (burst.cache.isUserAgent !== null) return burst.cache.isUserAgent;
-  // GoogleOther and Google-InspectionTool render JavaScript but have no "bot" in their user agent.
-  const botPattern = /bot|spider|crawl|slurp|mediapartners|applebot|bing|duckduckgo|yandex|baidu|facebook|twitter|googleother|google-inspectiontool/i;
-  const result = botPattern.test(navigator.userAgent);
+
+  // Headless scrapers often have zero dimensions, empty language lists, or automation flags.
+  const w = window, n = navigator, s = w.screen;
+  if ((s && (!s.width || !s.height)) ||
+      (!w.outerWidth && !w.outerHeight && (w.innerWidth || w.innerHeight)) ||
+      (Array.isArray(n.languages) && !n.languages.length) ||
+      w._phantom || w.__nightmare || w.callPhantom) {
+    burst.cache.isUserAgent = true;
+    return true;
+  }
+
+  // Aggressive commercial crawlers, AI fetchers, search bots, and headless browser scrapers.
+  // Note: Target facebookexternalhit and twitterbot explicitly to preserve in-app mobile browsers.
+  const botPattern = /bot|spider|crawl|slurp|mediapartners|applebot|bing(?:video)?preview|yandex(?!search(?:browser)?\/)|facebookexternalhit|twitterbot|googleother|google-inspectiontool|bytespider|petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|lightpanda|headlesschrome|phantomjs|selenium|puppeteer|playwright|lighthouse|pagespeed|pingdom|uptimerobot|chatgpt|claude-user|perplexity|mistralai/i;
+  // Cubot is a phone brand: take its name out, so only that "bot" is excused.
+  const result = botPattern.test(n.userAgent.replace(/cubot/gi, ' '));
   burst.cache.isUserAgent = result;
   return result;
 };
@@ -285,16 +305,27 @@ const burst_is_do_not_track = () => {
     burst.cache.isDoNotTrack = false;
     return false;
   }
-    // check for doNotTrack and globalPrivacyControl headers
+  // Do Not Track is a string ("1", or "yes" in old Firefox); Global Privacy
+  // Control is a boolean, so a browser that sends GPC reports true, not 1.
   const result =
 		"1" === navigator.doNotTrack ||
 		"yes" === navigator.doNotTrack ||
 		"1" === navigator.msDoNotTrack ||
 		"1" === window.doNotTrack ||
-		1 === navigator.globalPrivacyControl;
+		true === navigator.globalPrivacyControl;
   burst.cache.isDoNotTrack = result;
   return result;
 };
+/**
+ * Whether this visitor must not be tracked.
+ *
+ * In cookie mode that includes a visitor who blocks cookies: a fingerprint is
+ * no substitute for a cookie the visitor refused, and the cookie script does
+ * not contain ThumbmarkJS.
+ * @returns {boolean}
+ */
+const burst_skip_visitor = () => burst_is_user_agent() || burst_is_do_not_track() || !burst_has_tracking_consent() ||
+  (burst.options.privacy_level === 'cookie' && !navigator.cookieEnabled);
 /**
  * Debug is enabled by the localized option (BURST_DEBUG) or at runtime by the
  * auto debug window inline flag, which can override a debug value baked into
@@ -389,43 +420,77 @@ const burst_beacon_request = (payload) => {
 };
 
 /**
- * Make a XMLHttpRequest and return a promise
- * @param obj
- * @returns {Promise<unknown>}
+ * Get the URL of the REST track route.
+ *
+ * Vars printed by an older version (a page cached before an update) have no
+ * rest_url, so fall back to the ?rest_route= form next to admin-ajax.php,
+ * which resolves with every permalink setting.
+ *
+ * @returns {string} The REST track route URL.
+ */
+const burst_get_rest_track_url = () => {
+  if (burst.tracking.rest_url) {
+    return burst.tracking.rest_url;
+  }
+
+  const siteUrl = (burst.tracking.ajaxUrl || '/wp-admin/admin-ajax.php').replace(/wp-admin\/admin-ajax\.php$/, '');
+  return `${siteUrl}?rest_route=/burst/v1/track`;
+};
+
+/**
+ * Send the hit payload to the REST track route.
+ *
+ * Uses plain fetch instead of wp.apiFetch, so tracking does not depend on
+ * wp-api-fetch and its dependencies: optimization plugins that defer or
+ * reorder those scripts broke wp.apiFetch, and with it every hit. The body
+ * stays a JSON-encoded JSON string, the format rest_track_hit() expects.
+ *
+ * Failures, including a missing fetch, are passed to burst_log_tracking_error()
+ * instead of rejecting, so a failed hit never throws in the page.
+ *
+ * The request sends no credentials or Accept option: same-origin credentials
+ * are the fetch default and the route answers JSON regardless. Every byte here
+ * also ships to sites on the beacon transport, which never run this function.
+ *
+ * @param {string} payload The JSON payload.
+ * @returns {Promise<void>} Resolves after the request, never rejects.
+ */
+const burst_rest_request = async (payload) => {
+  let status = 0;
+  let error = 'Non-200 status';
+  try {
+    const url = new URL(burst_get_rest_track_url(), location.href);
+    url.searchParams.set('token', Math.random().toString(36).substring(2, 9));// nosemgrep
+    // A string, not the URL object: scripts that wrap fetch often expect one.
+    const response = await fetch(url.href, {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (response.ok) {
+      return;
+    }
+    status = response.status;
+  } catch (e) {
+    error = e?.message || 'Burst tracking request failed';
+  }
+  burst_log_tracking_error({ status, error, data: payload });
+};
+
+/**
+ * Send the hit payload with the transport the site supports.
+ *
+ * @param {Object} obj Request object, with the hit in obj.data.
+ * @returns {Promise<void>|undefined} Settles after a REST request, never rejects.
  */
 const burst_api_request = obj => {
   const payload = JSON.stringify(obj.data || {});
-  return new Promise(resolve => {
-    if (burst.options.beacon_enabled) {
-      burst_beacon_request(payload);
-      resolve({ status: 200, data: 'ok' });
-    } else {
-      const token = Math.random().toString(36).substring(2, 9);// nosemgrep
-      wp.apiFetch({
-        path: `/burst/v1/track/?token=${token}`,
-        keepalive: true,
-        method: 'POST',
-        data: payload,
-      }).then(res => {
-        const status = res.status || 200;
-        resolve({ status, data: res.data || res });
-        if (status !== 200) {
-          burst_log_tracking_error({
-            status,
-            error: 'Non-200 status',
-            data: payload
-          });
-        }
-      }).catch(error => {
-        resolve({ status: 200, data: 'ok' });
-        burst_log_tracking_error({
-          status: 0,
-          error: error?.message || 'Burst tracking request failed',
-          data: payload
-        });
-      });
-    }
-  });
+  if (burst.options.beacon_enabled) {
+    return burst_beacon_request(payload);
+  }
+
+  return burst_rest_request(payload);
 };
 
 
@@ -442,7 +507,7 @@ async function burst_update_hit(
 	include_page_weight = false,
 ) {
 	await pageIsRendered;
-	if (burst_is_user_agent() || burst_is_do_not_track() || !burst_has_tracking_consent()) {
+	if (burst_skip_visitor()) {
 		burst.events?.clearQueue();
 		return;
 	}
@@ -463,7 +528,8 @@ async function burst_update_hit(
 		burst.options.privacy_level === 'private_mode'
 			? Promise.resolve(update_uid ? [false, false] : false)
 			: update_uid
-				? Promise.all([burst_uid(), burst_fingerprint()])
+				// In cookie mode there is no fingerprint to replace with the uid.
+				? Promise.all([burst_uid(), burst.options.privacy_level === 'cookie' ? false : burst_fingerprint()])
 				: burst_use_cookies()
 					? burst_uid()
 					: burst_fingerprint(),
@@ -501,7 +567,7 @@ async function burst_track_hit(extraData = {}) {
     burst_update_hit(false, false, extraData);
     return;
   }
-  if (burst_is_user_agent() || burst_is_do_not_track() || !burst_has_tracking_consent()) {
+  if (burst_skip_visitor()) {
     burst.tracking.isInitialHit = true;
     burst.events?.clearQueue();
     return;
@@ -542,7 +608,6 @@ async function burst_track_hit(extraData = {}) {
     url: location.href,
     referrer_url: document.referrer,
     user_agent: navigator.userAgent || 'unknown',
-    device_resolution: `${window.screen.width * window.devicePixelRatio}x${window.screen.height * window.devicePixelRatio}`,
     time_on_page: time,
     ...burst.getScrollData?.(),
     ...burst.getGoalsData?.(),
@@ -800,8 +865,28 @@ function burst_init_events() {
   window.addEventListener('popstate', handleUrlChange);
 }
 
+let burst_previous_consent = burst_consent_state();
+
 const burst_maybe_init = () => {
-  if (burst_consent_state() !== 'yes') return;
+  const consent = burst_consent_state();
+  const wasDenied = burst_previous_consent === 'no';
+  burst_previous_consent = consent;
+  if (consent !== 'yes') return;
+  // A first grant through the Consent API keeps pending activity: its "no" is
+  // usually a banner not answered yet, and the API can't tell that from a refusal.
+  // Without a deciding API, "no" can only be the opt-out cookie, so a page opened
+  // opted out drops its time like a later opt-out.
+  if (wasDenied && (burst.tracking.initialized || !burst_consent_api_decides())) {
+    // Drop activity from before consent resumed, whichever UI changed it.
+    // The visitor may have a new identifier, so the next hit must create a visit.
+    burst_get_time_on_page();
+    burst.resetScrollData?.();
+    if (burst.goals?.completed) {
+      burst.goals.completed.length = 0;
+    }
+    burst.events?.clearQueue();
+    burst.tracking.isInitialHit = true;
+  }
   if (burst.tracking.initialized) {
     burst_track_hit();
     return;
@@ -812,14 +897,12 @@ const burst_maybe_init = () => {
 };
 
 document.addEventListener('wp_consent_type_defined', burst_maybe_init);
-document.addEventListener('wp_listen_for_consent_change', e => {
-  const detail = e.detail;
-  const isAllowed = (detail && (detail.statistics === 'allow' || detail['statistics'] === 'allow'))
-    || (typeof wp_has_consent === 'function' && wp_has_consent('statistics'));
-  if (isAllowed) {
-    burst.cache.useCookies = null;
-    burst_maybe_init();
-  }
+// Fired by the opt-out button once it has recorded the visitor's own choice.
+// An event, not a window export, because ghost mode strips those again.
+document.addEventListener('burst_consent_changed', burst_maybe_init);
+document.addEventListener('wp_listen_for_consent_change', () => {
+  burst.cache.useCookies = null;
+  burst_maybe_init();
 });
 
 // events.js loads async next to this script and needs burst.options and the

@@ -4,7 +4,7 @@ Tags: translation-ready, accessibility-ready, two-columns, right-sidebar, left-s
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.0.1
 License: GNU General Public License v3.0 (or later)
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -25,6 +25,9 @@ Please report security bugs found in the source code of the Kadence Theme throug
 Please report security bugs found in the Kadence theme's source code through the Patchstack Vulnerability Disclosure Program https://patchstack.com/database/vdp/kadence. The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this theme.
 
 = Changelog =
+
+= 1.6.0.1 | 19th November 2026
+* Security: Hardened the Related Posts carousel setup. Props to Santh for reporting.
 
 = 1.6.0 | 5th November 2026
 * Add: Added Full Site Editing mode (Alpha), off by default. Turned on in Appearance > Kadence, it lets the header, footer and templates be edited in the Site Editor, with the Kadence palette, fonts and buttons in Global Styles.

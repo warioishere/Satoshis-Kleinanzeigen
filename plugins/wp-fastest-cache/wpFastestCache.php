@@ -3,7 +3,7 @@
 Plugin Name: WP Fastest Cache
 Plugin URI: http://wordpress.org/plugins/wp-fastest-cache/
 Description: The simplest and fastest WP Cache system
-Version: 1.5.5
+Version: 1.5.7
 Author: Emre Vona
 Author URI: https://www.wpfastestcache.com/
 Text Domain: wp-fastest-cache
@@ -109,6 +109,40 @@ GNU General Public License for more details.
 		public $noscript = "";
 		public $content_url = "";
 		public $deleted_before = false;
+
+		public function getCacheableQueryStringParams(){
+			if(!defined('WPFC_CACHE_QUERYSTRING_PARAMS')){
+				return array();
+			}
+
+			$params = WPFC_CACHE_QUERYSTRING_PARAMS;
+
+			if(is_string($params)){
+				$params = explode(',', $params);
+			}
+
+			if(!is_array($params)){
+				return array();
+			}
+
+			foreach($params as $key => $param){
+				if(!is_string($param)){
+					unset($params[$key]);
+					continue;
+				}
+
+				$param = trim($param);
+
+				if($param === '' || !preg_match('/\A[A-Za-z0-9_-]+\z/D', $param)){
+					unset($params[$key]);
+					continue;
+				}
+
+				$params[$key] = $param;
+			}
+
+			return array_values($params);
+		}
 
 		public function __construct(){
 			$this->set_content_url();
@@ -938,8 +972,12 @@ GNU General Public License for more details.
 
 					foreach ($_POST["rules"] as $key => $value) {
 
-                        $value["content"] = str_replace(array("..", "\\", "\0"), "", $value["content"]);
-                        $value["content"] = sanitize_text_field($value["content"]);
+						$value["content"] = str_replace(array("\\", "\0"), "", (string) $value["content"]);
+						$value["content"] = sanitize_text_field($value["content"]);
+
+						if (strpos($value["content"], "..") !== false) {
+							continue;
+						}
 
 						if(preg_match("/^(daily|onceaday)$/i", $value["schedule"]) && isset($value["hour"]) && isset($value["minute"]) && strlen($value["hour"]) > 0 && strlen($value["minute"]) > 0){
 							$args = array("prefix" => $value["prefix"], "content" => $value["content"], "hour" => $value["hour"], "minute" => $value["minute"]);
@@ -1791,10 +1829,25 @@ GNU General Public License for more details.
             }
 
 			$relative_path = ltrim($relative_path, "/");
+
 			$paths = array(
 				$this->getWpContentDir("/cache/all/").$relative_path,
 				$this->getWpContentDir("/cache/wpfc-mobile-cache/").$relative_path
 			);
+
+
+            if ( $relative_path == "index.html" ) {
+                $query_cache_paths = glob($this->getWpContentDir("/cache/all/") . "__wpfc_qs__*");
+                $query_cache_paths_mobile = glob($this->getWpContentDir("/cache/wpfc-mobile-cache/") . "__wpfc_qs__*");
+
+                $paths = array_merge(
+                    $paths,
+                    $query_cache_paths ?: array(),
+                    $query_cache_paths_mobile ?: array()
+                );
+            }
+            
+
 			$tmp_path = $this->getWpContentDir("/cache/tmpWpfc");
 
 			if(!is_dir($tmp_path)){
@@ -2007,8 +2060,18 @@ GNU General Public License for more details.
 		}
 
 		public function wpfc_remote_get($url, $user_agent, $return_content = false){
-			//$response = wp_remote_get($url, array('timeout' => 10, 'sslverify' => false, 'headers' => array("cache-control" => array("no-store, no-cache, must-revalidate", "post-check=0, pre-check=0"),'user-agent' => $user_agent)));
-			$response = wp_remote_get($url, array('user-agent' => $user_agent, 'timeout' => 10, 'sslverify' => false, 'headers' => array("cache-control" => "no-store, no-cache, must-revalidate, post-check=0, pre-check=0")));
+
+            $url_host = preg_replace('/^www\./i', '', wp_parse_url($url, PHP_URL_HOST));
+            $home_host = preg_replace('/^www\./i', '', wp_parse_url(home_url(), PHP_URL_HOST));
+            $site_host = preg_replace('/^www\./i', '', wp_parse_url(site_url(), PHP_URL_HOST));
+
+            if ($url_host !== $home_host && $url_host !== $site_host) {
+                return false;
+            }
+
+            $user_agent = sanitize_text_field(wp_unslash($user_agent));
+
+			$response = wp_safe_remote_get($url, array('user-agent' => $user_agent, 'timeout' => 10, 'sslverify' => false, 'headers' => array("cache-control" => "no-store, no-cache, must-revalidate, post-check=0, pre-check=0")));
 
 			if (!$response || is_wp_error($response)){
 				echo $response->get_error_message()." - ";
@@ -2045,20 +2108,9 @@ GNU General Public License for more details.
 						$this->wpfc_remote_get(get_option("home"), "WP Fastest Cache Preload iPhone Mobile Bot - After Cache Timeout");
 					}
 				}else if($rule->prefix == "startwith"){
-						if(!is_dir($this->getWpContentDir("/cache/tmpWpfc"))){
-							if(@mkdir($this->getWpContentDir("/cache/tmpWpfc"), 0755, true)){}
-						}
 
-						$rule->content = trim($rule->content, "/");
+                    $this->delete_cache_variants($rule->content);
 
-						$files = glob($this->getWpContentDir("/cache/all/").$rule->content."*");
-
-						foreach ((array)$files as $file) {
-							$mobile_file = str_replace("/cache/all/", "/cache/wpfc-mobile-cache/", $file);
-							
-							@rename($file, $this->getWpContentDir("/cache/tmpWpfc/").time());
-							@rename($mobile_file, $this->getWpContentDir("/cache/tmpWpfc/mobile_").time());
-						}
 				}else if($rule->prefix == "exact"){
 					$rule->content = trim($rule->content, "/");
 
@@ -2272,8 +2324,11 @@ GNU General Public License for more details.
                     // ---------- COOKIE ----------
                     else if($value->type == "cookie"){
 
+	                    	if($value->prefix == "woocommerce_items_in_cart"){
 
-                    	if($value->prefix == "contain"){
+	                    		$htaccess_page_cookie .= "RewriteCond %{HTTP:Cookie} !woocommerce_items_in_cart [NC]\n";
+
+	                    	}else if($value->prefix == "contain"){
 
 	                        $safe_content = preg_quote($content, "/");
 	                        $htaccess_page_cookie .= "RewriteCond %{HTTP:Cookie} !".$safe_content." [NC]\n";
@@ -2709,7 +2764,15 @@ GNU General Public License for more details.
 						$matches[0] = preg_replace("/(http(s?)\:)?".preg_quote("\/\/", "/")."(www\.)?/i", "", $matches[0]);
 						$matches[0] = preg_replace("/".preg_quote($cdn->originurl, "/")."/i", $cdnurl, $matches[0]);
 					}else if(isset($matches[2]) && preg_match("/".preg_quote($cdn->originurl, "/")."/", $matches[2])){
+
+                        if(isset($matches[1]) && strtolower($matches[1]) === "url"){
+                            if(isset($matches[2]) && preg_match("/[<>]/", $matches[2])){
+                                return $matches[0];
+                            }
+                        }
+
 						$matches[0] = preg_replace("/(http(s?)\:)?\/\/(www\.)?".preg_quote($cdn->originurl, "/")."/i", $cdnurl, $matches[0]);
+
 					}else if(isset($matches[2]) && preg_match("/^(\/?)(wp-includes|wp-content)/", $matches[2])){
 						$matches[0] = preg_replace("/(\/?)(wp-includes|wp-content)/i", $cdnurl."/"."$2", $matches[0]);
 					}else if(preg_match("/[\"\']https?\:\\\\\/\\\\\/[^\"\']+[\"\']/i", $matches[0])){

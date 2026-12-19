@@ -2,3 +2,5 @@
 span.wpa-button{ display: inline-block !important; padding-top: 5px !important; color: #fff !important;background-color: #6c757d !important;border-color: #6c757d !important; padding: 5px 10px !important; border-radius: 5px !important; margin-top:5px !important;  cursor: pointer !important; }
 
 #altEmail_container, .altEmail_container{position:absolute !important; overflow: hidden !important; display: inline !important; height:1px !important; width: 1px !important;z-index:-1000 !important;}
+.wpa_hidden_field{position:absolute !important;left:-9999px !important;opacity:0 !important;height:0 !important;width:0 !important;overflow:hidden !important;}
+.form_field_sec{position:absolute !important;left:-9999px !important;opacity:0 !important;height:0 !important;width:0 !important;overflow:hidden !important;}

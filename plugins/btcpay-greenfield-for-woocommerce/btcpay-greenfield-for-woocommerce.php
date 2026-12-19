@@ -7,7 +7,7 @@
  * Author URI:      https://btcpayserver.org
  * Text Domain:     btcpay-greenfield-for-woocommerce
  * Domain Path:     /languages
- * Version:         2.8.8
+ * Version:         2.8.10
  * Requires PHP:    8.0
  * Tested up to:    7.1
  * Requires at least: 6.2
@@ -28,7 +28,7 @@ use BTCPayServer\WC\Helper\Logger;
 
 defined( 'ABSPATH' ) || exit();
 
-define( 'BTCPAYSERVER_VERSION', '2.8.8' );
+define( 'BTCPAYSERVER_VERSION', '2.8.10' );
 define( 'BTCPAYSERVER_VERSION_KEY', 'btcpay_gf_version' );
 define( 'BTCPAYSERVER_PLUGIN_FILE_PATH', plugin_dir_path( __FILE__ ) );
 define( 'BTCPAYSERVER_PLUGIN_URL', plugin_dir_url(__FILE__ ) );
@@ -64,12 +64,21 @@ class BTCPayServerWCPlugin {
 			);
 			add_action( 'wp_ajax_handle_ajax_api_url', [$this, 'processAjaxApiUrl'] );
 
-			$this->dependenciesNotification();
-			$this->legacyPluginNotification();
-			$this->notConfiguredNotification();
-			$this->submitReviewNotification();
-			$this->debugNotification();
+			// Notifications run on admin_init so translation loading is not triggered
+			// while the plugin is still being loaded (WP 6.7 _load_textdomain_just_in_time).
+			add_action('admin_init', [$this, 'registerAdminNotifications']);
 		}
+	}
+
+	/**
+	 * Registers the admin dashboard notifications.
+	 */
+	public function registerAdminNotifications(): void {
+		$this->dependenciesNotification();
+		$this->legacyPluginNotification();
+		$this->notConfiguredNotification();
+		$this->submitReviewNotification();
+		$this->debugNotification();
 	}
 
 	public function includes(): void {

@@ -31,6 +31,23 @@ class Burst_Onboarding {
 		add_filter( 'burst_license_activation', [ $this, 'activate_license' ], 10, 2 );
 		add_action( 'burst_onboarding_update_options', [ $this, 'update_step_settings' ], 10, 2 );
 		add_filter( 'burst_onboarding_steps', [ $this, 'load_steps' ] );
+		add_filter( 'burst_mailinglist_signup_params', [ $this, 'add_has_shop_param' ] );
+	}
+
+	/**
+	 * Tell the mailing list whether this site runs a shop.
+	 *
+	 * The Tips & Tricks series sends shops a different version of its last email.
+	 * Sent as a boolean, like has_premium.
+	 *
+	 * @param array<string, mixed> $api_params The mailing list signup parameters.
+	 * @return array<string, mixed> The parameters, with has_shop true when WooCommerce or Easy Digital Downloads is active.
+	 */
+	public function add_has_shop_param( array $api_params ): array {
+		$integrations           = \Burst\burst_loader()->integrations;
+		$api_params['has_shop'] = $integrations->plugin_is_active( 'woocommerce' ) || $integrations->plugin_is_active( 'easy-digital-downloads' );
+
+		return $api_params;
 	}
 
 	/**
@@ -66,6 +83,13 @@ class Burst_Onboarding {
 	public function setup_onboarding(): void {
 		// only run this if the page is burst, or a Burst rest request.
 		if ( ! $this->is_burst_page() ) {
+			return;
+		}
+
+		// The network admin has a page with the same slug (the Network overview).
+		// The wizard configures one site, so there it would open the main site's
+		// onboarding over the list of sites.
+		if ( is_network_admin() ) {
 			return;
 		}
 
@@ -249,7 +273,13 @@ class Burst_Onboarding {
 	}
 
 	/**
-	 * Activate the license key
+	 * Activate the license key entered in the wizard.
+	 *
+	 * On a network the key becomes the network license where that applies, see
+	 * Licensing::activate_entered_license(); otherwise it is the license of the
+	 * site the wizard runs on.
+	 *
+	 * Side effects: sends license requests and stores the key.
 	 *
 	 * @param array                                                    $response The response array.
 	 * @param array{ license: string, email: string, password: string} $data The license data to activate.
@@ -259,10 +289,23 @@ class Burst_Onboarding {
 	 * } Result of activation, including success status and message.
 	 */
 	public function activate_license( array $response, array $data ): array {
-		$license = isset( $data['license'] ) ? sanitize_text_field( $data['license'] ) : false;
+		if ( ! $this->is_pro() ) {
+			// The wizard reads both keys of the answer.
+			return [
+				'success' => false,
+				'message' => '',
+			];
+		}
 
-		$this->update_option( 'license', $license );
-		$licensing           = new Licensing();
+		$license   = isset( $data['license'] ) ? sanitize_text_field( $data['license'] ) : '';
+		$licensing = new Licensing();
+		if ( ! $licensing->activate_entered_license( $license ) ) {
+			return [
+				'success' => false,
+				'message' => __( 'The license could not be activated right now. Please try again.', 'burst-statistics' ),
+			];
+		}
+
 		$output              = $licensing->license_notices();
 		$response            = [];
 		$response['success'] = $output['licenseStatus'] === 'valid';

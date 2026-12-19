@@ -5,11 +5,16 @@
  * @package Kadence Blocks
  */
 
+use KadenceWP\KadenceBlocks\Utils\Cast;
+
 // Exit if accessed directly.
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * Class to Build the Advanced Form Select Block.
+ */
 class Kadence_Blocks_Select_Block extends Kadence_Blocks_Advanced_Form_Input_Block {
 
 	/**
@@ -60,10 +65,10 @@ class Kadence_Blocks_Select_Block extends Kadence_Blocks_Advanced_Form_Input_Blo
 	/**
 	 * Return dynamically generated HTML for block
 	 *
-	 * @param $attributes
-	 * @param $unique_id
-	 * @param $content
-	 * @param WP_Block $block_instance The instance of the WP_Block class that represents the block being rendered.
+	 * @param array<string, mixed> $attributes     The block attributes.
+	 * @param string               $unique_id      The block unique ID.
+	 * @param string               $content        The block inner content.
+	 * @param WP_Block             $block_instance The instance of the WP_Block class that represents the block being rendered.
 	 *
 	 * @return mixed
 	 */
@@ -95,7 +100,7 @@ class Kadence_Blocks_Select_Block extends Kadence_Blocks_Advanced_Form_Input_Blo
 
 		$inner_content .= '<select ' . $is_multiselect . ' name="' . esc_attr( $name ) . '" id="' . esc_attr( $this->field_id( $attributes ) ) . '"' . $this->aria_described_by( $attributes ) . ' ' . $this->additional_field_attributes( $attributes ) . '>';
 		if ( ! empty( $attributes['placeholder'] ) && $show_placeholder ) {
-			$inner_content .= '<option value="" disabled selected>' . $attributes['placeholder'] . '</option>';
+			$inner_content .= '<option value="" disabled selected>' . esc_html( Cast::to_string( $attributes['placeholder'] ) ) . '</option>';
 		}
 		if ( isset( $attributes['options'] ) && is_array( $attributes['options'] ) ) {
 			foreach ( $attributes['options'] as $option ) {
@@ -104,7 +109,7 @@ class Kadence_Blocks_Select_Block extends Kadence_Blocks_Advanced_Form_Input_Blo
 				$has_multiple_param_values = count( explode( ',', $default_value ) ) > 1;
 				// if you have multiple values coming in from the default value, then this field must be a multi select to preselect options
 				$selected       = ( $has_multiple_param_values && $is_multiselect && $is_selected_from_param ) || ( ! $has_multiple_param_values && $is_selected_from_param );
-				$inner_content .= '<option value="' . esc_attr( $option_value ) . '"' . ( $selected ? ' selected' : '' ) . '>' . $option['label'] . '</option>';
+				$inner_content .= '<option value="' . esc_attr( $option_value ) . '"' . ( $selected ? ' selected' : '' ) . '>' . wp_kses_post( $option['label'] ) . '</option>';
 			}
 		}
 		$inner_content .= '</select>';
@@ -113,6 +118,19 @@ class Kadence_Blocks_Select_Block extends Kadence_Blocks_Advanced_Form_Input_Blo
 
 		$content = sprintf( '<div %1$s>%2$s</div>', $wrapper_attributes, $inner_content );
 		return $content;
+	}
+
+	/**
+	 * Get the default value for matching against the field options.
+	 *
+	 * @since 3.9.1.1
+	 *
+	 * @param array<string, mixed> $attributes The block attributes.
+	 *
+	 * @return string The default value.
+	 */
+	public function get_default( $attributes ) {
+		return $this->get_raw_default( $attributes );
 	}
 }
 

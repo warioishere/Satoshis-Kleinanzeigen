@@ -5,12 +5,14 @@ namespace KadenceWP\KadenceBlocks\Design_Tokens\Admin;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Feed\Builder;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Feed\Feed_Assembler;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Feed\Font_Catalog;
+use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Feed\Kadence_Custom_Fonts_Names;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Feed\Localizer;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Feed\Preset_Nav;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Feed\Presets;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Style_Library\Asset_Loader;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Style_Library\Menu;
 use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Style_Library\Screen;
+use KadenceWP\KadenceBlocks\Design_Tokens\Admin\Style_Library\Theme_Palette;
 use KadenceWP\KadenceBlocks\StellarWP\ProphecyMonorepo\Container\Contracts\Provider as Provider_Contract;
 
 /**
@@ -33,10 +35,14 @@ final class Provider extends Provider_Contract {
 		$this->container->singleton( Preset_Nav::class );
 		$this->container->singleton( Feed_Assembler::class );
 		$this->container->singleton( Font_Catalog::class );
+		$this->container->singleton( Kadence_Custom_Fonts_Names::class );
 		$this->container->singleton( Localizer::class );
 		$this->container->singleton( Screen::class );
+		$this->container->singleton( Theme_Palette::class );
 		$this->container->singleton( Asset_Loader::class );
 		$this->container->singleton( Menu::class );
+
+		add_filter( 'kadence_blocks_font_catalog_custom_names', $this->container->callback( Kadence_Custom_Fonts_Names::class, 'add_names' ) );
 
 		// Register after Kadence_Blocks_Settings::add_menu() so the kadence-blocks parent exists.
 		add_action( 'admin_menu', $this->container->callback( Menu::class, 'register_site_menu' ), 20 );

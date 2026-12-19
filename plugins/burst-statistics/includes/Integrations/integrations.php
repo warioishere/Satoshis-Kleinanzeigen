@@ -23,7 +23,8 @@ defined( 'ABSPATH' ) || die( 'you do not have access to this page!' );
 return [
 	// Consent plugins.
 	'complianz'                   => [
-		'constant_or_function' => 'cmplz_version',
+		// The class, not the version constant: Complianz renamed cmplz_version to CMPLZ_VERSION (free 7.4.0).
+		'constant_or_function' => 'COMPLIANZ',
 		'label'                => 'Complianz GDPR/CCPA',
 		'category'             => 'consent',
 		'status'               => 'enhances_consent_compatibility',
@@ -80,7 +81,7 @@ return [
 		'load_ecommerce_integration' => true,
 		'wporg_slug'                 => 'woocommerce',
 		'php_scripts'                => [
-			'admin_scripts'    => [],
+			'admin_scripts'    => [ 'admin.php' ],
 			'frontend_scripts' => [ 'frontend.php' ],
 		],
 		'goals'                      =>
@@ -148,7 +149,7 @@ return [
 		'load_ecommerce_integration' => true,
 		'wporg_slug'                 => 'easy-digital-downloads',
 		'php_scripts'                => [
-			'admin_scripts'    => [],
+			'admin_scripts'    => [ 'admin.php' ],
 			'frontend_scripts' => [ 'frontend.php' ],
 		],
 		'goals'                      =>
@@ -433,6 +434,7 @@ return [
 		'label'                => 'Gravity Forms',
 		'category'             => 'forms',
 		'status'               => 'tracks_form_submissions',
+		'hook_functions'       => [ 'gf_do_action' ],
 		'php_scripts'          => [
 			'admin_scripts'    => [],
 			'frontend_scripts' => [],
@@ -440,9 +442,9 @@ return [
 		'goals'                =>
 			[
 				[
-					'id'   => 'gform_post_submission',
+					'id'   => 'gform_after_submission',
 					'type' => 'hook',
-					'hook' => 'gform_post_submission',
+					'hook' => 'gform_after_submission',
 				],
 				[
 					'id'       => 'gform_click_submit',

@@ -1,3 +1,6 @@
+= 1.6.0.1 | 19th November 2026
+* Security: Hardened the Related Posts carousel setup. Props to Santh for reporting.
+
 = 1.6.0 | 5th November 2026
 * Add: Added Full Site Editing mode (Alpha), off by default. Turned on in Appearance > Kadence, it lets the header, footer and templates be edited in the Site Editor, with the Kadence palette, fonts and buttons in Global Styles.
 * Update: Raised the minimum WordPress version to 6.6.

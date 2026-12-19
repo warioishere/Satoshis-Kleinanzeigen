@@ -3,8 +3,8 @@ Contributors: emrevona
 Donate link: https://profiles.wordpress.org/emrevona/
 Tags: cache, Optimize, performance, PageSpeed, core web vitals
 Requires at least: 5.7
-Tested up to: 7.1
-Stable tag: 1.5.5
+Tested up to: 7.2
+Stable tag: 1.5.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -117,6 +117,22 @@ Chinese Simplified (China), Chinese Traditional (Taiwan), Czech, Dutch (Belgium)
 18. Database Cleanup
 
 == Changelog ==
+
+= 1.5.7 =
+* Fixed: Page caching issue on servers where QUERY_STRING is set but empty
+* Fixed: XML cache files, including query-string variants, are now served directly via .htaccess instead of PHP
+
+= 1.5.6 =
+* <strong>[FEATURE]</strong> Added .htaccess support for serving cached URLs with allowlisted query-string parameters defined via WPFC_CACHE_QUERYSTRING_PARAMS
+* Added validation for allowlisted query-string parameter names and unified normalization between cache handling and .htaccess rule generation
+* Fixed: Cache deletion now also removes homepage cache variants with query strings
+* Fixed: Potential stored XSS in CDN URL rewriting by rejecting url() values containing HTML angle brackets
+* Fixed: WooCommerce cart cookie exclusion not being applied to .htaccess and PHP cache serving when configured through the Exclude Wizard
+* Fixed: Prevented shared page cache creation for requests containing the WooCommerce cart cookie
+* Security: Restricted the admin post-list “Clear Cache” action to authorized users
+* Security: Prevent SSRF through single URL preload
+* Security: Hardened timeout rules against path traversal and arbitrary directory deletion during scheduled cache cleanup
+* Fixed cache poisoning via malformed or embedded AMP query parameters
 
 = 1.5.5 =
 * Added path validation to singleDeleteCache() and delete_next_prev_cache() to prevent directory traversal through percent-encoded URLs before cache paths are deleted

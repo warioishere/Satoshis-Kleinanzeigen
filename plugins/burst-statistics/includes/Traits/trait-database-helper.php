@@ -18,6 +18,70 @@ trait Database_Helper {
 	use Admin_Helper;
 
 	/**
+	 * Per-request memo for legacy_uid_column_exists(), per blog.
+	 *
+	 * @var array<int, bool>
+	 */
+	protected static array $legacy_uid_column_cache = [];
+
+	/**
+	 * Per-request memo for uid_id_active(), per blog. A class property rather
+	 * than a function static so flush_uid_id_active_cache() can reset it when
+	 * the finalize step builds the uid_id indexes mid-request.
+	 *
+	 * @var array<int, bool>
+	 */
+	protected static array $uid_id_active_cache = [];
+
+	/**
+	 * Per-request memo for tracking_schema_at_least(), per blog and version.
+	 *
+	 * @var array<int, array<string, bool>>
+	 */
+	protected static array $tracking_schema_cache = [];
+
+	/**
+	 * Uids whose dictionary row was created during THIS request, per blog.
+	 * Written by resolve_uid_id(), read by uid_created_this_request() — the
+	 * tracker derives first_time_visit from it: the dictionary insert IS the
+	 * "first time ever seen" event, so no separate known-uids bookkeeping or
+	 * recalculation cron is needed.
+	 *
+	 * @var array<int, array<string, bool>>
+	 */
+	protected static array $uids_created_this_request = [];
+
+	/**
+	 * Per-request memo for resolve_uid_id(), per blog: the ID in burst_uids.
+	 *
+	 * @var array<int, array<string, int>>
+	 */
+	protected static array $uid_dictionary_cache = [];
+
+	/**
+	 * Resolved identifiers memoized by blog, schema generation and URL.
+	 *
+	 * @var array<int, array<string, array<string, array{page_id: int, page_url_id: int}>>>
+	 */
+	protected static array $page_identifiers_cache = [];
+
+	/**
+	 * Per-request memo for resolve_page_id(), per blog: the page_id the
+	 * dictionary carries for a url path. A class property rather than a
+	 * function static so flush_page_id_cache() can drop an entry.
+	 *
+	 * @var array<int, array<string, int>>
+	 */
+	protected static array $page_dictionary_cache = [];
+
+	/**
+	 * Per-request memo for table_exists(), per blog and table name.
+	 *
+	 * @var array<int, array<string, bool>>
+	 */
+	protected static array $table_exists_cache = [];
+
+	/**
 	 * The plugin version this trait file belongs to, as a literal.
 	 *
 	 * The counterpart of the BUILD constant on the classes of the upgrade
@@ -29,7 +93,7 @@ trait Database_Helper {
 	 * bump-version.sh updates the literal.
 	 */
 	public function database_helper_build(): string {
-		return '3.7.4';
+		return '3.7.7';
 	}
 
 	/**
@@ -328,22 +392,6 @@ trait Database_Helper {
 	}
 
 	/**
-	 * Per-request memo for legacy_uid_column_exists(), per blog.
-	 *
-	 * @var array<int, bool>
-	 */
-	protected static array $legacy_uid_column_cache = [];
-
-	/**
-	 * Per-request memo for uid_id_active(), per blog. A class property rather
-	 * than a function static so flush_uid_id_active_cache() can reset it when
-	 * the finalize step builds the uid_id indexes mid-request.
-	 *
-	 * @var array<int, bool>
-	 */
-	protected static array $uid_id_active_cache = [];
-
-	/**
 	 * Flush the uid_id_active() caches for the current blog. Called by the
 	 * finalize step right after the uid_id index build commits, so integer
 	 * mode flips with the schema instead of after the cache TTL.
@@ -353,17 +401,6 @@ trait Database_Helper {
 		unset( self::$uid_id_active_cache[ $blog_id ], self::$legacy_uid_column_cache[ $blog_id ] );
 		wp_cache_delete( "burst_uid_id_active_{$blog_id}", 'burst' );
 	}
-
-	/**
-	 * Uids whose dictionary row was created during THIS request, per blog.
-	 * Written by resolve_uid_id(), read by uid_created_this_request() — the
-	 * tracker derives first_time_visit from it: the dictionary insert IS the
-	 * "first time ever seen" event, so no separate known-uids bookkeeping or
-	 * recalculation cron is needed.
-	 *
-	 * @var array<int, array<string, bool>>
-	 */
-	protected static array $uids_created_this_request = [];
 
 	/**
 	 * Resolve a value to its dictionary id, creating the dictionary row on
@@ -484,13 +521,6 @@ trait Database_Helper {
 	}
 
 	/**
-	 * Per-request memo for resolve_uid_id(), per blog: the ID in burst_uids.
-	 *
-	 * @var array<int, array<string, int>>
-	 */
-	protected static array $uid_dictionary_cache = [];
-
-	/**
 	 * Resolve a uid string to its dictionary id in burst_uids, creating the
 	 * dictionary row on first sight (see resolve_dictionary_id() for the
 	 * concurrency and retry semantics). Returns 0 when the uid is empty or the
@@ -506,33 +536,87 @@ trait Database_Helper {
 		if ( '' === $uid ) {
 			return 0;
 		}
-		$blog_id = get_current_blog_id();
-		if ( isset( self::$uid_dictionary_cache[ $blog_id ][ $uid ] ) ) {
-			return self::$uid_dictionary_cache[ $blog_id ][ $uid ];
-		}
-
-		$cache_key = self::uid_id_cache_key( $uid );
-		$found     = false;
-		$cached    = wp_cache_get( $cache_key, 'burst', false, $found );
-		if ( $found && false !== $cached ) {
-			$id = (int) $cached;
-			if ( $id > 0 ) {
-				self::$uid_dictionary_cache[ $blog_id ][ $uid ] = $id;
-				return $id;
-			}
+		$id = $this->get_cached_uid_id( $uid );
+		if ( $id > 0 ) {
+			return $id;
 		}
 
 		$created = false;
 		$id      = $this->resolve_dictionary_id( 'burst_uids', 'uid', $uid, $created );
 		if ( $created && $id > 0 ) {
-			self::$uids_created_this_request[ $blog_id ][ $uid ] = true;
+			self::$uids_created_this_request[ get_current_blog_id() ][ $uid ] = true;
 		}
 
+		$this->cache_uid_id( $uid, $id );
+		return $id;
+	}
+
+	/**
+	 * Read a uid's dictionary id from the per-request memo or the object cache.
+	 *
+	 * Side effect: an id found in the object cache is copied to the memo.
+	 *
+	 * @param string $uid The visitor uid string.
+	 * @return int The cached dictionary ID, or 0 when it is not cached.
+	 */
+	private function get_cached_uid_id( string $uid ): int {
+		$blog_id = get_current_blog_id();
+		if ( isset( self::$uid_dictionary_cache[ $blog_id ][ $uid ] ) ) {
+			return self::$uid_dictionary_cache[ $blog_id ][ $uid ];
+		}
+
+		$id = (int) wp_cache_get( self::uid_id_cache_key( $uid ), 'burst' );
 		if ( $id > 0 ) {
 			self::$uid_dictionary_cache[ $blog_id ][ $uid ] = $id;
-			// Literal TTL (seconds): time constants aren't guaranteed on the SHORTINIT beacon path.
-			wp_cache_set( $cache_key, $id, 'burst', 300 );
 		}
+		return $id;
+	}
+
+	/**
+	 * Store a found dictionary id in the per-request memo and the object cache.
+	 * A 0 is never cached: the tracker may create the row later in the request.
+	 *
+	 * @param string $uid The visitor uid string.
+	 * @param int    $id  The dictionary ID in burst_uids.
+	 */
+	private function cache_uid_id( string $uid, int $id ): void {
+		if ( $id <= 0 ) {
+			return;
+		}
+		self::$uid_dictionary_cache[ get_current_blog_id() ][ $uid ] = $id;
+		// Literal TTL (seconds): time constants aren't guaranteed on the SHORTINIT beacon path.
+		wp_cache_set( self::uid_id_cache_key( $uid ), $id, 'burst', 300 );
+	}
+
+	/**
+	 * Look up a uid's dictionary id in burst_uids without creating the row.
+	 *
+	 * For server-side callers that derive a uid themselves instead of reading
+	 * it from the tracker: resolve_uid_id() would add a row for a visitor the
+	 * tracker never saw, and that row would make their real first hit count as
+	 * a returning visit (see uid_created_this_request()). Shares the per-request
+	 * and object caches with resolve_uid_id(); only found ids are cached, so a
+	 * uid the tracker records later in the request is still found.
+	 *
+	 * @param string $uid The visitor uid string.
+	 * @return int The dictionary ID in burst_uids, or 0 when the uid is unknown.
+	 */
+	protected function find_uid_id( string $uid ): int {
+		if ( '' === $uid ) {
+			return 0;
+		}
+		$id = $this->get_cached_uid_id( $uid );
+		if ( $id > 0 ) {
+			return $id;
+		}
+
+		global $wpdb;
+		$suppress = $wpdb->suppress_errors();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- cached through cache_uid_id().
+		$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->prefix}burst_uids WHERE uid = %s", $uid ) );
+		$wpdb->suppress_errors( $suppress );
+
+		$this->cache_uid_id( $uid, $id );
 		return $id;
 	}
 
@@ -543,6 +627,56 @@ trait Database_Helper {
 	 */
 	protected function uid_created_this_request( string $uid ): bool {
 		return isset( self::$uids_created_this_request[ get_current_blog_id() ][ $uid ] );
+	}
+
+	/**
+	 * Cut a url-encoded value to fit a varchar column.
+	 *
+	 * $wpdb->insert() refuses the whole row when a value is longer than its
+	 * column, on any sql_mode, so an over-long page path would drop the hit.
+	 * Paths are usually percent-encoded: a non-Latin slug takes six characters
+	 * per letter, so a 32-letter Cyrillic title already passes 191.
+	 *
+	 * A cut value ends in '~' plus 16 hex characters of the full value's
+	 * sha256, so two long paths that share their start (a post and its
+	 * duplicate-titled '-2' twin) keep separate keys; with a bare cut, saving
+	 * one post would re-key the other post's hits to it through the shared
+	 * dictionary row. The prefix backs off from a half %XX escape and a half
+	 * encoded letter, so it still decodes to valid UTF-8. Deterministic, so
+	 * the tracker and canonical_page_path() give the same path the same key.
+	 *
+	 * @param string $value  The url-encoded value, e.g. a page path.
+	 * @param int    $length The column length in characters, more than 17.
+	 * @return string The value, at most $length characters long.
+	 */
+	public static function fit_to_column( string $value, int $length ): string {
+		// Characters, not bytes: a varchar length counts characters, and a
+		// client that sends raw UTF-8 must not get a letter cut in half.
+		if ( mb_strlen( $value, 'UTF-8' ) <= $length ) {
+			return $value;
+		}
+
+		// Hashed lowercased: page_url columns use a case-insensitive collation,
+		// and a browser can send %D0 where get_permalink() gives %d0. Both
+		// forms must keep landing on the same dictionary row.
+		$suffix = '~' . substr( hash( 'sha256', strtolower( $value ) ), 0, 16 );
+		$prefix = mb_substr( $value, 0, max( 0, $length - strlen( $suffix ) ), 'UTF-8' );
+		// A '%' in the last two characters starts an escape that was cut off.
+		$escape_start = strrpos( substr( $prefix, -2 ), '%' );
+		if ( false !== $escape_start ) {
+			$prefix = substr( $prefix, 0, strlen( $prefix ) - 2 + $escape_start );
+		}
+		// Drop a letter that lost its last encoded bytes (%D0 of %D0%9A), at
+		// most three escapes. preg_match with /u checks UTF-8 without
+		// mbstring's mb_check_encoding(), which WordPress does not polyfill.
+		for ( $dropped = 0; $dropped < 3; $dropped++ ) {
+			if ( ! preg_match( '/(?:%[0-9A-Fa-f]{2})+$/', $prefix, $escapes ) || 1 === preg_match( '//u', rawurldecode( $escapes[0] ) ) ) {
+				break;
+			}
+			$prefix = substr( $prefix, 0, -3 );
+		}
+
+		return $prefix . $suffix;
 	}
 
 	/**
@@ -592,17 +726,74 @@ trait Database_Helper {
 	 */
 	protected function flush_page_id_cache( string $page_url ): void {
 		unset( self::$page_dictionary_cache[ get_current_blog_id() ][ $page_url ] );
+		unset( self::$page_identifiers_cache[ get_current_blog_id() ][ self::db_cache_generation() ][ $page_url ] );
 		wp_cache_delete( $this->page_id_cache_key( $page_url ), 'burst' );
+		wp_cache_delete( $this->page_identifiers_cache_key( $page_url ), 'burst' );
 	}
 
 	/**
-	 * Per-request memo for resolve_page_id(), per blog: the page_id the
-	 * dictionary carries for a url path. A class property rather than a
-	 * function static so flush_page_id_cache() can drop an entry.
-	 *
-	 * @var array<int, array<string, int>>
+	 * Whether the upgrade task has published the new column for hit writes.
 	 */
-	protected static array $page_dictionary_cache = [];
+	protected function page_url_id_writes_ready(): bool {
+		// Older installations have no flag: avoid an option-table miss on every beacon.
+		if ( ! array_key_exists( 'burst_page_url_id_write_ready', wp_load_alloptions() ) ) {
+			return false;
+		}
+		return (bool) get_option( 'burst_page_url_id_write_ready', false );
+	}
+
+	/**
+	 * Pair cache isolated from previously deployed scalar post-ID entries.
+	 *
+	 * @param string $page_url Hit URL path.
+	 */
+	protected function page_identifiers_cache_key( string $page_url ): string {
+		return 'burst_page_identifiers_v1_' . get_current_blog_id() . '_' . self::db_cache_generation() . '_' . hash( 'sha256', $page_url );
+	}
+
+	/**
+	 * Cache both identifiers without interpreting an old scalar cache entry.
+	 *
+	 * @param string $page_url Hit URL path.
+	 * @param int    $page_id Current signed dictionary post ID.
+	 * @param int    $page_url_id Dictionary row ID.
+	 */
+	protected function cache_page_identifiers( string $page_url, int $page_id, int $page_url_id ): void {
+		if ( $page_url_id <= 0 || ! $this->page_url_id_writes_ready() ) {
+			return;
+		}
+		$pair = [
+			'page_id'     => $page_id,
+			'page_url_id' => $page_url_id,
+		];
+		self::$page_identifiers_cache[ get_current_blog_id() ][ self::db_cache_generation() ][ $page_url ] = $pair;
+		wp_cache_set( $this->page_identifiers_cache_key( $page_url ), $pair, 'burst', 300 );
+	}
+
+	/**
+	 * Resolve both stored identifiers while preserving the supplied legacy post ID.
+	 *
+	 * @param string $page_url Hit URL path.
+	 * @param int    $page_id Supplied legacy post ID.
+	 * @return array{page_id: int, page_url_id: int} Both identifiers; zero reference on failure.
+	 */
+	protected function resolve_page_identifiers( string $page_url, int $page_id = 0 ): array {
+		if ( '' === $page_url ) {
+			return [
+				'page_id'     => $page_id,
+				'page_url_id' => 0,
+			];
+		}
+		$pair = self::$page_identifiers_cache[ get_current_blog_id() ][ self::db_cache_generation() ][ $page_url ] ?? wp_cache_get( $this->page_identifiers_cache_key( $page_url ), 'burst' );
+		if ( ! is_array( $pair ) || ! isset( $pair['page_id'], $pair['page_url_id'] ) || ( $page_id > 0 && $pair['page_id'] <= 0 ) ) {
+			$pair = $this->resolve_page_dictionary_identifiers( $page_url, max( 0, $page_id ) );
+			$this->cache_page_identifiers( $page_url, $pair['page_id'], $pair['page_url_id'] );
+		}
+		return [
+			'page_id'     => $page_id > 0 ? $page_id : $pair['page_id'],
+			'page_url_id' => $pair['page_url_id'],
+		];
+	}
 
 	/**
 	 * The page_id to store for a create hit — the page counterpart of
@@ -662,7 +853,7 @@ trait Database_Helper {
 		// Query only for an unknown url, or to give a row without a post id
 		// the one this hit carries; a row that has a post id needs nothing.
 		if ( null === $known || ( $page_id > 0 && $known < 0 ) ) {
-			$known = $this->resolve_page_dictionary_row( $page_url, $page_id );
+			$known = $this->resolve_page_dictionary_identifiers( $page_url, $page_id )['page_id'];
 			if ( 0 !== $known ) {
 				self::$page_dictionary_cache[ $blog_id ][ $page_url ] = $known;
 				// Literal TTL (seconds): time constants aren't guaranteed on the
@@ -676,8 +867,8 @@ trait Database_Helper {
 
 	/**
 	 * Look up — and on first sight create — the dictionary row of a url path,
-	 * returning the page_id the dictionary carries for it: the WP post id when
-	 * the row has one, else -ID. A positive $page_id is written to a row that
+	 * returning its row ID and the signed post ID it currently carries.
+	 * A positive $page_id is written to a row that
 	 * has none yet, never over an existing post id. SELECT first so the hot
 	 * path stays read-only for known urls; the IODKU converges concurrent
 	 * first sights on one row (see resolve_dictionary_id() for the pattern).
@@ -685,8 +876,9 @@ trait Database_Helper {
 	 *
 	 * @param string $page_url Url path.
 	 * @param int    $page_id  WP post id to record for the url, 0 for none.
+	 * @return array{page_id: int, page_url_id: int} Both identifiers, or zeros on lookup failure.
 	 */
-	private function resolve_page_dictionary_row( string $page_url, int $page_id ): int {
+	private function resolve_page_dictionary_identifiers( string $page_url, int $page_id ): array {
 		global $wpdb;
 		$suppress = $wpdb->suppress_errors();
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -717,9 +909,15 @@ trait Database_Helper {
 		$wpdb->suppress_errors( $suppress );
 
 		if ( 0 === $row_id ) {
-			return 0;
+			return [
+				'page_id'     => 0,
+				'page_url_id' => 0,
+			];
 		}
-		return $known_page_id > 0 ? $known_page_id : -$row_id;
+		return [
+			'page_id'     => $known_page_id > 0 ? $known_page_id : -$row_id,
+			'page_url_id' => $row_id,
+		];
 	}
 
 	/**
@@ -1167,6 +1365,13 @@ trait Database_Helper {
 	 * nothing is guessed. Page queries never call this: they display the
 	 * dictionary row the tracker registered (see resolve_page_id()).
 	 *
+	 * With WPML active the permalink is resolved in the post's own language
+	 * and the caller's language restored afterwards: WPML's auto_adjust_ids
+	 * otherwise answers get_permalink() with the translation for the language
+	 * of the current request, so the sweep (which runs in one language for
+	 * every post) would claim a French url for the English post id and leave
+	 * the French hits without a dictionary row at all.
+	 *
 	 * @param int $post_id WP post id.
 	 */
 	protected function canonical_page_path( int $post_id ): string {
@@ -1180,11 +1385,55 @@ trait Database_Helper {
 		if ( ! is_post_type_viewable( $post->post_type ) || ! is_post_status_viewable( $post->post_status ) ) {
 			return '';
 		}
-		$permalink = get_permalink( $post );
+		// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WPML's public integration hooks.
+		// Both hooks, so a site without WPML never has another vendor's hook
+		// names fired at it. The empty language answer below is what actually
+		// stops the switch, so this is hygiene, not correctness.
+		$post_language = null;
+		if ( has_filter( 'wpml_element_language_code' ) && has_action( 'wpml_switch_language' ) ) {
+			$post_language = apply_filters(
+				'wpml_element_language_code',
+				null,
+				[
+					'element_id'   => $post_id,
+					'element_type' => $post->post_type,
+				]
+			);
+		}
+		$has_post_language = is_string( $post_language ) && '' !== $post_language;
+		$previous_language = $has_post_language ? apply_filters( 'wpml_current_language', null ) : null;
+		$switched_language = $has_post_language && $post_language !== $previous_language;
+		if ( $switched_language ) {
+			do_action( 'wpml_switch_language', $post_language );
+		}
+		try {
+			$permalink = get_permalink( $post );
+		} finally {
+			if ( $switched_language ) {
+				// Closing the scope the switch above opened, the way WPML
+				// prescribes. On WPML 5 that is null: it pops the stack and
+				// hands the language back to the caller, where naming the
+				// language would open a second scope and leave WPML reporting
+				// that the language is still switched. WPML 4 has one slot
+				// instead of a stack, where null means the language from
+				// before the request's *first* switch — not necessarily ours —
+				// so there the caller's language is restored by name. An
+				// integer compare, because version_compare() reads a 5.0
+				// pre-release ('5.0-rc1') as lower than 5.0 and would take the
+				// WPML 4 branch against a real stack.
+				// See https://wpml.org/errata/restoring-the-language-by-name-leaves-wpml-switched/.
+				$has_language_stack = ! defined( 'ICL_SITEPRESS_VERSION' ) || (int) ICL_SITEPRESS_VERSION >= 5;
+				do_action( 'wpml_switch_language', $has_language_stack ? null : $previous_language );
+			}
+		}
+		// phpcs:enable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+
 		if ( ! is_string( $permalink ) || '' !== (string) wp_parse_url( $permalink, PHP_URL_QUERY ) ) {
 			return '';
 		}
-		return (string) wp_parse_url( $permalink, PHP_URL_PATH );
+		// Capped like the tracker caps a hit's path, so a long permalink maps
+		// to the same dictionary row as its hits.
+		return self::fit_to_column( (string) wp_parse_url( $permalink, PHP_URL_PATH ), 191 );
 	}
 
 	/**
@@ -1277,10 +1526,12 @@ trait Database_Helper {
 		$page_ids = $this->page_grain_ids_for_url( $page_url );
 		if ( ! empty( $page_ids ) ) {
 			// Integers only, cast in page_grain_ids_for_url().
-			return "{$alias}.page_id IN (" . implode( ',', array_map( 'intval', $page_ids ) ) . ')';
+			$legacy = "{$alias}.page_id IN (" . implode( ',', array_map( 'intval', $page_ids ) ) . ')';
+		} else {
+			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- alias sanitized above.
+			$legacy = $wpdb->prepare( "{$alias}.page_url = %s", $page_url );
 		}
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- alias sanitized above.
-		return $wpdb->prepare( "{$alias}.page_url = %s", $page_url );
+		return ( new \Burst\Admin\Statistics\Page_Url_Read_Selection() )->condition_sql( $alias, $page_url, $legacy );
 	}
 
 	/**
@@ -1348,13 +1599,21 @@ trait Database_Helper {
 	 * @param string $version The plugin version whose table init must have run.
 	 */
 	protected function tracking_schema_at_least( string $version ): bool {
-		static $at_least = [];
-		$blog_id         = get_current_blog_id();
-		if ( ! isset( $at_least[ $blog_id ][ $version ] ) ) {
-			$stored                           = (string) get_option( 'burst-current-version', '' );
-			$at_least[ $blog_id ][ $version ] = '' === $stored || version_compare( $stored, $version, '>=' );
+		$blog_id = get_current_blog_id();
+		if ( ! isset( self::$tracking_schema_cache[ $blog_id ][ $version ] ) ) {
+			$stored = (string) get_option( 'burst-current-version', '' );
+
+			self::$tracking_schema_cache[ $blog_id ][ $version ] = '' === $stored || version_compare( $stored, $version, '>=' );
 		}
-		return $at_least[ $blog_id ][ $version ];
+		return self::$tracking_schema_cache[ $blog_id ][ $version ];
+	}
+
+	/**
+	 * Flush the per-request memoization cache for tracking_schema_at_least() on the current blog.
+	 */
+	protected static function flush_tracking_schema_cache(): void {
+		$blog_id = get_current_blog_id();
+		unset( self::$tracking_schema_cache[ $blog_id ] );
 	}
 
 	/**
@@ -1591,6 +1850,13 @@ trait Database_Helper {
 	}
 
 	/**
+	 * Apply the same conservative server floor to instant column additions.
+	 */
+	protected function supports_instant_add_column(): bool {
+		return $this->supports_instant_drop_column();
+	}
+
+	/**
 	 * Check if table name is valid
 	 */
 	protected function validate_table_name( string $table_name ): string {
@@ -1601,13 +1867,6 @@ trait Database_Helper {
 		}
 		return $table_name;
 	}
-
-	/**
-	 * Per-request memo for table_exists(), per blog and table name.
-	 *
-	 * @var array<int, array<string, bool>>
-	 */
-	protected static array $table_exists_cache = [];
 
 	/**
 	 * Cache key for the table_exists() result of a table.
@@ -1678,6 +1937,34 @@ trait Database_Helper {
 		}
 
 		return $exists;
+	}
+
+	/**
+	 * Check if a table exists, by its full name including the prefix.
+	 *
+	 * For the tables table_exists() cannot answer for: one that is not in
+	 * get_table_list() or one that does not live under $wpdb->prefix, such as a
+	 * table on the network's base prefix. Pass the complete name; the caller
+	 * builds it, so nothing is validated against the allowlist here and the
+	 * name must never come from a request.
+	 *
+	 * The name is escaped with esc_like(): `_` is a LIKE wildcard, and every
+	 * Burst table name contains one, so an unescaped pattern can match another
+	 * table and return it instead.
+	 *
+	 * The result is not cached, unlike table_exists(): this answers install and
+	 * cleanup paths that run a handful of times per request, not a hot path.
+	 *
+	 * @param string $prefixed_table Table name including the prefix.
+	 * @return bool True when the table exists.
+	 */
+	protected function prefixed_table_exists( string $prefixed_table ): bool {
+		global $wpdb;
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- SHOW TABLES is a metadata check, and the result is deliberately not cached.
+		$found = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $prefixed_table ) ) );
+
+		return (string) $found === $prefixed_table;
 	}
 
 	/**

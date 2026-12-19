@@ -35,7 +35,7 @@ if ( ! class_exists( 'Burst\Admin\Reports\Reports' ) ) {
 		 *
 		 * @var string
 		 */
-		public const BUILD = '3.7.4';
+		public const BUILD = '3.7.7';
 
 		/**
 		 * Constructor
@@ -274,7 +274,8 @@ if ( ! class_exists( 'Burst\Admin\Reports\Reports' ) ) {
 
 
 		/**
-		 * Delete an existing report
+		 * Delete an existing report, and with it the share token of its story
+		 * link (see Report::delete()).
 		 *
 		 * @param array<string, mixed> $data The data for the report deletion.
 		 * @return array<string, mixed> The output array.
@@ -522,7 +523,7 @@ if ( ! class_exists( 'Burst\Admin\Reports\Reports' ) ) {
 					'methods'             => \WP_REST_Server::CREATABLE,
 					'callback'            => [ $this, 'do_action' ],
 					'permission_callback' => function () {
-						return $this->has_admin_access();
+						return $this->user_can_manage();
 					},
 				]
 			);
@@ -535,7 +536,8 @@ if ( ! class_exists( 'Burst\Admin\Reports\Reports' ) ) {
 		 * @return \WP_REST_Response The REST response object.
 		 */
 		public function do_action( \WP_REST_Request $request ): \WP_REST_Response {
-			$action = sanitize_title( $request->get_param( 'action' ) );
+			// The routed action, not a body or query parameter that overrides it.
+			$action = sanitize_title( burst_loader()->admin->app->get_requested_action( $request ) );
 			$action = sprintf( 'report-%s', $action );
 
 			$request->set_param( 'action', $action );
@@ -958,6 +960,17 @@ if ( ! class_exists( 'Burst\Admin\Reports\Reports' ) ) {
 			$qd->date_range( $start_date, $end_date );
 			$raw_results = $qd->fetch( ARRAY_A );
 
+			if ( in_array( 'device_id', $qd->get_select(), true ) ) {
+				$stats_data = new \Burst\Admin\Statistics\Statistics_Data();
+				foreach ( $raw_results as &$row ) {
+					if ( isset( $row['device_id'] ) ) {
+						$device_name      = $stats_data->get_lookup_table_name_by_id( 'device', (int) $row['device_id'] );
+						$row['device_id'] = ! empty( $device_name ) ? ucfirst( $device_name ) : __( 'Other', 'burst-statistics' );
+					}
+				}
+				unset( $row );
+			}
+
 			$raw_results = apply_filters( 'burst_mail_report_results', $raw_results, $qd, $start_date, $end_date );
 
 			// filter out rows where one of the columns === 'Direct.
@@ -1341,8 +1354,8 @@ if ( ! class_exists( 'Burst\Admin\Reports\Reports' ) ) {
 					$block_def = [
 						'title'      => __( 'Devices', 'burst-statistics' ),
 						'query_args' => [
-							'select'   => [ 'device', 'pageviews' ],
-							'group_by' => 'device',
+							'select'   => [ 'device_id', 'pageviews' ],
+							'group_by' => 'device_id',
 							'order_by' => 'pageviews DESC',
 						],
 						'url'        => '#/sources',

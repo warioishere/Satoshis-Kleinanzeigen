@@ -91,21 +91,14 @@
 		 * for installations which keep their constants in environment variables.
 		 */
 		public function has_cacheable_query_string_params(){
-			if(!isset($_SERVER["QUERY_STRING"]) || !$_SERVER["QUERY_STRING"] || !defined('WPFC_CACHE_QUERYSTRING_PARAMS')){
+			if(!isset($_SERVER["QUERY_STRING"]) || !$_SERVER["QUERY_STRING"]){
 				return false;
 			}
 
-			$allowed_params = WPFC_CACHE_QUERYSTRING_PARAMS;
+			$allowed_params = $this->getCacheableQueryStringParams();
 
-			if(is_string($allowed_params)){
-				$allowed_params = explode(",", $allowed_params);
-			}
+            array_push($allowed_params, "amp");
 
-			if(!is_array($allowed_params) || !$allowed_params){
-				return false;
-			}
-
-			$allowed_params = array_filter(array_map('trim', $allowed_params), 'strlen');
 			if(!$allowed_params){
 				return false;
 			}
@@ -116,8 +109,15 @@
 			foreach($query_params as $query_param){
 				$query_param_parts = explode("=", $query_param, 2);
 				$query_param_name = rawurldecode($query_param_parts[0]);
+				$query_param_value = isset($query_param_parts[1]) ? $query_param_parts[1] : '';
 
 				if($query_param_name === "" || !isset($allowed_params[$query_param_name])){
+					return false;
+				}
+
+				// The query string is later embedded in a cache filesystem path and
+				// in an Apache rewrite target. Only allow path-safe values here.
+				if(!preg_match('/\A[A-Za-z0-9_-]*\z/D', $query_param_value)){
 					return false;
 				}
 			}
@@ -204,6 +204,13 @@
 			// to decode path if it is not utf-8
 			if($this->cacheFilePath){
 				$this->cacheFilePath = urldecode($this->cacheFilePath);
+			}
+
+			// A literal question mark starts the query string in an Apache
+			// rewrite substitution. Replace it with a safe path marker so
+			// allowlisted query-string cache files can also be served by .htaccess.
+			if($this->cacheFilePath && $this->has_cacheable_query_string_params()){
+				$this->cacheFilePath = preg_replace('/\?/', '__wpfc_qs__', $this->cacheFilePath, 1);
 			}
 
 			// for security
@@ -393,9 +400,14 @@
 					}
 				}
 
-				if(preg_match("/\?/", $_SERVER["REQUEST_URI"]) && !preg_match("/\/\?fdx\_switcher\=true/", $_SERVER["REQUEST_URI"])){ // for WP Mobile Edition
-					if(preg_match("/\?amp(\=1)?/i", $_SERVER["REQUEST_URI"])){
-						//
+				if(isset($_SERVER["QUERY_STRING"]) && !empty($_SERVER["QUERY_STRING"])){
+					
+                    if(preg_match("/amp=/i", $_SERVER["QUERY_STRING"])){
+
+                        if(!preg_match("/^amp=1$/i", $_SERVER["QUERY_STRING"])){
+                            return 0;
+                        }
+
 					}else if($this->has_cacheable_query_string_params()){
 						// Allowed query-string URLs are cached separately by set_cache_file_path().
 					}else if(isset($_GET["wc-api"]) && $_GET["wc-api"]){
@@ -744,7 +756,11 @@
 							return true;
 						}
 					}else if($value->type == "cookie"){
-						if(isset($_SERVER['HTTP_COOKIE'])){
+						if($value->prefix == "woocommerce_items_in_cart"){
+							if(isset($_COOKIE['woocommerce_items_in_cart'])){
+								return true;
+							}
+						}else if(isset($_SERVER['HTTP_COOKIE'])){
 
 							if($value->prefix == "regex"){
 								if(preg_match("/".$value->content."/i", $_SERVER['HTTP_COOKIE'])){
@@ -901,6 +917,13 @@
 
 				return $buffer."<!-- DONOTCACHEPAGE is defined as TRUE -->";
 			}
+
+            // Do not create cache for WooCommerce cart sessions.
+            if (isset($_COOKIE["woocommerce_items_in_cart"])) {
+                $buffer = $this->cdn_rewrite($buffer);
+
+                return $buffer;
+            }
 
 
 			if($this->exclude_page($buffer)){
@@ -1221,7 +1244,7 @@
 				$content = preg_replace_callback("/(srcset|src|href|data-vc-parallax-image|data-bg|data-bg-webp|data-fullurl|data-mobileurl|data-img-url|data-cvpsrc|data-cvpset|data-thumb|data-bg-url|data-large_image|data-lazyload|data-lazy|data-source-url|data-srcsmall|data-srclarge|data-srcfull|data-slide-img|data-lazy-original)\s{0,2}\=\s{0,2}[\'\"]([^\'\"]+)[\'\"]/i", array($this, 'cdn_replace_urls'), $content);
 
 				//url()
-				$content = preg_replace_callback("/(url)\(([^\)\>]+)\)/i", array($this, 'cdn_replace_urls'), $content);
+				$content = preg_replace_callback("/(url)\s*\(([^\)\>]+)\)/i", array($this, 'cdn_replace_urls'), $content);
 
 				//{"concatemoji":"http:\/\/your_url.com\/wp-includes\/js\/wp-emoji-release.min.js?ver=4.7"}
 				$content = preg_replace_callback("/\{\"concatemoji\"\:\"[^\"]+\"\}/i", array($this, 'cdn_replace_urls'), $content);

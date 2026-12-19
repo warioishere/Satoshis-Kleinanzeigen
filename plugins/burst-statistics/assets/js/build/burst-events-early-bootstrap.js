@@ -8,6 +8,56 @@
  */
 
 /**
+ * Whether the visitor opted out with the Burst opt-out button.
+ *
+ * Not burst_get_cookie() from burst.js: that one returns a promise and is
+ * declared in a build this file is prepended to, while the consent check has
+ * to answer synchronously. A plain substring test rather than a regex plus
+ * decodeURIComponent, because this runs for every hit and a malformed value
+ * would make decodeURIComponent throw where nothing catches it. The delimiters
+ * pin the match to the whole cookie, name and value.
+ *
+ * @returns {boolean} True when the opt-out cookie is set.
+ */
+function burst_has_opted_out() {
+  return ( '; ' + document.cookie + ';' ).indexOf( '; burst_consent=no;' ) !== -1;
+}
+
+/**
+ * Whether the WP Consent API actually decides consent on this page.
+ *
+ * The plugin on its own does not: without a consent management plugin to
+ * define a consent type, wp_has_consent() returns true for every category
+ * whatever the consent cookies say ("there's no consent management, we should
+ * return true to activate all cookies"). Asking it would then overrule the
+ * visitor's own choice with a yes they never gave, so that choice decides
+ * instead.
+ *
+ * @returns {boolean} True when a denial through the API would be honoured.
+ */
+function burst_consent_api_decides() {
+  return typeof wp_has_consent === 'function'
+    && !! ( window.wp_consent_type || window.wp_fallback_consent_type );
+}
+
+/**
+ * The WP Consent API category tracking depends on.
+ *
+ * Set server side through the burst_consent_category filter. Missing from an
+ * older generated script, which then means statistics as before.
+ *
+ * @returns {string|null} The category, or null before burst.js has set
+ *   burst.options (the early events bootstrap), when it is not known yet.
+ */
+function burst_consent_category() {
+  const options = window.burst?.options;
+  if ( ! options ) {
+    return null;
+  }
+  return options.consent_category || 'statistics';
+}
+
+/**
  * Get tracking consent state via WP Consent API or consent managers.
  * @returns {'yes' | 'no' | 'undecided'}
  */
@@ -16,13 +66,30 @@ function burst_consent_state() {
     // Optional: the early bootstrap runs in <head> before burst.js sets
     // burst.options. It only drops events on a definitive 'no', so 'undecided'
     // and 'yes' are equivalent there and a missing flag must not throw.
-    return window.burst.options?.consent_api_active ? 'undecided' : 'yes';
+    if ( window.burst?.options?.consent_api_active ) {
+      return 'undecided';
+    }
+    // No Consent API: the visitor's own choice from the Burst opt-out button
+    // decides. With the API active it owns consent and this cookie is ignored.
+    return burst_has_opted_out() ? 'no' : 'yes';
   }
 
+  // Before the check below, because a consent type that is still on its way
+  // is not the same as one that will never come.
   if ( window.waitfor_consent_hook && typeof window.wp_consent_type === 'undefined' ) {
     return 'undecided';
   }
-  return wp_has_consent( 'statistics' ) ? 'yes' : 'no';
+  if ( ! burst_consent_api_decides() ) {
+    return burst_has_opted_out() ? 'no' : 'yes';
+  }
+  const category = burst_consent_category();
+  // The early bootstrap can't tell which category to ask for yet. It only
+  // drops events on 'no', and events.js checks every queued event again when
+  // it replays them, so 'undecided' loses nothing.
+  if ( ! category ) {
+    return 'undecided';
+  }
+  return wp_has_consent( category ) ? 'yes' : 'no';
 }
 
 /**

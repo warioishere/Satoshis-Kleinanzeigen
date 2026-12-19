@@ -3,7 +3,7 @@
  * Plugin Name: Redis Object Cache Drop-In
  * Plugin URI: https://wordpress.org/plugins/redis-cache/
  * Description: A persistent object cache backend powered by Redis. Supports Predis, PhpRedis, Relay, replication, sentinels, clustering and WP-CLI.
- * Version: 3.0.0
+ * Version: 3.1.1
  * Author: Till Krüss
  * Author URI: https://objectcache.pro
  * License: GPLv3
@@ -155,8 +155,7 @@ function wp_cache_flush() {
  * @param string $group Name of group to remove from cache.
  * @return true Returns TRUE on success or FALSE on failure.
  */
-function wp_cache_flush_group( $group )
-{
+function wp_cache_flush_group( $group ) {
     global $wp_object_cache;
 
     return $wp_object_cache->flush_group( $group );
@@ -244,16 +243,21 @@ function wp_cache_init() {
         define( 'WP_REDIS_PREFIX', WP_CACHE_KEY_SALT );
     }
 
-    // Set unique prefix for sites hosted on Cloudways
-    if ( ! defined( 'WP_REDIS_PREFIX' ) && isset( $_SERVER['cw_allowed_ip'] ) )  {
-        define( 'WP_REDIS_PREFIX', getenv( 'HTTP_X_APP_USER' ) );
+    // Set unique prefix for sites hosted on Cloudways, using the app user from the installation path.
+    if ( ! defined( 'WP_REDIS_PREFIX' ) && isset( $_SERVER['cw_allowed_ip'] ) && preg_match( '#/([a-z0-9]+)/public_html/#', ABSPATH, $matches ) ) {
+        define( 'WP_REDIS_PREFIX', $matches[1] );
     }
 
     if ( ! ( $wp_object_cache instanceof WP_Object_Cache ) ) {
-        $fail_gracefully = defined( 'WP_REDIS_GRACEFUL' ) && WP_REDIS_GRACEFUL;
+        if ( defined( 'WP_REDIS_GRACEFUL' ) && defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+            trigger_error(
+                'Function WP_REDIS_GRACEFUL was called <strong>incorrectly</strong>. The WP_REDIS_GRACEFUL constant is deprecated and no longer has any effect. Remove it from your wp-config.php file. (This message was added in version 3.1.0.)',
+                E_USER_NOTICE
+            );
+        }
 
         // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
-        $wp_object_cache = new WP_Object_Cache( $fail_gracefully );
+        $wp_object_cache = new WP_Object_Cache();
     }
 }
 
@@ -378,11 +382,11 @@ class WP_Object_Cache {
     private $redis_connected = false;
 
     /**
-     * Check to fail gracefully or throw an exception.
+     * Whether the connection was re-established during this request.
      *
      * @var bool
      */
-    private $fail_gracefully = true;
+    private $reconnected = false;
 
     /**
      * Whether to use igbinary serialization.
@@ -501,14 +505,20 @@ class WP_Object_Cache {
     public $cache_time = 0;
 
     /**
+     * The amount of bytes read from and written to Redis.
+     *
+     * @var int
+     */
+    public $cache_bytes = 0;
+
+    /**
      * Instantiate the Redis class.
      *
-     * @param bool $fail_gracefully Handles and logs errors if true throws exceptions otherwise.
+     * @param bool $fail_gracefully Deprecated. Unused.
+     * @throws \Exception If `WP_REDIS_IGBINARY` is enabled, but the igbinary extension is not loaded.
      */
     public function __construct( $fail_gracefully = false ) {
         global $blog_id, $table_prefix;
-
-        $this->fail_gracefully = $fail_gracefully;
 
         if ( defined( 'WP_REDIS_GLOBAL_GROUPS' ) && is_array( WP_REDIS_GLOBAL_GROUPS ) ) {
             $this->global_groups = array_map( [ $this, 'sanitize_key_part' ], WP_REDIS_GLOBAL_GROUPS );
@@ -526,41 +536,17 @@ class WP_Object_Cache {
 
         $this->cache_group_types();
 
-        $this->use_igbinary = defined( 'WP_REDIS_IGBINARY' ) && WP_REDIS_IGBINARY && extension_loaded( 'igbinary' );
+        $this->use_igbinary = defined( 'WP_REDIS_IGBINARY' ) && WP_REDIS_IGBINARY;
 
         $client = $this->determine_client();
         $parameters = $this->build_parameters();
 
         try {
-            switch ( $client ) {
-                case 'phpredis':
-                    $this->connect_using_phpredis( $parameters );
-                    break;
-                case 'relay':
-                    $this->connect_using_relay( $parameters );
-                    break;
-                case 'credis':
-                    $this->connect_using_credis( $parameters );
-                    break;
-                case 'predis':
-                default:
-                    $this->connect_using_predis( $parameters );
-                    break;
+            if ( $this->use_igbinary && ! extension_loaded( 'igbinary' ) ) {
+                throw new Exception( '`WP_REDIS_IGBINARY` is enabled, but the igbinary extension is not loaded.' );
             }
 
-            if ( defined( 'WP_REDIS_CLUSTER' ) ) {
-                $connectionId = is_string( WP_REDIS_CLUSTER )
-                    ? WP_REDIS_CLUSTER
-                    : current( $this->build_cluster_connection_array() );
-
-                $this->diagnostics[ 'ping' ] = $client === 'predis'
-                    ? $this->redis->getClientBy( 'id', $connectionId )->ping()
-                    : $this->redis->ping( $connectionId );
-            } else {
-                $this->diagnostics[ 'ping' ] = $this->redis->ping();
-            }
-
-            $this->fetch_info();
+            $this->connect( $client, $parameters );
 
             $this->redis_connected = true;
         } catch ( Exception $exception ) {
@@ -571,6 +557,74 @@ class WP_Object_Cache {
         if ( function_exists( 'is_multisite' ) ) {
             $this->global_prefix = is_multisite() ? '' : $table_prefix;
             $this->blog_prefix = is_multisite() ? $blog_id : $table_prefix;
+        }
+    }
+
+    /**
+     * Connect to Redis using the given client and ping the server.
+     *
+     * @param  string $client     Client name returned by the `determine_client` method.
+     * @param  array  $parameters Connection parameters built by the `build_parameters` method.
+     * @return void
+     */
+    protected function connect( $client, $parameters ) {
+        switch ( $client ) {
+            case 'phpredis':
+                $this->connect_using_phpredis( $parameters );
+                break;
+            case 'relay':
+                $this->connect_using_relay( $parameters );
+                break;
+            case 'credis':
+                $this->connect_using_credis( $parameters );
+                break;
+            case 'predis':
+            default:
+                $this->connect_using_predis( $parameters );
+                break;
+        }
+
+        if ( defined( 'WP_REDIS_CLUSTER' ) ) {
+            $connectionId = is_string( WP_REDIS_CLUSTER )
+                ? WP_REDIS_CLUSTER
+                : current( $this->build_cluster_connection_array() );
+
+            $this->diagnostics[ 'ping' ] = $client === 'predis'
+                ? $this->redis->getClientBy( 'id', $connectionId )->ping()
+                : $this->redis->ping( $connectionId );
+        } else {
+            $this->diagnostics[ 'ping' ] = $this->redis->ping();
+        }
+    }
+
+    /**
+     * Run a read, and if it fails, reconnect and run it once more.
+     *
+     * Connections drop when a node is replaced or the primary fails over. Reads are safe to
+     * retry, but writes are not, because a failed write may or may not have been applied.
+     * Writes are never retried and still go through `handle_exception()`.
+     *
+     * Reconnects at most once per request, so an outage still fails fast.
+     *
+     * @param  callable $read Closure running the read command.
+     * @throws \Exception If the reconnect or the retried read fails.
+     * @return mixed
+     */
+    protected function retry_read( callable $read ) {
+        try {
+            return $read();
+        } catch ( Exception $exception ) {
+            if ( $this->reconnected ) {
+                throw $exception;
+            }
+
+            $this->reconnected = true;
+
+            error_log( 'Redis read failed, reconnecting: ' . $exception->getMessage() ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+
+            $this->connect( $this->determine_client(), $this->build_parameters() );
+
+            return $read();
         }
     }
 
@@ -730,6 +784,7 @@ class WP_Object_Cache {
      * Connect to Redis using the PhpRedis (PECL) extension.
      *
      * @param  array $parameters Connection parameters built by the `build_parameters` method.
+     * @throws \Exception If authenticating with a username using PhpRedis older than v5.3.0.
      * @return void
      */
     protected function connect_using_phpredis( $parameters ) {
@@ -744,8 +799,28 @@ class WP_Object_Cache {
         }
 
         if ( defined( 'WP_REDIS_SHARDS' ) ) {
-            $this->redis = new RedisArray( array_values( WP_REDIS_SHARDS ) );
+            $options = [];
 
+            if ( ! is_null( $credentials ) ) {
+                $options['auth'] = $credentials;
+            }
+
+            $this->redis = new RedisArray( array_values( WP_REDIS_SHARDS ), $options );
+
+            $database = $parameters['database'];
+            if ( $database ) {
+                if ( ! ctype_digit( (string) $database ) ) {
+                    throw new Exception( 'The Redis shard database must be a non-negative integer.' );
+                }
+
+                foreach ( $this->redis->_hosts() as $host ) {
+                    if ( ! $this->redis->_instance( $host )->select( (int) $database ) ) {
+                        throw new Exception( 'Could not select the configured database on a Redis shard.' );
+                    }
+                }
+            }
+
+            $this->diagnostics['database'] = (int) $database;
             $this->diagnostics[ 'shards' ] = WP_REDIS_SHARDS;
         } elseif ( defined( 'WP_REDIS_CLUSTER' ) ) {
             if ( is_string( WP_REDIS_CLUSTER ) ) {
@@ -846,6 +921,8 @@ class WP_Object_Cache {
      * Connect to Redis using the Relay extension.
      *
      * @param  array $parameters Connection parameters built by the `build_parameters` method.
+     * @throws \Exception If Redis sharding is configured as Relay does not support sharding.
+     * @throws \Exception If a Redis cluster is configured as Relay does not support cluster connections.
      * @return void
      */
     protected function connect_using_relay( $parameters ) {
@@ -854,11 +931,11 @@ class WP_Object_Cache {
         $this->diagnostics[ 'client' ] = sprintf( 'Relay (v%s)', $version );
 
         if ( defined( 'WP_REDIS_SHARDS' ) ) {
-            throw new Exception('Relay does not support sharding.');
+            throw new Exception( 'Relay does not support sharding.' );
         } elseif ( defined( 'WP_REDIS_CLUSTER' ) ) {
-            throw new Exception('Relay does not cluster connections.');
+            throw new Exception( 'Relay does not cluster connections.' );
         } else {
-            $this->redis = new Relay\Relay;
+            $this->redis = new Relay\Relay();
 
             $args = [
                 'host' => $parameters['host'],
@@ -973,7 +1050,7 @@ class WP_Object_Cache {
         }
 
         if ( strcasecmp( 'unix', $parameters['scheme'] ) === 0 ) {
-            unset($parameters['host'], $parameters['port']);
+            unset( $parameters['host'], $parameters['port'] );
         }
 
         if ( isset( $parameters['read_timeout'] ) && $parameters['read_timeout'] ) {
@@ -1120,7 +1197,7 @@ class WP_Object_Cache {
 
                 $clients[ $index ] = array_merge( $parameters, $add_params );
 
-                unset($add_params);
+                unset( $add_params );
             }
 
             $this->redis = new Credis_Cluster( $clients );
@@ -1196,7 +1273,7 @@ class WP_Object_Cache {
             $info = $this->redis->info();
 
             if ( isset( $connection, $node ) ) {
-                $connection->switchTo($node);
+                $connection->switchTo( $node );
             }
         }
 
@@ -1226,11 +1303,19 @@ class WP_Object_Cache {
     }
 
     /**
-     * Returns the Redis server version.
+     * Returns the Redis server version, which is fetched on first use.
      *
      * @return null|string
      */
     public function redis_version() {
+        if ( $this->redis_version === null && $this->redis_status() ) {
+            try {
+                $this->fetch_info();
+            } catch ( Exception $exception ) {
+                error_log( $exception ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            }
+        }
+
         return $this->redis_version;
     }
 
@@ -1297,54 +1382,62 @@ class WP_Object_Cache {
 
         $san_group = $this->sanitize_key_part( $group );
 
-        $tx = $this->redis->pipeline();
-
         $orig_exp = $expire;
         $expire = $this->validate_expiration( $expire );
         $derived_keys = [];
 
-        foreach ( $data as $key => $value ) {
-            /**
-             * Filters the cache expiration time
-             *
-             * @param int    $expiration The time in seconds the entry expires. 0 for no expiry.
-             * @param string $key        The cache key.
-             * @param string $group      The cache group.
-             * @param mixed  $orig_exp   The original expiration value before validation.
-             */
-            $expire = apply_filters( 'redis_cache_expiration', $expire, $key, $group, $orig_exp );
+        try {
+            $tx = $this->redis->pipeline();
 
-            $san_key = $this->sanitize_key_part( $key );
-            $derived_key = $derived_keys[ $key ] = $this->fast_build_key( $san_key, $san_group );
+            foreach ( $data as $key => $value ) {
+                /**
+                 * Filters the cache expiration time
+                 *
+                 * @param int    $expiration The time in seconds the entry expires. 0 for no expiry.
+                 * @param string $key        The cache key.
+                 * @param string $group      The cache group.
+                 * @param mixed  $orig_exp   The original expiration value before validation.
+                 */
+                $expire = apply_filters( 'redis_cache_expiration', $expire, $key, $group, $orig_exp );
 
-            $args = [ $derived_key, $this->maybe_serialize( $value ) ];
+                $san_key = $this->sanitize_key_part( $key );
+                $derived_key = $this->fast_build_key( $san_key, $san_group );
+                $derived_keys[ $key ] = $derived_key;
 
-            if ( $this->is_predis() ) {
-                $args[] = 'nx';
+                $serialized = $this->maybe_serialize( $value );
+                $this->cache_bytes += strlen( (string) $serialized );
 
-                if ( $expire ) {
-                    $args[] = 'ex';
-                    $args[] = $expire;
-                }
-            } else {
-                if ( $expire ) {
-                    $args[] = [ 'nx', 'ex' => $expire ];
+                $args = [ $derived_key, $serialized ];
+
+                if ( $this->is_predis() ) {
+                    $args[] = 'nx';
+
+                    if ( $expire ) {
+                        $args[] = 'ex';
+                        $args[] = $expire;
+                    }
+                } elseif ( $expire ) {
+                    $args[] = [
+                        'nx',
+                        'ex' => $expire,
+                    ];
                 } else {
                     $args[] = [ 'nx' ];
                 }
+
+                $tx->set( ...$args );
             }
 
-            $tx->set( ...$args );
-        }
-
-        try {
             $start_time = microtime( true );
 
             $method = $this->is_predis() ? 'execute' : 'exec';
 
-            $results = array_map( function ( $response ) {
-                return (bool) $this->parse_redis_response( $response );
-            }, $tx->{$method}() ?: [] );
+            $results = array_map(
+                function ( $response ) {
+                    return (bool) $this->parse_redis_response( $response );
+                },
+                $tx->{$method}() ?: []
+            );
 
             if ( count( $results ) !== count( $keys ) ) {
                 return array_fill_keys( $keys, false );
@@ -1364,7 +1457,7 @@ class WP_Object_Cache {
             $this->cache_time += $execute_time;
         } catch ( Exception $exception ) {
             if ( isset( $tx ) ) {
-                $tx->discard();
+                $this->discard_transaction( $tx );
             }
 
             $this->handle_exception( $exception );
@@ -1435,7 +1528,10 @@ class WP_Object_Cache {
 
                 $flag = $add ? 'nx' : 'xx';
 
-                $args = [ $derived_key, $this->maybe_serialize( $value ) ];
+                $serialized = $this->maybe_serialize( $value );
+                $this->cache_bytes += strlen( (string) $serialized );
+
+                $args = [ $derived_key, $serialized ];
 
                 if ( $this->is_predis() ) {
                     $args[] = $flag;
@@ -1485,6 +1581,7 @@ class WP_Object_Cache {
      *
      * @param   string $key        The key under which to store the value.
      * @param   string $group      The group value appended to the $key.
+     * @param   bool   $deprecated Unused.
      * @return  bool               Returns TRUE on success or FALSE on failure.
      */
     public function delete( $key, $group = 'default', $deprecated = false ) {
@@ -1582,9 +1679,12 @@ class WP_Object_Cache {
 
             $method = $this->is_predis() ? 'execute' : 'exec';
 
-            $results = array_map( function ( $response ) {
-                return (bool) $this->parse_redis_response( $response );
-            }, $tx->{$method}() ?: [] );
+            $results = array_map(
+                function ( $response ) {
+                    return (bool) $this->parse_redis_response( $response );
+                },
+                $tx->{$method}() ?: []
+            );
 
             if ( count( $results ) !== count( $keys ) ) {
                 return array_fill_keys( $keys, false );
@@ -1593,7 +1693,7 @@ class WP_Object_Cache {
             $execute_time = microtime( true ) - $start_time;
         } catch ( Exception $exception ) {
             if ( isset( $tx ) ) {
-                $tx->discard();
+                $this->discard_transaction( $tx );
             }
 
             $this->handle_exception( $exception );
@@ -1632,10 +1732,15 @@ class WP_Object_Cache {
     /**
      * Executes Lua flush script.
      *
+     * @param  callable $script Callable executing the Lua script.
      * @return array|false  Returns array on success, false on failure
      */
     protected function execute_lua_script( $script ) {
         $results = [];
+
+        if ( $this->redis instanceof RedisArray ) {
+            return $this->execute_lua_script_on_shards( $script );
+        }
 
         if ( defined( 'WP_REDIS_CLUSTER' ) ) {
             return $this->execute_lua_script_on_cluster( $script );
@@ -1646,7 +1751,7 @@ class WP_Object_Cache {
         if ( $this->is_predis() ) {
             $connection = $this->redis->getConnection();
 
-            if ($connection instanceof Predis\Connection\Replication\ReplicationInterface) {
+            if ( $connection instanceof Predis\Connection\Replication\ReplicationInterface ) {
                 $connection = $connection->getMaster();
             }
 
@@ -1674,8 +1779,45 @@ class WP_Object_Cache {
     }
 
     /**
+     * Executes Lua flush script on all shards.
+     *
+     * @param  callable $script Callable executing the Lua script.
+     * @return array|false  Returns array on success, false on failure
+     */
+    protected function execute_lua_script_on_shards( $script ) {
+        $results = [];
+        $redis = $this->redis;
+        $flushTimeout = defined( 'WP_REDIS_FLUSH_TIMEOUT' ) ? WP_REDIS_FLUSH_TIMEOUT : 5;
+
+        try {
+            foreach ( $redis->_hosts() as $host ) {
+                $this->redis = $redis->_instance( $host );
+
+                // Shards have no read timeout and report `0`, setting that would make every read time out.
+                $timeout = $this->redis->getOption( Redis::OPT_READ_TIMEOUT ) ?: ini_get( 'default_socket_timeout' );
+                $this->redis->setOption( Redis::OPT_READ_TIMEOUT, $flushTimeout );
+
+                $results[] = $this->parse_redis_response( $script() );
+
+                $this->redis->setOption( Redis::OPT_READ_TIMEOUT, $timeout );
+            }
+        } catch ( Exception $exception ) {
+            $this->handle_exception( $exception );
+            $this->redis = $redis;
+
+            return false;
+        }
+
+        $this->redis = $redis;
+
+        return $results;
+    }
+
+    /**
      * Executes Lua flush script on Redis cluster.
      *
+     * @param  callable $script Callable executing the Lua script.
+     * @throws \Exception If connecting or authenticating with a cluster primary fails.
      * @return array|false  Returns array on success, false on failure
      */
     protected function execute_lua_script_on_cluster( $script ) {
@@ -1691,21 +1833,43 @@ class WP_Object_Cache {
                 $this->redis = $master;
                 $results[] = $this->parse_redis_response( $script() );
 
-                stream_set_timeout($master->getConnection()->getResource(), $timeout);
+                stream_set_timeout( $master->getConnection()->getResource(), $timeout );
             }
         } else {
-            try {
-                foreach ( $this->redis->_masters() as $master ) {
-                    $this->redis = new Redis();
-                    $this->redis->connect( $master[0], $master[1], 0, null, 0, $flushTimeout );
+            if ( ! is_array( WP_REDIS_CLUSTER ) ) {
+                return false;
+            }
 
+            $credentials = $this->build_credentials( $this->build_parameters() );
+            $seeds = $this->build_cluster_connection_array();
+            $context = defined( 'WP_REDIS_SSL_CONTEXT' ) ? WP_REDIS_SSL_CONTEXT : [];
+            $tls = $context || preg_grep( '#^(?:tls|ssl|rediss)://#i', $seeds );
+
+            try {
+                if ( $context && version_compare( phpversion( 'redis' ), '5.3.0', '<' ) ) {
+                    throw new Exception( 'PhpRedis v5.3.0 or newer is required for a custom TLS context on cluster primaries.' );
+                }
+
+                foreach ( $this->redis->_masters() as $master ) {
+                    $host = $tls ? 'tls://' . preg_replace( '#^\w+://#', '', $master[0] ) : $master[0];
+                    $args = [ $host, $master[1], 0, null, 0, $flushTimeout ];
+                    if ( $context ) {
+                        $args[] = [ 'stream' => $context ];
+                    }
+
+                    $node = new Redis();
+                    if ( ! $node->connect( ...$args ) || ( $credentials !== null && ! $node->auth( $credentials ) ) ) {
+                        throw new Exception( 'Could not connect to the Redis Cluster primary with the configured credentials.' );
+                    }
+
+                    $this->redis = $node;
                     $results[] = $this->parse_redis_response( $script() );
                 }
             } catch ( Exception $exception ) {
                 $this->handle_exception( $exception );
-                $this->redis = $redis;
-
                 return false;
+            } finally {
+                $this->redis = $redis;
             }
         }
 
@@ -1730,38 +1894,36 @@ class WP_Object_Cache {
 
             $start_time = microtime( true );
 
-            if ( $salt && $selective ) {
+            if ( '' !== (string) $salt && $selective ) {
                 $script = $this->get_flush_closure( $salt );
                 $results = $this->execute_lua_script( $script );
 
                 if ( empty( $results ) ) {
                     return false;
                 }
-            } else {
-                if ( defined( 'WP_REDIS_CLUSTER' ) ) {
-                    try {
-                        if ( $this->is_predis() ) {
-                            foreach ( $this->redis->getIterator() as $master ) {
-                                $results[] = $this->parse_redis_response( $master->flushdb() );
-                            }
-                        } else {
-                            foreach ( $this->redis->_masters() as $master ) {
-                                $results[] = $this->parse_redis_response( $this->redis->flushdb( $master ) );
-                            }
+            } elseif ( defined( 'WP_REDIS_CLUSTER' ) ) {
+                try {
+                    if ( $this->is_predis() ) {
+                        foreach ( $this->redis->getIterator() as $master ) {
+                            $results[] = $this->parse_redis_response( $master->flushdb() );
                         }
-                    } catch ( Exception $exception ) {
-                        $this->handle_exception( $exception );
-
-                        return false;
+                    } else {
+                        foreach ( $this->redis->_masters() as $master ) {
+                            $results[] = $this->parse_redis_response( $this->redis->flushdb( $master ) );
+                        }
                     }
-                } else {
-                    try {
-                        $results[] = $this->parse_redis_response( $this->redis->flushdb() );
-                    } catch ( Exception $exception ) {
-                        $this->handle_exception( $exception );
+                } catch ( Exception $exception ) {
+                    $this->handle_exception( $exception );
 
-                        return false;
-                    }
+                    return false;
+                }
+            } else {
+                try {
+                    $results[] = $this->parse_redis_response( $this->redis->flushdb() );
+                } catch ( Exception $exception ) {
+                    $this->handle_exception( $exception );
+
+                    return false;
                 }
             }
 
@@ -1796,22 +1958,26 @@ class WP_Object_Cache {
     }
 
     /**
-	 * Removes all cache items in a group.
-	 *
-	 * @param string $group Name of group to remove from cache.
-	 * @return bool Returns TRUE on success or FALSE on failure.
-	 */
+     * Removes all cache items in a group.
+     *
+     * @param string $group Name of group to remove from cache.
+     * @return bool Returns TRUE on success or FALSE on failure.
+     */
     public function flush_group( $group ) {
         if ( defined( 'WP_REDIS_DISABLE_GROUP_FLUSH' ) && WP_REDIS_DISABLE_GROUP_FLUSH ) {
             return $this->flush();
         }
 
-        $san_group = $this->sanitize_key_part( $group );
+        $san_group = $this->sanitize_key_part( empty( $group ) ? 'default' : $group );
 
         if ( is_multisite() && ! $this->is_global_group( $san_group ) ) {
-            $salt = str_replace( "{$this->blog_prefix}:{$san_group}", "*:{$san_group}", $this->fast_build_key( '*', $san_group ) );
+            $prefix = defined( 'WP_REDIS_PREFIX' ) ? trim( WP_REDIS_PREFIX ) : '';
+            $salt = "{$prefix}*:{$san_group}:*";
+            $pattern = $this->glob_quote( $prefix ) . '*:' . $this->glob_quote( $san_group ) . ':';
         } else {
-            $salt = $this->fast_build_key( '*', $san_group );
+            $prefix = $this->fast_build_key( '', $san_group );
+            $salt = $prefix . '*';
+            $pattern = $this->glob_quote( $prefix );
         }
 
         foreach ( $this->cache as $key => $value ) {
@@ -1820,7 +1986,7 @@ class WP_Object_Cache {
             }
         }
 
-        if ( in_array( $san_group, $this->unflushable_groups ) ) {
+        if ( in_array( $san_group, $this->unflushable_groups ) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
             return false;
         }
 
@@ -1829,7 +1995,7 @@ class WP_Object_Cache {
         }
 
         $start_time = microtime( true );
-        $script = $this->lua_flush_closure( $salt, false );
+        $script = $this->lua_flush_closure( $pattern, false );
         $results = $this->execute_lua_script( $script );
 
         if ( empty( $results ) ) {
@@ -1874,63 +2040,44 @@ class WP_Object_Cache {
     }
 
     /**
-     * Quotes a string for usage in the `glob` function
+     * Escapes a literal part of a Redis glob pattern.
      *
-     * @param string $string The string to quote.
+     * @param string $value The string to quote.
      * @return string
      */
-    protected function glob_quote( $string ) {
-        $characters = [ '*', '+', '?', '!', '{', '}', '[', ']', '(', ')', '|', '@' ];
-
-        return str_replace(
-            $characters,
-            array_map(
-                function ( $character ) {
-                    return "[{$character}]";
-                },
-                $characters
-            ),
-            $string
-        );
+    protected function glob_quote( $value ) {
+        return addcslashes( $value, '\\*?[]' );
     }
 
     /**
      * Returns a closure ready to be called to flush selectively ignoring unflushable groups.
      *
-     * @param   string $salt  The salt to be used to differentiate.
-     * @param   bool $escape ...
-     * @return  callable      Generated callable executing the lua script.
+     * @param   string $salt   The prefix to match.
+     * @param   bool   $escape Whether the prefix needs to be escaped for Redis MATCH.
+     * @return  callable       Generated callable executing the lua script.
      */
     protected function lua_flush_closure( $salt, $escape = true ) {
-        $salt = $escape ? $this->glob_quote( $salt ) : $salt;
+        $pattern = $escape ? $this->glob_quote( $salt ) : $salt;
 
-        return function () use ( $salt ) {
-            // phpcs:disable Squiz.PHP.Heredoc.NotAllowed
-            $script = <<<LUA
-                local cur = 0
-                local i = 0
-                local tmp
-                repeat
-                    tmp = redis.call('SCAN', cur, 'MATCH', '{$salt}*')
-                    cur = tonumber(tmp[1])
-                    if tmp[2] then
-                        for _, v in pairs(tmp[2]) do
-                            redis.call('del', v)
-                            i = i + 1
-                        end
+        // phpcs:ignore Squiz.PHP.Heredoc.NotAllowed
+        $script = <<<'LUA'
+            local cur = 0
+            local i = 0
+            local tmp
+            repeat
+                tmp = redis.call('SCAN', cur, 'MATCH', ARGV[1])
+                cur = tonumber(tmp[1])
+                if tmp[2] then
+                    for _, v in pairs(tmp[2]) do
+                        redis.call('del', v)
+                        i = i + 1
                     end
-                until 0 == cur
-                return i
+                end
+            until 0 == cur
+            return i
 LUA;
 
-            if ( isset($this->redis_version) && version_compare( $this->redis_version, '5', '<' ) && version_compare( $this->redis_version, '3.2', '>=' ) ) {
-                $script = 'redis.replicate_commands()' . "\n" . $script;
-            }
-
-            $args = $this->is_predis() ? [ $script, 0 ] : [ $script ];
-
-            return call_user_func_array( [ $this->redis, 'eval' ], $args );
-        };
+        return $this->flush_script_closure( $script, [ $pattern . '*' ] );
     }
 
     /**
@@ -1940,50 +2087,66 @@ LUA;
      * @return  callable      Generated callable executing the lua script.
      */
     protected function lua_flush_extended_closure( $salt ) {
-        $salt = $this->glob_quote( $salt );
+        $args = [ $this->glob_quote( $salt ) . '*', strlen( $salt ) + 1 ];
+        foreach ( $this->unflushable_groups as $group ) {
+            $args[] = ":{$group}:";
+        }
 
-        return function () use ( $salt ) {
-            $salt_length = strlen( $salt );
-
-            $unflushable = array_map(
-                function ( $group ) {
-                    return ":{$group}:";
-                },
-                $this->unflushable_groups
-            );
-
-            $script = <<<LUA
-                local cur = 0
-                local i = 0
-                local d, tmp
-                repeat
-                    tmp = redis.call('SCAN', cur, 'MATCH', '{$salt}*')
-                    cur = tonumber(tmp[1])
-                    if tmp[2] then
-                        for _, v in pairs(tmp[2]) do
-                            d = true
-                            for _, s in pairs(KEYS) do
-                                d = d and not v:find(s, {$salt_length})
-                                if not d then break end
-                            end
-                            if d then
-                                redis.call('del', v)
-                                i = i + 1
+        // phpcs:ignore Squiz.PHP.Heredoc.NotAllowed
+        $script = <<<'LUA'
+            local cur = 0
+            local i = 0
+            local group_start = tonumber(ARGV[2])
+            local tmp
+            repeat
+                tmp = redis.call('SCAN', cur, 'MATCH', ARGV[1])
+                cur = tonumber(tmp[1])
+                if tmp[2] then
+                    for _, v in pairs(tmp[2]) do
+                        local protected = false
+                        for j = 3, #ARGV do
+                            if v:find(ARGV[j], group_start, true) then
+                                protected = true
+                                break
                             end
                         end
+                        if not protected then
+                            redis.call('del', v)
+                            i = i + 1
+                        end
                     end
-                until 0 == cur
-                return i
+                end
+            until 0 == cur
+            return i
 LUA;
-            if ( isset($this->redis_version) && version_compare( $this->redis_version, '5', '<' ) && version_compare( $this->redis_version, '3.2', '>=' ) ) {
-                $script = 'redis.replicate_commands()' . "\n" . $script;
+
+        return $this->flush_script_closure( $script, $args );
+    }
+
+    /**
+     * Returns a closure that runs a flush script on the selected Redis connection.
+     *
+     * @param  string $script Lua script.
+     * @param  array  $args   Values passed to Lua in ARGV.
+     * @return callable
+     */
+    protected function flush_script_closure( $script, $args ) {
+        $redis_version = $this->redis_version();
+
+        if ( isset( $redis_version ) && version_compare( $redis_version, '5', '<' ) && version_compare( $redis_version, '3.2', '>=' ) ) {
+            $script = 'redis.replicate_commands()' . "\n" . $script;
+        }
+
+        return function () use ( $script, $args ) {
+            if ( $this->is_predis() ) {
+                return $this->redis->eval( $script, 0, ...$args );
             }
 
-            $args = $this->is_predis()
-                ? array_merge( [ $script, count( $unflushable ) ], $unflushable )
-                : [ $script, $unflushable, count( $unflushable ) ];
+            if ( $this->redis instanceof Credis_Client ) {
+                return $this->redis->eval( $script, [], $args );
+            }
 
-            return call_user_func_array( [ $this->redis, 'eval' ], $args );
+            return $this->redis->eval( $script, $args, 0 );
         };
     }
 
@@ -2021,7 +2184,11 @@ LUA;
         $start_time = microtime( true );
 
         try {
-            $result = $this->redis->get( $derived_key );
+            $result = $this->retry_read(
+                function () use ( $derived_key ) {
+                    return $this->redis->get( $derived_key );
+                }
+            );
         } catch ( Exception $exception ) {
             $this->handle_exception( $exception );
 
@@ -2041,6 +2208,7 @@ LUA;
         } else {
             $found = true;
             $this->cache_hits++;
+            $this->cache_bytes += strlen( $result );
             $value = $this->maybe_unserialize( $result );
         }
 
@@ -2110,7 +2278,7 @@ LUA;
                 $value = $this->get_from_internal_cache( $derived_keys[ $key ] );
                 $cache[ $key ] = $value;
 
-                if ($value === false) {
+                if ( $value === false ) {
                     $this->cache_misses++;
                 } else {
                     $this->cache_hits++;
@@ -2156,10 +2324,15 @@ LUA;
         );
 
         try {
+            $values = $this->retry_read(
+                function () use ( $remaining_ids ) {
+                    return $this->redis->mget( $remaining_ids );
+                }
+            );
+
             $results = array_combine(
                 $remaining_keys,
-                $this->redis->mget( $remaining_ids )
-                    ?: array_fill( 0, count( $remaining_ids ), false )
+                $values ?: array_fill( 0, count( $remaining_ids ), false )
             );
         } catch ( Exception $exception ) {
             $this->handle_exception( $exception );
@@ -2183,6 +2356,7 @@ LUA;
                 $cache[ $key ] = $this->maybe_unserialize( $value );
                 $this->add_to_internal_cache( $derived_keys[ $key ], $cache[ $key ] );
                 $this->cache_hits++;
+                $this->cache_bytes += strlen( $value );
             }
         }
 
@@ -2257,10 +2431,13 @@ LUA;
             $expiration = apply_filters( 'redis_cache_expiration', $expiration, $key, $group, $orig_exp );
 
             try {
+                $serialized = $this->maybe_serialize( $value );
+                $this->cache_bytes += strlen( (string) $serialized );
+
                 if ( $expiration ) {
-                    $result = $this->parse_redis_response( $this->redis->setex( $derived_key, $expiration, $this->maybe_serialize( $value ) ) );
+                    $result = $this->parse_redis_response( $this->redis->setex( $derived_key, $expiration, $serialized ) );
                 } else {
-                    $result = $this->parse_redis_response( $this->redis->set( $derived_key, $this->maybe_serialize( $value ) ) );
+                    $result = $this->parse_redis_response( $this->redis->set( $derived_key, $serialized ) );
                 }
             } catch ( Exception $exception ) {
                 $this->handle_exception( $exception );
@@ -2343,36 +2520,45 @@ LUA;
         $expiration = $this->validate_expiration( $expiration );
         $expirations = [];
 
-        $tx = $this->redis->pipeline();
         $keys = array_keys( $data );
 
-        foreach ( $data as $key => $value ) {
-            $san_key = $this->sanitize_key_part( $key );
-            $derived_key = $derived_keys[ $key ] = $this->fast_build_key( $san_key, $san_group );
-
-            /**
-             * Filters the cache expiration time
-             *
-             * @param int    $expiration The time in seconds the entry expires. 0 for no expiry.
-             * @param string $key        The cache key.
-             * @param string $group      The cache group.
-             * @param mixed  $orig_exp   The original expiration value before validation.
-             */
-            $expiration = $expirations[ $key ] = apply_filters( 'redis_cache_expiration', $expiration, $key, $group, $orig_exp );
-
-            if ( $expiration ) {
-                $tx->setex( $derived_key, $expiration, $this->maybe_serialize( $value ) );
-            } else {
-                $tx->set( $derived_key, $this->maybe_serialize( $value ) );
-            }
-        }
-
         try {
+            $tx = $this->redis->pipeline();
+
+            foreach ( $data as $key => $value ) {
+                $san_key = $this->sanitize_key_part( $key );
+                $derived_key = $this->fast_build_key( $san_key, $san_group );
+                $derived_keys[ $key ] = $derived_key;
+
+                /**
+                 * Filters the cache expiration time
+                 *
+                 * @param int    $expiration The time in seconds the entry expires. 0 for no expiry.
+                 * @param string $key        The cache key.
+                 * @param string $group      The cache group.
+                 * @param mixed  $orig_exp   The original expiration value before validation.
+                 */
+                $expiration = apply_filters( 'redis_cache_expiration', $expiration, $key, $group, $orig_exp );
+                $expirations[ $key ] = $expiration;
+
+                $serialized = $this->maybe_serialize( $value );
+                $this->cache_bytes += strlen( (string) $serialized );
+
+                if ( $expiration ) {
+                    $tx->setex( $derived_key, $expiration, $serialized );
+                } else {
+                    $tx->set( $derived_key, $serialized );
+                }
+            }
+
             $method = $this->is_predis() ? 'execute' : 'exec';
 
-            $results = array_map( function ( $response ) {
-                return (bool) $this->parse_redis_response( $response );
-            }, $tx->{$method}() ?: [] );
+            $results = array_map(
+                function ( $response ) {
+                    return (bool) $this->parse_redis_response( $response );
+                },
+                $tx->{$method}() ?: []
+            );
 
             if ( count( $results ) !== count( $keys ) ) {
                 return array_fill_keys( $keys, false );
@@ -2387,7 +2573,7 @@ LUA;
             }
         } catch ( Exception $exception ) {
             if ( isset( $tx ) ) {
-                $tx->discard();
+                $this->discard_transaction( $tx );
             }
 
             $this->handle_exception( $exception );
@@ -2450,7 +2636,9 @@ LUA;
                 $value += $offset;
                 $serialized = $this->maybe_serialize( $value );
 
-                if ( ($pttl = $this->redis->pttl( $derived_key )) > 0 ) {
+                $pttl = $this->redis->pttl( $derived_key );
+
+                if ( $pttl > 0 ) {
                     if ( $this->is_predis() ) {
                         $result = $this->parse_redis_response( $this->redis->set( $derived_key, $serialized, 'px', $pttl ) );
                     } else {
@@ -2527,7 +2715,9 @@ LUA;
                 $value -= $offset;
                 $serialized = $this->maybe_serialize( $value );
 
-                if ( ($pttl = $this->redis->pttl( $derived_key )) > 0 ) {
+                $pttl = $this->redis->pttl( $derived_key );
+
+                if ( $pttl > 0 ) {
                     if ( $this->is_predis() ) {
                         $result = $this->parse_redis_response( $this->redis->set( $derived_key, $serialized, 'px', $pttl ) );
                     } else {
@@ -2595,7 +2785,7 @@ LUA;
             <?php echo (int) $this->cache_misses; ?>
             <br />
             <strong>Cache Size:</strong>
-            <?php echo number_format_i18n( strlen( serialize( $this->cache ) ) / 1024, 2 ); ?> KB
+            <?php echo number_format_i18n( $this->cache_bytes / 1024, 2 ); ?> KB
         </p>
     <?php
         // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -2609,19 +2799,11 @@ LUA;
     public function info() {
         $total = $this->cache_hits + $this->cache_misses;
 
-        $bytes = array_map(
-            function ( $keys ) {
-                // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_serialize
-                return strlen( serialize( $keys ) );
-            },
-            $this->cache
-        );
-
         return (object) [
             'hits' => $this->cache_hits,
             'misses' => $this->cache_misses,
             'ratio' => $total > 0 ? round( $this->cache_hits / ( $total / 100 ), 1 ) : 100,
-            'bytes' => array_sum( $bytes ),
+            'bytes' => $this->cache_bytes,
             'time' => $this->cache_time,
             'calls' => $this->cache_calls,
             'groups' => (object) [
@@ -2652,7 +2834,7 @@ LUA;
         $san_key = $this->sanitize_key_part( $key );
         $san_group = $this->sanitize_key_part( $group );
 
-        return $this->fast_build_key($san_key, $san_group);
+        return $this->fast_build_key( $san_key, $san_group );
     }
 
     /**
@@ -2724,7 +2906,7 @@ LUA;
      */
     private function is_group_of_type( $group, $type ) {
         return isset( $this->group_type[ $group ] )
-            && $this->group_type[ $group ] == $type;
+            && $this->group_type[ $group ] === $type;
     }
 
     /**
@@ -2996,10 +3178,25 @@ LUA;
     }
 
     /**
-     * Handle the redis failure gracefully or throw an exception.
+     * Discard a transaction or pipeline after one of its commands failed.
+     *
+     * The connection is usually gone by then, so `discard()` can fail too. That error is
+     * ignored, so the original one still reaches `handle_exception()`.
+     *
+     * @param mixed $tx Transaction or pipeline.
+     * @return void
+     */
+    protected function discard_transaction( $tx ) {
+        try {
+            $tx->discard();
+        } catch ( Exception $exception ) { // phpcs:ignore Generic.CodeAnalysis.EmptyStatement.DetectedCatch -- The caller handles the original error.
+        }
+    }
+
+    /**
+     * Log the Redis failure and show the Redis error screen.
      *
      * @param \Exception $exception  Exception thrown.
-     * @throws \Exception If `fail_gracefully` flag is set to a falsy value.
      * @return void
      */
     protected function handle_exception( $exception ) {
@@ -3021,9 +3218,7 @@ LUA;
             do_action( 'redis_object_cache_error', $exception, $exception->getMessage() );
         }
 
-        if ( ! $this->fail_gracefully ) {
-            $this->show_error_and_die( $exception );
-        }
+        $this->show_error_and_die( $exception );
 
         $this->errors[] = $exception->getMessage();
     }
@@ -3031,9 +3226,13 @@ LUA;
     /**
      * Show Redis connection error screen, or load custom `/redis-error.php`.
      *
+     * @param \Exception $exception Exception thrown.
      * @return void
      */
     protected function show_error_and_die( Exception $exception ) {
+        require_once ABSPATH . WPINC . '/functions.php';
+
+        wp_set_lang_dir();
         wp_load_translations_early();
 
         $domain = 'redis-cache';
@@ -3041,9 +3240,12 @@ LUA;
         $mofile = WP_LANG_DIR . "/plugins/{$domain}-{$locale}.mo";
 
         if ( load_textdomain( $domain, $mofile, $locale ) === false ) {
-            add_filter( 'pre_determine_locale', function () {
-                return defined( 'WPLANG' ) ? WPLANG : 'en_US';
-            } );
+            add_filter(
+                'pre_determine_locale',
+                function () {
+                    return defined( 'WPLANG' ) ? WPLANG : 'en_US';
+                }
+            );
 
             add_filter( 'pre_get_language_files_from_path', '__return_empty_array' );
         }
@@ -3061,7 +3263,7 @@ LUA;
         $message = '<h1>' . __( 'Error establishing a Redis connection', 'redis-cache' ) . "</h1>\n";
 
         if ( $verbose ) {
-            $message .= "<p><code>" . $exception->getMessage() . "</code></p>\n";
+            $message .= '<p><code>' . $exception->getMessage() . "</code></p>\n";
 
             $message .= '<p>' . sprintf(
                 // translators: %s = Formatted wp-config.php file name.
@@ -3090,7 +3292,7 @@ LUA;
 
         // phpcs:disable WordPress.Security.EscapeOutput
         wp_die( $message );
-        // phpcs:enable
+        // phpcs:enable WordPress.Security.EscapeOutput
     }
 
     /**

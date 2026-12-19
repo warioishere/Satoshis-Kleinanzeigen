@@ -7,13 +7,31 @@ namespace Burst;
 use Burst\Frontend\Tracking\Tracking;
 use Burst\Pro\Frontend\Tracking\Tracking_Pro;
 
+// Only allow POST (for tracking hits) and OPTIONS (for CORS pre-flight). Checked before
+// WordPress loads: the check needs no WordPress function, so a rejected request costs no
+// database connection or bootstrap.
+if ( isset( $_SERVER['REQUEST_METHOD'] ) && ! in_array( $_SERVER['REQUEST_METHOD'], [ 'POST', 'OPTIONS' ], true ) ) {
+	// nocache_headers() is not available yet, and a 405 is cacheable by default.
+	http_response_code( 405 );
+	header( 'Allow: POST, OPTIONS' );
+	header( 'Cache-Control: no-store' );
+	exit;
+}
+
 // disable loading of most WP core files.
 define( 'SHORTINIT', true );
+
+require_once __DIR__ . '/includes/base-path.php';
+
 // Find the base path.
 // phpcs:ignore
-define( 'BASE_PATH', burst_find_wordpress_base_path() . '/' );
+define( 'BASE_PATH', rtrim( burst_find_wordpress_base_path(), '/' ) . '/' );
 // Load WordPress Core.
 if ( ! file_exists( BASE_PATH . 'wp-load.php' ) ) {
+	// Respond with an error status: a plain die() returns 200, which makes the
+	// reachability test select the beacon transport while every hit is lost,
+	// instead of falling back to the REST API.
+	http_response_code( 500 );
 	die( 'WordPress not installed here' );
 }
 require_once BASE_PATH . 'wp-load.php';
@@ -55,6 +73,11 @@ if ( defined( 'BURST_ALLOWED_ORIGINS' ) || defined( 'BURST_HEADLESS_DOMAIN' ) ) 
 	}
 }
 
+if ( isset( $_SERVER['REQUEST_METHOD'] ) && 'OPTIONS' === $_SERVER['REQUEST_METHOD'] ) {
+	http_response_code( 204 );
+	exit;
+}
+
 define( 'BURST_PATH', plugin_dir_path( __FILE__ ) );
 
 // Check if Burst is active, in case the plugin was deactivated in the meantime but javascript is still loading.
@@ -87,67 +110,3 @@ if ( file_exists( __DIR__ . '/includes/Pro/Frontend/Tracking/class-tracking-pro.
 // Constructing Tracking registers the GeoIP enrichment on burst_before_track_hit,
 // even on this SHORTINIT path where init() is never called.
 ( new Tracking() )->beacon_track_hit();
-/**
- * Find the base path of WordPress
- */
-function burst_find_wordpress_base_path(): string {
-	// Try expected relative path first (common case).
-	$path = dirname( __DIR__, 3 );
-	if ( file_exists( $path . '/wp-load.php' ) ) {
-		return rtrim( $path, '/' ) . '/';
-	}
-
-	// check subdirectories for wp-load.php.
-	$subdirs = glob( $path . '/*', GLOB_ONLYDIR );
-	foreach ( $subdirs as $subdir ) {
-		if ( file_exists( $subdir . '/wp-load.php' ) ) {
-			return rtrim( $subdir, '/' ) . '/';
-		}
-	}
-
-	// check for symlinked directory.
-	$path = realpath( __DIR__ . '/../../..' );
-	if ( $path && file_exists( $path . '/wp-load.php' ) ) {
-		return rtrim( $path, '/' ) . '/';
-	}
-
-	// Check Bitnami-specific structure.
-	$bitnami_path = '/opt/bitnami/wordpress/wp-load.php';
-	if (
-		! burst_has_open_basedir_restriction( $bitnami_path ) &&
-		file_exists( $bitnami_path ) &&
-		file_exists( '/bitnami/wordpress/wp-config.php' )
-	) {
-		return '/opt/bitnami/wordpress/';
-	}
-
-	return '/';
-}
-
-/**
- * Check if the path is restricted by open_basedir
- *
- * @param string $path The path to check.
- * @return bool True if the path is restricted, false otherwise.
- */
-function burst_has_open_basedir_restriction( string $path ): bool {
-	// Default error handler is required.
-	//phpcs:ignore
-	set_error_handler( null );
-	// Clean last error info.
-	error_clear_last();
-	// Testing...
-	// @phpstan-ignore-next-line.
-	@file_exists( $path ); //phpcs:ignore
-	// Restore previous error handler.
-	// phpcs:ignore
-	restore_error_handler();
-	// Return `true` if error has occurred.
-	$error = error_get_last();
-
-	if ( is_array( $error ) ) {
-		return str_contains( $error['message'], 'open_basedir restriction in effect' );
-	}
-
-	return false;
-}

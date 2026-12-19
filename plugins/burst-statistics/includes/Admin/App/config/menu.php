@@ -28,7 +28,7 @@ return [
 	[
 		'id'             => 'sources',
 		'title'          => __( 'Sources', 'burst-statistics' ),
-		'description'    => __( 'Analyze where your traffic comes from, including search engines, social media, referrers, and UTM campaigns.', 'burst-statistics' ),
+		'description'    => __( 'Analyze where your traffic comes from, including search engines, social media, referrers, UTM campaigns, and AI crawlers, and build tagged campaign URLs (Pro).', 'burst-statistics' ),
 		'default_hidden' => false,
 		'menu_items'     => [],
 		'capabilities'   => 'view_burst_statistics',
@@ -50,7 +50,7 @@ return [
 	[
 		'id'                      => 'goals',
 		'title'                   => __( 'Goals', 'burst-statistics' ),
-		'description'             => __( 'Track custom conversion goals, set up goal triggers, and view goal conversion metrics.', 'burst-statistics' ),
+		'description'             => __( 'Goals dashboard: a list of all goals with their conversions and change against the previous period, and per goal its conversions, converting visitors, conversion rate and trend. All goals compares the goals side by side; a single goal adds its sources and entry pages (Pro). Flags goals that stopped counting while their page still gets visitors. Create, edit, pause and delete goals from here.', 'burst-statistics' ),
 		'default_hidden'          => false,
 		'menu_items'              => [],
 		'capabilities'            => 'manage_burst_statistics',
@@ -210,8 +210,13 @@ return [
 				'group_id'    => 'notifications',
 				'icon'        => 'bell',
 				'title'       => __( 'Notifications', 'burst-statistics' ),
-				'description' => __( 'Configure traffic spike and drop alerts, email recipients, Slack notifications, and dashboard notices.', 'burst-statistics' ),
+				'description' => __( 'Configure uptime monitoring, traffic spike and drop alerts, email recipients, Slack notifications, and dashboard notices.', 'burst-statistics' ),
 				'groups'      => [
+					[
+						'id'          => 'uptime',
+						'title'       => __( 'Uptime monitoring', 'burst-statistics' ),
+						'description' => __( 'Burst checks your site from outside WordPress and emails you when it stops responding.', 'burst-statistics' ),
+					],
 					[
 						'id'          => 'alerts',
 						'title'       => __( 'Alerts', 'burst-statistics' ),
@@ -241,7 +246,7 @@ return [
 				'group_id'    => 'tracking',
 				'icon'        => 'sliders-vertical',
 				'title'       => __( 'Advanced', 'burst-statistics' ),
-				'description' => __( 'Configure user role and IP exclusions, data collection cookies, script loading methods, and beta features.', 'burst-statistics' ),
+				'description' => __( 'Configure user role and IP exclusions, data collection cookies, the block editor goal panel, script loading methods, and beta features.', 'burst-statistics' ),
 				'groups'      => [
 					[
 						'id'    => 'tracking',

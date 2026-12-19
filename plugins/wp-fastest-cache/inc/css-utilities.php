@@ -123,7 +123,7 @@
 							if($combined_css){
 								
 								if($this->wpfc->cdn){
-									$combined_css = preg_replace_callback("/(url)\(([^\)]+)\)/i", array($this->wpfc, 'cdn_replace_urls'), $combined_css);
+									$combined_css = preg_replace_callback("/(url)\s*\(([^\)]+)\)/i", array($this->wpfc, 'cdn_replace_urls'), $combined_css);
 								}
 
 
@@ -396,7 +396,7 @@
 
 					if(!is_dir($cachFilePath)){
 						if($this->wpfc->cdn){
-							$cssContent = preg_replace_callback("/(url)\(([^\)]+)\)/i", array($this->wpfc, 'cdn_replace_urls'), $cssContent);
+							$cssContent = preg_replace_callback("/(url)\s*\(([^\)]+)\)/i", array($this->wpfc, 'cdn_replace_urls'), $cssContent);
 						}
 
 						$this->wpfc->createFolder($cachFilePath, $cssContent, "css");

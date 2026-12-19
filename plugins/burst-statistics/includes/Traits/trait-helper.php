@@ -92,6 +92,51 @@ trait Helper {
 	}
 
 	/**
+	 * Check whether a post exists that visitors cannot view.
+	 *
+	 * Core decides which statuses are viewable. A status another plugin
+	 * registers is unknown on a Burst REST request, where the optimizer skips
+	 * other plugins, and counts as not viewable there.
+	 *
+	 * A trashed post counts by the status it had before: the path of a post
+	 * that was published is already public, and a new page can take it over
+	 * while the old one sits in the trash.
+	 *
+	 * @param int $post_id Post ID, 0 for a goal that is not bound to a post.
+	 * @return bool False for a publicly viewable post and for a post that does not exist.
+	 */
+	protected function is_non_public_post( int $post_id ): bool {
+		// get_post_status( 0 ) would read the global post instead.
+		if ( $post_id <= 0 ) {
+			return false;
+		}
+
+		// An attachment's 'inherit' resolves to the status of its parent here.
+		$status = get_post_status( $post_id );
+		if ( false === $status ) {
+			return false;
+		}
+
+		if ( 'trash' === $status ) {
+			$status = (string) get_post_meta( $post_id, '_wp_trash_meta_status', true );
+		}
+
+		return ! is_post_status_viewable( $status );
+	}
+
+	/**
+	 * Schedule a single combined js file rebuild for the current site, unless one is pending.
+	 *
+	 * The rebuild runs from cron, so it also works for a user who cannot manage
+	 * Burst, for whom Admin::create_js_file() returns early.
+	 */
+	protected function schedule_js_file_refresh(): void {
+		if ( ! wp_next_scheduled( 'burst_create_js_file' ) ) {
+			wp_schedule_single_event( time() + 10, 'burst_create_js_file' );
+		}
+	}
+
+	/**
 	 * Check whether a dashboard data endpoint may return data under essentials mode.
 	 *
 	 * The endpoint-to-feature map lives here, next to the non-essentials list, so
@@ -108,6 +153,7 @@ trait Helper {
 			'scroll-analytics' => 'scroll_depth',
 			'goals'            => 'goals',
 			'live-goals'       => 'goals',
+			'goals_overview'   => 'goals',
 		];
 
 		if ( ! isset( $feature_map[ $type ] ) ) {
@@ -157,7 +203,6 @@ trait Helper {
 	 */
 	protected function get_ghost_mode_scripts(): array {
 		return [
-			'assets/js/timeme/timeme.min.js'      => 'timeme.min.js',
 			'assets/js/build/burst-events.min.js' => 'events.min.js',
 			'assets/js/build/burst-events-early-bootstrap.min.js' => 'events-early-bootstrap.min.js',
 		];
@@ -280,6 +325,8 @@ trait Helper {
 	/**
 	 * Recursively delete a directory and all of its contents including dotfiles and subdirectories.
 	 *
+	 * Symlinks inside it are removed as links, never followed, so a link cannot reach outside the directory.
+	 *
 	 * @param string $dir Absolute directory path.
 	 */
 	public function delete_directory( string $dir ): void {
@@ -366,9 +413,11 @@ trait Helper {
 	 * Get beacon path
 	 */
 	protected static function get_beacon_url(): string {
+		$endpoint_file = ( ! is_multisite() && \Burst\Frontend\Tracking\High_Traffic_Buffer::is_buffer_enabled() ) ? 'buffer-endpoint.php' : 'endpoint.php';
+
 		if ( is_multisite() && (bool) get_site_option( 'burst_track_network_wide' ) && self::is_networkwide_active() ) {
 			if ( is_main_site() ) {
-				return BURST_URL . 'endpoint.php';
+				return BURST_URL . $endpoint_file;
 			} else {
 				// replace the subsite url with the main site url in BURST_URL.
 				// get main site_url.
@@ -377,10 +426,10 @@ trait Helper {
 				// Normalize site_url() to the same scheme as BURST_URL before replacing, so the replace always matches.
 				$burst_scheme     = wp_parse_url( BURST_URL, PHP_URL_SCHEME );
 				$current_site_url = set_url_scheme( site_url(), $burst_scheme );
-				return str_replace( $current_site_url, $main_site_url, BURST_URL ) . 'endpoint.php';
+				return str_replace( $current_site_url, $main_site_url, BURST_URL ) . $endpoint_file;
 			}
 		}
-		return BURST_URL . 'endpoint.php';
+		return BURST_URL . $endpoint_file;
 	}
 
 	/**
@@ -596,11 +645,68 @@ trait Helper {
 	}
 
 	/**
-	 * Get the burst uid from cookie or session.
+	 * Get the WP Consent API category that tracking depends on.
+	 *
+	 * Statistics by default. Whether a cookieless setup may count on
+	 * statistics-anonymous instead is a legal call for the site owner, so it is
+	 * a filter and not a setting. A value that is not a WP Consent API category
+	 * falls back to statistics, so a typo in a snippet cannot stop tracking for
+	 * every visitor.
+	 *
+	 * @return string The consent category.
+	 */
+	public function get_consent_category(): string {
+		/**
+		 * Filters the WP Consent API category Burst asks consent for.
+		 *
+		 * @param string $category      The category, statistics by default.
+		 * @param string $privacy_level The privacy level setting: cookie, fingerprint or private_mode.
+		 */
+		$category = apply_filters( 'burst_consent_category', 'statistics', $this->get_option( 'privacy_level', 'cookie' ) );
+
+		return is_string( $category ) && in_array( $category, $this->get_consent_api_categories(), true ) ? $category : 'statistics';
+	}
+
+	/**
+	 * Get the categories the WP Consent API knows.
+	 *
+	 * The plugin's own list when it is loaded, so a category a site adds through
+	 * its wp_consent_categories filter is accepted. Not its
+	 * wp_validate_consent_category(): that one falls back to functional, which
+	 * would turn a typo into consent on the server.
+	 *
+	 * @return string[] The consent categories.
+	 */
+	private function get_consent_api_categories(): array {
+		if ( class_exists( 'WP_Consent_API' ) && isset( \WP_Consent_API::$config ) && is_callable( [ \WP_Consent_API::$config, 'consent_categories' ] ) ) {
+			return (array) \WP_Consent_API::$config->consent_categories();
+		}
+
+		return [ 'functional', 'preferences', 'statistics', 'statistics-anonymous', 'marketing' ];
+	}
+
+	/**
+	 * Get the burst uid from cookie or session, or in private mode from the
+	 * request itself.
 	 *
 	 * @return string The burst uid.
 	 */
 	public function get_burst_uid(): string {
+		$consent_api_decides = function_exists( 'wp_get_consent_type' ) && (bool) wp_get_consent_type();
+		if ( $consent_api_decides && function_exists( 'wp_has_consent' ) && ! wp_has_consent( $this->get_consent_category() ) ) {
+			return '';
+		}
+
+		if ( ! $consent_api_decides && isset( $_COOKIE['burst_consent'] ) && 'no' === sanitize_text_field( wp_unslash( $_COOKIE['burst_consent'] ) ) ) {
+			return '';
+		}
+
+		// Private mode sets no cookie and no session, so the uid is derived
+		// from the request the way the tracker derives it.
+		if ( 'private_mode' === $this->get_option( 'privacy_level', 'cookie' ) ) {
+			return \Burst\burst_loader()->frontend->tracking->get_tracked_private_uid();
+		}
+
 		$burst_uid = isset( $_COOKIE['burst_uid'] ) ? \Burst\burst_loader()->frontend->tracking->sanitize_uid( $_COOKIE['burst_uid'] ) : false;
 		if ( ! $burst_uid ) {
 			// try fingerprint from session.
@@ -730,5 +836,18 @@ trait Helper {
 
 		// Return other types (int, etc.) as-is.
 		return $input;
+	}
+
+	/**
+	 * The post statuses whose posts anyone can view, plus 'inherit': an
+	 * attachment takes its status from its parent. Core decides the list, so
+	 * a status registered as public by a plugin counts when that plugin is
+	 * loaded; on a Burst REST request the optimizer skips other plugins and
+	 * such a status is not in the list.
+	 *
+	 * @return string[] Post status names.
+	 */
+	protected function get_publicly_viewable_post_statuses(): array {
+		return array_merge( array_values( array_filter( get_post_stati(), 'is_post_status_viewable' ) ), [ 'inherit' ] );
 	}
 }

@@ -11,7 +11,12 @@ use Burst\Traits\Admin_Helper;
 use Burst\Traits\Database_Helper;
 use Burst\Traits\Save;
 use Burst\Frontend\Goals\Goals;
+use Burst\Frontend\Tracking\Multi_Domain_Detector;
+use Burst\Admin\Share\Services\Share_Auth;
+use Burst\Admin\Share\Services\Share_Token_Store;
 use Burst\Admin\Search_Console\State_Store;
+use Burst\Admin\DB_Upgrade\Page_Url_Id_Migration;
+use Burst\Admin\DB_Upgrade\Page_Url_Language_Repair;
 
 
 class Upgrade {
@@ -24,7 +29,7 @@ class Upgrade {
 	 *
 	 * @var string
 	 */
-	public const BUILD = '3.7.4';
+	public const BUILD = '3.7.7';
 
 	/**
 	 * How often one version may postpone the upgrade for a table that does not
@@ -49,6 +54,11 @@ class Upgrade {
 	 * request held the upgrade lock, reported by Admin::run_table_init_hook().
 	 */
 	private static bool $install_lock_unavailable = false;
+
+	/**
+	 * Whether run_upgrade() is running in this request. See is_running().
+	 */
+	private static bool $is_running = false;
 
 	/**
 	 * Standalone backend options folded into the category rows, as category =>
@@ -262,6 +272,15 @@ class Upgrade {
 	 * Every class of the upgrade path therefore carries a BUILD constant with
 	 * the version of its own file (bump-version.sh updates them), and a stale
 	 * file postpones the upgrade instead of half-running it.
+	 *
+	 * Who triggers it does not matter, by design. WP-Cron runs on an ordinary
+	 * page view, so an anonymous visitor can start the upgrade, and so can any
+	 * other request that passes has_admin_access(). That is intended: the work
+	 * and its input are fixed by the installed version and the stored state,
+	 * never by the request, and it has to run whether or not an administrator
+	 * visits. A report that "a non-admin can trigger an upgrade or migration
+	 * step" is therefore not a vulnerability, as long as the step takes nothing
+	 * from the request.
 	 */
 	public function check_upgrade(): void {
 		if ( ! $this->has_admin_access() ) {
@@ -289,6 +308,43 @@ class Upgrade {
 			return;
 		}
 
+		// Network_Guard allows network-wide writes while the upgrade runs,
+		// whoever triggered it; finally clears the flag on every exit, a
+		// thrown error included, so the rest of the request is not trusted.
+		self::$is_running = true;
+		try {
+			$this->run_upgrade( $prev_version, $new_version );
+		} finally {
+			self::$is_running = false;
+		}
+	}
+
+	/**
+	 * Whether an upgrade is running in this request.
+	 *
+	 * Network_Guard reads it: the upgrade routines write network state with
+	 * fixed values that take nothing from the request, and they must keep
+	 * running for whoever triggers the upgrade, a site administrator or an
+	 * anonymous visitor through WP-Cron included.
+	 *
+	 * @return bool True between the start and the end of run_upgrade().
+	 */
+	public static function is_running(): bool {
+		return self::$is_running;
+	}
+
+	/**
+	 * Run the install and the upgrade routines from the stored version to the
+	 * installed one. Called by check_upgrade() once it has decided the upgrade
+	 * may run in this request.
+	 *
+	 * Side effects: installs the tables, runs every upgrade routine between the
+	 * two versions and stores the new version.
+	 *
+	 * @param string|null $prev_version The stored version, null on a fresh install.
+	 * @param string      $new_version  The installed version.
+	 */
+	private function run_upgrade( ?string $prev_version, string $new_version ): void {
 		// Only the install of this upgrade decides whether its routines run.
 		self::reset_install_state();
 
@@ -399,9 +455,6 @@ class Upgrade {
 			$this->arm_db_upgrade( 'upgrade_lookup_tables_browser_version' );
 			$this->arm_db_upgrade( 'upgrade_lookup_tables_platform' );
 			$this->arm_db_upgrade( 'upgrade_lookup_tables_device' );
-
-			// drop post_meta feature.
-			$this->arm_db_upgrade( 'drop_page_id_column' );
 
 			wp_schedule_single_event( time() + 300, 'burst_upgrade_iteration' );
 
@@ -570,9 +623,11 @@ class Upgrade {
 			burst_reinstall_rest_api_optimizer();
 
 			if ( class_exists( '\WP_Application_Passwords' ) ) {
-				$viewer = get_user_by( 'login', 'burst_statistics_viewer' );
-				if ( $viewer ) {
-					\WP_Application_Passwords::delete_all_application_passwords( $viewer->ID );
+				// Only Burst's own viewer: never write to an account someone else
+				// registered under the viewer login.
+				$viewer_id = ( new \Burst\Admin\Share\Share() )->auth->get_viewer_user();
+				if ( $viewer_id > 0 ) {
+					\WP_Application_Passwords::delete_all_application_passwords( $viewer_id );
 				}
 			}
 
@@ -799,6 +854,39 @@ class Upgrade {
 			burst_reinstall_rest_api_optimizer();
 		}
 
+		if ( null !== $prev_version && version_compare( $prev_version, '3.7.5', '<' ) ) {
+			// Reinstall the REST API optimizer (1.3.0): a request carrying a
+			// rest_route parameter dispatches that route instead of the one in
+			// the path, so it no longer switches off other plugins.
+			burst_reinstall_rest_api_optimizer();
+		}
+
+		if ( null !== $prev_version && version_compare( $prev_version, '3.7.6', '<' ) ) {
+			$this->reset_multi_domain_detection();
+
+			// The beacon endpoint now answers 500 instead of 200 when it cannot
+			// find WordPress. Sites that stored 'beacon' on the old answer lose
+			// every hit until the daily re-test, so re-test on the next
+			// ten-minute cron run instead.
+			delete_option( 'burst_ran_test' );
+
+			// Existing statistics tables get page_url_id through the page
+			// dictionary migration; a new table gets it from the schema.
+			$this->arm_db_upgrade( Page_Url_Id_Migration::TASK );
+			// Rows the weekly sweep gave to the wrong translation are repaired
+			// once; a site without a translation plugin completes it at once.
+			$this->arm_db_upgrade( Page_Url_Language_Repair::TASK );
+			if ( ! get_option( 'burst_db_upgrade_' . Page_Url_Id_Migration::TASK ) || ! $this->has_pending_db_upgrade() ) {
+				self::error_log( 'Upgrade postponed: page dictionary migration could not be scheduled.' );
+				return;
+			}
+		}
+
+		if ( null !== $prev_version && version_compare( $prev_version, '3.7.7', '<' ) ) {
+			$this->mark_noop_upgrade( '3.7.7', $prev_version );
+			$this->repair_viewer_on_network_site();
+		}
+
 		// bump-version.sh inserts new release versions above this line — do not remove.
 		$admin = new Admin();
 		$admin->run_table_init_hook();
@@ -815,6 +903,45 @@ class Upgrade {
 			self::clear_upgrade_incomplete();
 		}
 		update_option( 'burst-current-version', $new_version, true );
+	}
+
+	/**
+	 * Clear the multi domain flag that the old detection set after a single
+	 * hit on another host (a translation proxy, an IP address, a hit without
+	 * a valid URL), so the notice it caused disappears and the stricter
+	 * detection starts over.
+	 *
+	 * A site that enabled filtering by domain keeps its state. Its flag is
+	 * stored as true again when the 3.0.1 upgrade emptied it, because the
+	 * setting is only shown while the flag is set.
+	 *
+	 * Side effects: deletes or repairs the multi domain detection options and
+	 * removes the notice from the active tasks. A notice the user dismissed
+	 * stays dismissed.
+	 */
+	private function reset_multi_domain_detection(): void {
+		if ( $this->get_option_bool( 'filtering_by_domain' ) ) {
+			if ( ! get_option( Multi_Domain_Detector::FLAG_OPTION ) ) {
+				update_option( Multi_Domain_Detector::FLAG_OPTION, true, true );
+			}
+			// The first domain is no longer read once the flag is set.
+			delete_option( Multi_Domain_Detector::LEGACY_FIRST_DOMAIN_OPTION );
+			return;
+		}
+
+		Multi_Domain_Detector::reset();
+
+		// A notice the user dismissed stays dismissed: the old detection
+		// showed it on sites with one domain, and it must not come back there.
+		$tasks = \Burst\burst_loader()->admin->tasks;
+		if ( $tasks->is_dismissed_permanently( 'multi_domain_setup_detected' ) ) {
+			return;
+		}
+
+		// Removing an active task also dismisses it permanently. Lift that,
+		// so a domain the new detection confirms later is still reported.
+		$tasks->dismiss_task( 'multi_domain_setup_detected', false );
+		$tasks->undismiss_task( 'multi_domain_setup_detected' );
 	}
 
 	/**
@@ -858,6 +985,36 @@ class Upgrade {
 				delete_option( 'burst_' . $names[ $name ] );
 			}
 		}
+	}
+
+	/**
+	 * Give this site of a network the viewer role, and the viewer account
+	 * when the site already shares statistics.
+	 *
+	 * The viewer account is one network user, but it only got the
+	 * burst_viewer role on the first site that created a share link, so share
+	 * links of other sites signed visitors in without access. Runs once per
+	 * site, on that site's own upgrade. The account is only added to a site
+	 * with stored share links; other sites add it when they create one.
+	 *
+	 * Side effects: creates the burst_viewer role on this site and may add the
+	 * viewer account to it.
+	 */
+	private function repair_viewer_on_network_site(): void {
+		if ( ! is_multisite() ) {
+			return;
+		}
+
+		Capability::add_viewer_role();
+
+		// Only Burst's own viewer: an account someone else registered under
+		// the viewer login must never get the burst_viewer role.
+		$viewer = ( new \Burst\Admin\Share\Share() )->auth->get_viewer_account();
+		if ( null === $viewer || empty( Share_Token_Store::get_all() ) ) {
+			return;
+		}
+
+		Share_Auth::add_viewer_to_current_site( $viewer );
 	}
 
 	/**

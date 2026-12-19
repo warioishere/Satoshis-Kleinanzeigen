@@ -9,12 +9,14 @@ use Burst\Admin\App\App;
 use Burst\Admin\Abilities_Api\Abilities_Api;
 use Burst\Admin\Archive\Archive;
 use Burst\Admin\Burst_Wp_Cli\Burst_Wp_Cli;
+use Burst\Admin\Capability\Network_Guard;
 use Burst\Admin\Cron\Cron;
 use Burst\Admin\Dashboard_Widget\Dashboard_Widget;
 use Burst\Admin\Data_Sharing\Data_Sharing;
 use Burst\Admin\Diagnostics\Tracking_Diagnostics;
 use Burst\Admin\Diagnostics\Tracking_Health_Email;
 use Burst\Admin\DB_Upgrade\DB_Upgrade;
+use Burst\Admin\DB_Upgrade\Page_Url_Id_Migration;
 use Burst\Admin\Debug\Debug;
 use Burst\Admin\Editor\Editor;
 use Burst\Admin\DomainTypes\Admin_Option_Category;
@@ -33,6 +35,7 @@ use Burst\Admin\Engagement\Page_Weight;
 use Burst\Admin\Engagement\Reading_Engagement;
 use Burst\Admin\Share\Share;
 use Burst\Admin\Tour\Tour;
+use Burst\Admin\Uptime\Uptime;
 use Burst\Admin\Geo_Ip\Geo_Ip;
 use Burst\Admin\Statistics\Geo_Statistics;
 use Burst\Admin\Statistics\Green_Hosting;
@@ -40,6 +43,7 @@ use Burst\Admin\Statistics\Goal_Statistics;
 use Burst\Admin\Statistics\Statistics;
 use Burst\Frontend\Goals\Goal;
 use Burst\Frontend\Goals\Goals;
+use Burst\Frontend\Tracking\Tracking;
 use Burst\Traits\Admin_Helper;
 use Burst\Traits\Database_Helper;
 use Burst\Traits\Helper;
@@ -92,32 +96,28 @@ class Admin {
 			add_filter( 'burst_do_action', [ $this, 'maybe_delete_all_data' ], 10, 3 );
 			add_action( 'burst_after_updated_goals', [ $this, 'create_js_file' ], 10, 1 );
 			add_action( 'burst_after_saved_fields', [ $this, 'create_js_file' ], 10, 1 );
-			add_action( 'burst_daily', [ $this, 'create_js_file' ] );
-			// The baked should_load_ecommerce tracking option depends on which ecommerce
-			// plugin is active, so the combined js file must be refreshed on (de)activation.
-			add_action( 'activated_plugin', [ $this, 'schedule_js_file_refresh_on_plugin_change' ] );
-			add_action( 'deactivated_plugin', [ $this, 'schedule_js_file_refresh_on_plugin_change' ] );
+			// The baked should_load_ecommerce and consent_api_active tracking options depend on
+			// which plugins are active, so the combined js file must be refreshed on (de)activation.
+			add_action( 'activated_plugin', [ $this, 'schedule_js_file_refresh_on_plugin_change' ], 10, 2 );
+			add_action( 'deactivated_plugin', [ $this, 'schedule_js_file_refresh_on_plugin_change' ], 10, 2 );
 			add_action( 'burst_create_js_file', [ $this, 'create_js_file' ] );
-			add_action( 'burst_daily', [ $this, 'schedule_detect_malicious_data_cron' ] );
 			add_action( 'burst_detect_malicious_data', [ $this, 'detect_malicious_data' ] );
 			add_action( 'burst_dismiss_task', [ $this, 'dismiss_malicious_data_notice' ], 10, 1 );
 			// After run_table_init_hook (priority 10), so the goals table exists when the file is baked.
 			add_action( 'wp_initialize_site', [ $this, 'create_js_file_for_new_site' ], 20, 1 );
 			add_action( 'admin_init', [ $this, 'activation' ], 3, 1 );
 			add_action( 'burst_activation', [ $this, 'setup_defaults' ], 20, 1 );
-			add_action( 'burst_activation', [ $this, 'run_table_init_hook' ], 10, 1 );
-			add_action( 'after_reset_stats', [ $this, 'run_table_init_hook' ], 10, 1 );
-			add_action( 'wp_initialize_site', [ $this, 'run_table_init_hook' ], 10, 1 );
-			add_action( 'burst_upgrade_before', [ $this, 'run_table_init_hook' ], 10, 1 );
-			add_action( 'burst_cron_table_upgrade', [ $this, 'run_table_init_hook' ], 10, 1 );
-			add_action( 'burst_daily', [ $this, 'validate_tasks' ] );
+			add_action( 'burst_activation', [ $this, 'run_table_init_hook' ], 10, 0 );
+			add_action( 'after_reset_stats', [ $this, 'run_table_init_hook' ], 10, 0 );
+			add_action( 'wp_initialize_site', [ $this, 'run_table_init_hook' ], 10, 0 );
+			add_action( 'burst_upgrade_before', [ $this, 'run_table_init_hook' ], 10, 0 );
+			add_action( 'burst_cron_table_upgrade', [ $this, 'run_table_init_hook' ], 10, 0 );
 			add_action( 'burst_validate_tasks', [ $this, 'validate_tasks' ] );
 			add_action( 'plugins_loaded', [ $this, 'init_wpcli' ] );
 			add_action( 'burst_scheduled_task_fix_malicious_data_removal', [ $this, 'clean_malicious_data' ] );
-			add_action( 'burst_daily', [ $this, 'test_database_tables' ] );
 			add_action( 'burst_attempt_database_fix', [ $this, 'test_database_tables' ] );
 			add_action( 'burst_weekly', [ $this, 'cleanup_bf_dismissed_tasks' ] );
-			add_action( 'burst_daily', [ $this, 'cleanup_orphaned_block_goals' ] );
+			add_filter( 'burst_daily_jobs', [ $this, 'register_daily_jobs' ] );
 			add_filter( 'burst_menu', [ $this, 'add_ecommerce_menu_item' ] );
 
 			$this->maybe_update_site_scheme();
@@ -208,12 +208,18 @@ class Admin {
 			$milestones = new Milestones();
 			$milestones->init();
 
+			$traffic_peak = new Traffic_Peak();
+			$traffic_peak->init();
+
 			// Always initialized: it listens for the opt-in, and gates the sends itself.
 			$data_sharing = new Data_Sharing();
 			$data_sharing->init();
 
 			$this->share = new Share();
 			$this->share->init();
+
+			$uptime = new Uptime();
+			$uptime->init();
 		}
 	}
 
@@ -416,6 +422,42 @@ class Admin {
 				$this->clear_malicious_data_notice();
 			}
 		}
+	}
+
+	/**
+	 * Register Admin daily jobs.
+	 *
+	 * @param array<string, array{callback: callable, weight?: string, order?: int}> $jobs Registered daily jobs.
+	 * @return array<string, array{callback: callable, weight?: string, order?: int}>
+	 */
+	public function register_daily_jobs( array $jobs ): array {
+		$jobs['create_js_file']                      = [
+			'callback' => [ $this, 'create_js_file' ],
+			'weight'   => 'light',
+			'order'    => 10,
+		];
+		$jobs['schedule_detect_malicious_data_cron'] = [
+			'callback' => [ $this, 'schedule_detect_malicious_data_cron' ],
+			'weight'   => 'light',
+			'order'    => 20,
+		];
+		$jobs['validate_tasks']                      = [
+			'callback' => [ $this, 'validate_tasks' ],
+			'weight'   => 'light',
+			'order'    => 30,
+		];
+		$jobs['test_database_tables']                = [
+			'callback' => [ $this, 'test_database_tables' ],
+			'weight'   => 'light',
+			'order'    => 40,
+		];
+		$jobs['cleanup_orphaned_block_goals']        = [
+			'callback' => [ $this, 'cleanup_orphaned_block_goals' ],
+			'weight'   => 'light',
+			'order'    => 50,
+		];
+
+		return $jobs;
 	}
 
 	/**
@@ -710,23 +752,54 @@ class Admin {
 	}
 
 	/**
-	 * Schedule a combined js file refresh when an ecommerce integration plugin is (de)activated.
+	 * Schedule a combined js file refresh when a plugin that changes the baked tracking
+	 * options is (de)activated: an ecommerce integration (should_load_ecommerce) or the
+	 * WP Consent API (consent_api_active).
 	 *
 	 * Deferred to a single cron event on purpose: during the (de)activation request itself the
-	 * baked should_load_ecommerce value would be stale — the ecommerce tracking filter was
-	 * registered from the pre-change plugin state, and plugin_is_active() checks constants
-	 * that are still loaded while a plugin is being deactivated.
+	 * baked values would be stale — the ecommerce tracking filter was registered from the
+	 * pre-change plugin state, and plugin_is_active() and is_wp_consent_api_active() check
+	 * constants and functions that are still loaded while a plugin is being deactivated.
 	 *
-	 * @param string $plugin Plugin file as passed by the (de)activated_plugin hooks.
+	 * A network-wide (de)activation changes the baked values on every site, so the refresh is
+	 * scheduled on the first 100 sites (the get_sites() default). The loop is capped to keep the
+	 * (de)activation request fast: a fatal here would leave the network change unsaved, and
+	 * burst_daily rebuilds the files of the remaining sites within a day. The loop goes through
+	 * Network_Guard::for_each_site(), which runs it for a network admin and WP-CLI, and for a
+	 * network-active Burst also in cron, an upgrade and its activation. When the guard refuses,
+	 * the refresh is still scheduled for the current site.
+	 *
+	 * @param string $plugin       Plugin file as passed by the (de)activated_plugin hooks.
+	 * @param bool   $network_wide Whether the plugin was (de)activated for the whole network.
 	 */
-	public function schedule_js_file_refresh_on_plugin_change( string $plugin ): void {
-		if ( ! \Burst\burst_loader()->integrations->is_ecommerce_integration_plugin( $plugin ) ) {
+	public function schedule_js_file_refresh_on_plugin_change( string $plugin, bool $network_wide = false ): void {
+		if ( ! $this->plugin_change_affects_js_file( $plugin ) ) {
 			return;
 		}
 
-		if ( ! wp_next_scheduled( 'burst_create_js_file' ) ) {
-			wp_schedule_single_event( time() + 10, 'burst_create_js_file' );
+		if ( ! $network_wide || ! is_multisite() ) {
+			$this->schedule_js_file_refresh();
+			return;
 		}
+
+		$ran_for_network = Network_Guard::for_each_site(
+			function (): void {
+				$this->schedule_js_file_refresh();
+			}
+		);
+		if ( ! $ran_for_network ) {
+			$this->schedule_js_file_refresh();
+		}
+	}
+
+	/**
+	 * Check whether (de)activating this plugin changes a value baked into the combined js file.
+	 *
+	 * @param string $plugin Plugin file as passed by the (de)activated_plugin hooks.
+	 */
+	private function plugin_change_affects_js_file( string $plugin ): bool {
+		return dirname( $plugin ) === 'wp-consent-api'
+			|| \Burst\burst_loader()->integrations->is_ecommerce_integration_plugin( $plugin );
 	}
 
 	/**
@@ -742,14 +815,22 @@ class Admin {
 	}
 
 	/**
-	 * On Multisite site creation, run table init hook as well.
+	 * Install or update the Burst tables, on multisite for every site as well.
 	 *
+	 * Hooked with zero accepted arguments, so hook arguments (wp_initialize_site
+	 * passes a WP_Site) never reach $include_subsites.
+	 *
+	 * @param bool $include_subsites Whether to run burst_install_tables on every
+	 *                               site of the network too. A caller acting on
+	 *                               one site only (the reset) passes false, so a
+	 *                               site administrator does not run DDL on sites
+	 *                               they hold no role on.
 	 * @return bool True when burst_install_tables actually fired, false on each
 	 *              of the exits below: the install already ran in this request,
 	 *              the plugin is being uninstalled, or another request holds the
 	 *              upgrade lock.
 	 */
-	public function run_table_init_hook(): bool {
+	public function run_table_init_hook( bool $include_subsites = true ): bool {
 		// if already running, exit.
 		if ( defined( 'BURST_INSTALL_TABLES_RUNNING' ) ) {
 			return false;
@@ -774,7 +855,11 @@ class Admin {
 
 		do_action( 'burst_install_tables' );
 		// we need to run table creation across subsites as well.
-		if ( is_multisite() ) {
+		// Deliberately left reachable from a site admin: after "delete all data"
+		// on their own site, the next upgrade check runs this loop. It is the
+		// idempotent schema install that activation, upgrades and cron run anyway,
+		// so excluding that path is not worth its complexity.
+		if ( $include_subsites && is_multisite() ) {
 			$sites = get_sites();
 			if ( count( $sites ) > 0 ) {
 				foreach ( $sites as $site ) {
@@ -790,21 +875,101 @@ class Admin {
 	}
 
 	/**
-	 * Add some privacy info.
+	 * Register the suggested privacy policy text with WordPress.
+	 *
+	 * Side effect: adds the text to the privacy policy guide under
+	 * Settings > Privacy.
 	 */
 	public function add_privacy_info(): void {
 		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
 			return;
 		}
-		$content = sprintf(
-		// translators: 1: opening anchor tag to the privacy statement, 2: closing anchor tag.
-			__( 'This website uses Burst Statistics, a Privacy-Friendly Statistics Tool to analyze visitor behavior. For this functionality we (this website) collect anonymized data, stored locally without sharing it with other parties. For more information, please read the %1$s Privacy Statement %2$s from Burst.', 'burst-statistics' ),
+		wp_add_privacy_policy_content(
+			'Burst Statistics',
+			wp_kses_post( wpautop( $this->get_privacy_policy_content(), false ) )
+		);
+	}
+
+	/**
+	 * Build the suggested privacy policy text for the current settings.
+	 *
+	 * The text names what Burst stores in the visitor's browser, which depends
+	 * on how visitors are recognized, and whether a Global Privacy Control
+	 * signal stops tracking. WordPress shows a notice when this text changes,
+	 * so a site owner who switches the recognition mode is told to update the
+	 * privacy page.
+	 *
+	 * @return string Plain text with paragraphs separated by blank lines.
+	 */
+	public function get_privacy_policy_content(): string {
+		$paragraphs   = [];
+		$paragraphs[] = sprintf(
+			// translators: 1: opening anchor tag to the privacy statement, 2: closing anchor tag.
+			__( 'This website uses Burst Statistics to analyze how visitors use the site. The statistics are stored on this website\'s own server and are not shared with other parties. For more information, please read the %1$sPrivacy Statement%2$s from Burst.', 'burst-statistics' ),
 			'<a href="https://burst-statistics.com/legal/privacy-statement/" target="_blank">',
 			'</a>'
 		);
-		wp_add_privacy_policy_content(
-			'Burst Statistics',
-			wp_kses_post( wpautop( $content, false ) )
+		$paragraphs[] = $this->get_privacy_policy_recognition_text();
+		if ( $this->get_option_bool( 'enable_do_not_track' ) ) {
+			$paragraphs[] = __( 'If your browser sends a Global Privacy Control or Do Not Track signal, your visit is not tracked.', 'burst-statistics' );
+		}
+		$paragraphs[] = $this->get_privacy_policy_opt_out_text();
+
+		return implode( "\n\n", $paragraphs );
+	}
+
+	/**
+	 * Describe how Burst recognizes visitors, for the privacy policy text.
+	 *
+	 * Follows the tracker: only "cookie" sets the burst_uid cookie, "private_mode"
+	 * hashes the request on the server, and any other value makes the tracker
+	 * send a fingerprint.
+	 *
+	 * @return string One paragraph for the configured privacy level.
+	 */
+	private function get_privacy_policy_recognition_text(): string {
+		$privacy_level = $this->get_option( 'privacy_level', 'cookie' );
+		if ( 'private_mode' === $privacy_level ) {
+			return __( 'Burst uses no cookie to recognize you and does not recognize you across days. Your visit is counted with an identifier made from your IP address and browser, combined with a value that changes daily. Your IP address is not stored with the statistics.', 'burst-statistics' );
+		}
+		if ( 'cookie' !== $privacy_level ) {
+			return __( 'Burst uses no cookie to recognize you. To recognize returning visitors, it creates an identifier from properties of your browser and device, such as screen size, language and browser version.', 'burst-statistics' );
+		}
+		$retention_days = Tracking::get_cookie_retention_days();
+		// The tracker sends nothing when the browser blocks cookies, see
+		// burst_skip_visitor() in burst.js.
+		return sprintf(
+			// translators: 1: cookie name, 2: number of days the cookie is kept.
+			_n(
+				'To recognize returning visitors, Burst places a first-party cookie named %1$s. It holds a random identifier and expires after %2$d day. If your browser blocks cookies, your visit is not counted.',
+				'To recognize returning visitors, Burst places a first-party cookie named %1$s. It holds a random identifier and expires after %2$d days. If your browser blocks cookies, your visit is not counted.',
+				$retention_days,
+				'burst-statistics'
+			),
+			'burst_uid',
+			$retention_days
+		);
+	}
+
+	/**
+	 * Describe how a visitor can opt out, for the privacy policy text.
+	 *
+	 * The shortcode renders a button the visitor can use to refuse tracking.
+	 * It sits inside the sentence, which its markup allows: the wrapper is a
+	 * span, so wpautop's paragraph is not broken by it. The button stores the
+	 * choice in its own cookie (see opt-out.js) unless a consent tool registers a
+	 * consent type through the WP Consent API. That is only known in the browser,
+	 * so the text always names the cookie: naming one that is not set misleads
+	 * less than leaving out one that is.
+	 *
+	 * @return string One paragraph with the opt-out shortcode.
+	 */
+	private function get_privacy_policy_opt_out_text(): string {
+		$text = __( 'You can opt out of this analysis at any time:', 'burst-statistics' ) . ' [burst_opt_out]';
+		return $text . ' ' . sprintf(
+			// translators: %s: cookie name.
+			__( 'Your choice is saved in a cookie named %s for one year.', 'burst-statistics' ),
+			'burst_consent'
 		);
 	}
 
@@ -1150,14 +1315,24 @@ class Admin {
 		// check for action.
 		//phpcs:ignore
 		if ( isset( $_GET['action'] ) && $_GET['action'] === 'uninstall_delete_all_data' ) {
+			//phpcs:ignore
+			$networkwide = isset( $_GET['networkwide'] ) && $_GET['networkwide'] === '1';
+			// The scope comes from the request, so a site administrator could ask for it: only a user who manages network plugins may wipe and deactivate the whole network.
+			if ( $networkwide && ! current_user_can( 'manage_network_plugins' ) ) {
+				return;
+			}
+
 			define( 'BURST_NO_UPGRADE', true );
 			define( 'BURST_UNINSTALLING', true );
 			\Burst\burst_clear_scheduled_hooks();
 
-			//phpcs:ignore
-			$networkwide = isset( $_GET['networkwide'] ) && $_GET['networkwide'] === '1';
 			if ( $networkwide && is_multisite() ) {
-				$sites = get_sites();
+				$sites = get_sites(
+					[
+						'network_id' => get_current_network_id(),
+						'number'     => 0,
+					]
+				);
 				if ( count( $sites ) > 0 ) {
 					foreach ( $sites as $site ) {
 						switch_to_blog( (int) $site->blog_id );
@@ -1168,6 +1343,11 @@ class Admin {
 						restore_current_blog();
 					}
 				}
+				/**
+				 * Remove shared data only during the authorized network uninstall.
+				 */
+				do_action( 'burst_delete_network_data' );
+				$this->delete_network_burst_configuration();
 			}
 			$this->delete_all_burst_data();
 			// Before delete_all_burst_configuration(), which removes the capability its guard checks.
@@ -1259,13 +1439,16 @@ class Admin {
 		delete_option( 'burst_db_upgrade_statistics_uid_id_last_id' );
 		delete_option( 'burst_db_upgrade_sessions_first_time_last_id' );
 		delete_option( 'burst_db_upgrade_sessions_has_pageview_last_id' );
+		// New IDs restart at 1, below the page_url_id repair's start.
+		( new Page_Url_Id_Migration() )->rescan_from_start();
 
 		// immediately run setup defaults, so db tables get made.
 		$this->setup_defaults();
 
-		// ensure any missing tables are created and lookups re-seeded.
+		// ensure any missing tables are created and lookups re-seeded. Only on
+		// this site: the reset only emptied this site's tables.
 		$this->release_upgrade_lock();
-		$this->run_table_init_hook();
+		$this->run_table_init_hook( false );
 
 		/**
 		 * Fires after all Burst data has been reset, so features can drop the
@@ -1361,7 +1544,12 @@ class Admin {
 	}
 
 	/**
-	 * Delete all options and capabilities
+	 * Delete the Burst options and capabilities of the current site.
+	 *
+	 * Other sites and the network options are left alone, so a site administrator
+	 * only removes the configuration of their own site. The network-wide uninstall
+	 * calls this once per site and removes the network options with
+	 * delete_network_burst_configuration().
 	 */
 	public function delete_all_burst_configuration(): void {
 		if ( ! current_user_can( 'activate_plugins' ) ) {
@@ -1385,17 +1573,13 @@ class Admin {
 			}
 		}
 
+		// Deactivate uptime monitoring in AWS before options and tokens are deleted.
+		if ( class_exists( '\Burst\Admin\Uptime\Uptime' ) ) {
+			( new \Burst\Admin\Uptime\Uptime() )->deactivate_in_aws( true );
+		}
+
 		// delete all burst options.
 		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'burst\_%'" );
-		if ( is_multisite() ) {
-			$wpdb->query( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE 'burst\_%'" );
-			$sites = get_sites( [ 'fields' => 'ids' ] );
-			foreach ( $sites as $site_id ) {
-				switch_to_blog( $site_id );
-				$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'burst\_%'" );
-				restore_current_blog();
-			}
-		}
 
 		// get all burst transients.
 		$results = $wpdb->get_results(
@@ -1410,6 +1594,21 @@ class Admin {
 			$transient_name = substr( $value['name'], 11 );
 			delete_transient( $transient_name );
 		}
+	}
+
+	/**
+	 * Delete the Burst options stored for the whole network, such as the license.
+	 *
+	 * Only the network-wide uninstall runs this, so a site administrator cannot
+	 * remove settings that belong to the network.
+	 */
+	private function delete_network_burst_configuration(): void {
+		if ( ! is_multisite() || ! current_user_can( 'manage_network_plugins' ) ) {
+			return;
+		}
+
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s AND site_id = %d", $wpdb->esc_like( 'burst_' ) . '%', get_current_network_id() ) );
 	}
 
 	/**

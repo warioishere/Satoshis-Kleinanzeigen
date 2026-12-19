@@ -39,19 +39,96 @@ function burst_add_easy_digital_downloads_products_page_id( int $page_id ): int 
 add_filter( 'burst_products_page_id', 'burst_add_easy_digital_downloads_products_page_id' );
 
 /**
- * Handle actions when an Easy Digital Downloads order is created.
+ * Store the Burst visitor attribution on the order at checkout, as WooCommerce does.
  *
- * @param int          $order_id  Payment ID.
- * @param \EDD_Payment $payment   object containing all payment data.
- * @phpstan-ignore-next-line
+ * A Stripe webhook can complete the order outside the visitor's request, so the
+ * uid and the statistic row of the current hit are kept in order meta. The link
+ * is temporary: it is removed once the order is recorded, cancelled, refunded
+ * or goes stale,
+ * see burst_easy_digital_downloads_delete_visitor_attribution().
+ *
+ * @param int $order_id EDD order ID.
  */
-function burst_easy_digital_downloads_order_created( int $order_id, \EDD_Payment $payment ): void {
-	/* @phpstan-ignore-next-line  */
-	if ( 'stripe' === $payment->gateway ) {
-		// Handled in function burst_easy_digital_downloads_order_completed().
+function burst_easy_digital_downloads_store_visitor_attribution( int $order_id ): void {
+	// Without a listener nothing records the order, so no link is kept.
+	if ( ! has_action( 'burst_order_created' ) ) {
 		return;
 	}
 
+	// An order built on an admin page belongs to a customer, not to the admin's visit. Checkout
+	// AJAX (Stripe, PayPal) runs through admin-ajax.php, where is_admin() is true as well.
+	if ( is_admin() && ! wp_doing_ajax() ) {
+		return;
+	}
+
+	$tracking = \Burst\burst_loader()->frontend->tracking;
+	$uid      = $tracking->get_burst_uid();
+	if ( '' === $uid ) {
+		return;
+	}
+
+	$statistic = $tracking->get_last_user_statistic( $uid );
+	// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+	edd_update_order_meta( $order_id, '_burst_uid', $uid );
+	// 0 while the visit is still in the high-traffic buffer; the order is then matched by uid when recorded.
+	// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+	edd_update_order_meta( $order_id, '_burst_statistic_id', (int) ( $statistic['ID'] ?? 0 ) );
+}
+add_action( 'edd_built_order', 'burst_easy_digital_downloads_store_visitor_attribution' );
+
+/**
+ * Remove the visitor attribution, so the order no longer links to the visit.
+ *
+ * @param int $order_id EDD order ID.
+ */
+function burst_easy_digital_downloads_delete_visitor_attribution( int $order_id ): void {
+	// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+	edd_delete_order_meta( $order_id, '_burst_uid' );
+	// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+	edd_delete_order_meta( $order_id, '_burst_statistic_id' );
+}
+
+/**
+ * Remove the visitor attribution when the order can no longer be paid.
+ *
+ * Failed and abandoned orders can still be recovered and paid, so they keep it
+ * until the daily purge, see burst_easy_digital_downloads_purge_stale_attribution().
+ *
+ * @param string $old_status Previous order status.
+ * @param string $new_status New order status.
+ * @param int    $order_id   EDD order ID.
+ */
+function burst_easy_digital_downloads_order_status_changed( string $old_status, string $new_status, int $order_id ): void {
+	if ( ! in_array( $new_status, [ 'cancelled', 'revoked', 'refunded' ], true ) ) {
+		return;
+	}
+
+	// Most orders never had an attribution (Free, manual orders, untracked visitors): nothing to delete.
+	// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+	if ( '' === (string) edd_get_order_meta( $order_id, '_burst_uid', true ) ) {
+		return;
+	}
+
+	burst_easy_digital_downloads_delete_visitor_attribution( $order_id );
+}
+add_action( 'edd_transition_order_status', 'burst_easy_digital_downloads_order_status_changed', 10, 3 );
+
+/**
+ * Handle actions when an Easy Digital Downloads order is created.
+ *
+ * @param int                     $order_id Payment ID.
+ * @param \EDD_Payment|false|null $payment  Object containing all payment data. EDD passes
+ *                                          edd_get_payment()'s result unchecked, which is false
+ *                                          when the payment cannot be read.
+ * @phpstan-ignore-next-line
+ */
+function burst_easy_digital_downloads_order_created( int $order_id, \EDD_Payment|false|null $payment ): void {
+	/* @phpstan-ignore-next-line  */
+	if ( ! $payment instanceof \EDD_Payment ) {
+		return;
+	}
+
+	// Stripe orders also fire edds_order_complete; capture_order() records each order once.
 	/* @phpstan-ignore-next-line  */
 	$order_items = edd_get_order_items( [ 'order_id' => $order_id ] );
 
@@ -62,10 +139,17 @@ add_action( 'edd_complete_purchase', 'burst_easy_digital_downloads_order_created
 /**
  * Handle actions when an Easy Digital Downloads order is completed.
  *
- * @param \EDD\Orders\Order $order The EDD Order object.
+ * @param \EDD\Orders\Order|false|null $order The EDD Order object. EDD Stripe re-reads the order with
+ *                                            edd_get_order() and passes it unchecked, which is false
+ *                                            when the order cannot be read.
  * @phpstan-ignore-next-line
  */
-function burst_easy_digital_downloads_order_completed( Order $order ): void {
+function burst_easy_digital_downloads_order_completed( Order|false|null $order ): void {
+	/* @phpstan-ignore-next-line  */
+	if ( ! $order instanceof Order ) {
+		return;
+	}
+
 	/* @phpstan-ignore-next-line  */
 	$order_id = $order->id;
 	/* @phpstan-ignore-next-line  */
@@ -94,6 +178,56 @@ add_action( 'edds_order_complete', 'burst_easy_digital_downloads_order_completed
  * @phpstan-ignore-next-line
  */
 function burst_easy_digital_downloads_capture_order( int $order_id, array $order_items, EDD_Payment $payment ): void {
+	// Without a listener nothing records the order, and no attribution was stored at checkout.
+	if ( ! has_action( 'burst_order_created' ) ) {
+		return;
+	}
+
+	// No attribution stored at checkout (manual or imported order, untracked visitor): skip the lock.
+	// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+	if ( '' === (string) edd_get_order_meta( $order_id, '_burst_uid', true ) ) {
+		return;
+	}
+
+	global $wpdb;
+	// GET_LOCK names are capped at 64 characters: 16 for the prefix, 32 for the hash.
+	$lock = 'burst_edd_order_' . substr( hash( 'sha256', $wpdb->dbname . ':' . $wpdb->prefix . ':' . $order_id ), 0, 32 );
+	if ( '1' !== (string) $wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 5)', $lock ) ) ) {
+		return;
+	}
+
+	try {
+		// Another completion request may have recorded this order, and removed its attribution, while we waited.
+		wp_cache_delete( $order_id, 'edd_order_meta' );
+		if ( burst_easy_digital_downloads_record_order( $order_id, $order_items, $payment ) ) {
+			burst_easy_digital_downloads_delete_visitor_attribution( $order_id );
+		}
+	} finally {
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+	}
+}
+
+/**
+ * Build and dispatch an EDD order while holding its completion lock.
+ *
+ * @param int          $order_id EDD order ID.
+ * @param Order_Item[] $order_items Order items.
+ * @param EDD_Payment  $payment Payment data.
+ * @return bool True when the order was dispatched, false when it has no attribution (left untouched).
+ * @phpstan-ignore-next-line
+ */
+function burst_easy_digital_downloads_record_order( int $order_id, array $order_items, EDD_Payment $payment ): bool {
+	// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+	$uid = (string) edd_get_order_meta( $order_id, '_burst_uid', true );
+	// No attribution stored at checkout (manual or imported order, untracked visitor). The current
+	// request's uid would belong to whoever triggered the completion, such as an admin.
+	if ( '' === $uid ) {
+		return false;
+	}
+
+	// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+	$order = edd_get_order( $order_id );
+
 	$products = [];
 
 	foreach ( $order_items as $item ) {
@@ -111,14 +245,19 @@ function burst_easy_digital_downloads_capture_order( int $order_id, array $order
 		'burst_edd_order_data',
 		[
 			// @phpstan-ignore-next-line
-			'currency' => $payment->currency,
+			'currency'     => $payment->currency,
 			// @phpstan-ignore-next-line
-			'tax'      => $payment->tax,
+			'tax'          => $payment->tax,
 			// Total amount paid (excluding tax).
 			// @phpstan-ignore-next-line.
-			'total'    => $payment->subtotal,
-			'platform' => 'EDD',
-			'products' => $products,
+			'total'        => $payment->subtotal,
+			'platform'     => 'EDD',
+			'products'     => $products,
+			'uid'          => $uid,
+			// @phpstan-ignore-next-line -- No Easy Digital Downloads stubs are loaded.
+			'statistic_id' => (int) edd_get_order_meta( $order_id, '_burst_statistic_id', true ),
+			// Checkout time, to find the visit when the order was stored before it was ingested.
+			'order_time'   => $order ? (int) strtotime( $order->date_created . ' UTC' ) : 0,
 		],
 		$order_id,
 		$payment
@@ -155,6 +294,8 @@ function burst_easy_digital_downloads_capture_order( int $order_id, array $order
 	 *                      - 'price' (float): The price of the product.
 	 */
 	do_action( 'burst_edd_order_created', $data );
+
+	return true;
 }
 
 /**

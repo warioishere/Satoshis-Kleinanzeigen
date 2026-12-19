@@ -1,7 +1,9 @@
 <?php
 namespace Burst\Frontend;
 
+use Burst\Admin\Database\Query_Executor;
 use Burst\Admin\Statistics\Statistics_Query;
+use Burst\Traits\Database_Helper;
 use Burst\Traits\Helper;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -18,7 +20,26 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @since 2.1.0
  */
 class Shortcodes {
+	use Database_Helper;
 	use Helper;
+
+	/**
+	 * Extra top_pages rows to fetch, so removed non-public pages leave the list full.
+	 */
+	private const TOP_PAGES_SPARE_ROWS = 20;
+
+	/**
+	 * Highest number of rows a list shortcode renders. The limit attribute is
+	 * author input, and an unbounded list is both a page-size and a query cost.
+	 */
+	private const MAX_LIST_ROWS = 100;
+
+	/**
+	 * Shortest time a shortcode query result is reused, in seconds. Also
+	 * applies with cache_duration="0", so on a site with a persistent object
+	 * cache reloading a page or a preview does not rerun the same aggregate.
+	 */
+	private const MIN_QUERY_CACHE_TTL = MINUTE_IN_SECONDS;
 
 	/**
 	 * Instance of Frontend_Statistics class
@@ -132,7 +153,7 @@ class Shortcodes {
 		// Ensure styles are enqueued.
 		$this->enqueue_shortcode_styles();
 
-		global $wpdb, $post;
+		global $post;
 
 		// Normalize attribute keys to lowercase.
 		$atts = array_change_key_case( $atts, CASE_LOWER );
@@ -172,7 +193,7 @@ class Shortcodes {
 		$atts['post_type']     = sanitize_key( $atts['post_type'] );
 
 		// Sanitize numeric attributes.
-		$atts['limit']          = absint( $atts['limit'] );
+		$atts['limit']          = self::cap_list_rows( absint( $atts['limit'] ) );
 		$atts['cache_duration'] = absint( $atts['cache_duration'] );
 
 		// Sanitize boolean attributes.
@@ -313,6 +334,11 @@ class Shortcodes {
 			$atts
 		);
 
+		// The filter above may raise the limit again; the cap holds either way.
+		$query_args['limit'] = self::cap_list_rows( absint( $query_args['limit'] ) );
+		$row_limit           = $query_args['limit'];
+		$has_spare           = $atts['type'] === 'top_pages' && $row_limit > 0;
+
 		try {
 			$qd = Statistics_Query::create( 'shortcode_' . sanitize_key( $atts['type'] ) )
 				->date_range( $start, $end )
@@ -320,25 +346,42 @@ class Shortcodes {
 				->filters( $query_args['filters'] )
 				->group_by( $query_args['group_by'] )
 				->order_by( $query_args['order_by'] )
-				->limit( $query_args['limit'] );
+				->limit( $has_spare ? $row_limit + self::TOP_PAGES_SPARE_ROWS : $query_args['limit'] );
 			// Use our frontend statistics query builder.
 			$sql = $this->statistics->generate_statistics_query( $qd );
 
+			// A shortcode renders on public pages and in previews: the executor
+			// caps the run time, and after a timeout it holds off on the same
+			// query for a while instead of running it again on every page view.
+			$timeout_ms = $this->resolve_query_timeout_ms( 'burst_query_timeout_ms', 'burst_query_timeout_ms_background' );
+			$sql        = $this->add_query_timeout_hint( $sql, $timeout_ms );
+			$executor   = Query_Executor::create()
+				->fingerprint( 'shortcode_' . sanitize_key( $atts['type'] ) )
+				->cache_ttl( max( self::MIN_QUERY_CACHE_TTL, (int) $atts['cache_duration'] ) )
+				->timeout_ms( $timeout_ms );
+
 			// Execute query based on type.
 			if ( in_array( $atts['type'], [ 'top_pages', 'top_referrers', 'device_breakdown' ], true ) ) {
-				// The query is prepared within the query_data method.
-                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$results = $wpdb->get_results( $sql, ARRAY_A );
-				$output  = $this->render_list_type_results( $results, $atts );
+				$results = $executor->run( $sql, 'get', ARRAY_A );
+				$results = is_array( $results ) ? $results : [];
+				if ( $atts['type'] === 'top_pages' ) {
+					$results = $this->remove_non_public_pages( $results );
+				}
+				if ( $has_spare ) {
+					$results = array_slice( $results, 0, $row_limit );
+				}
+				$output = $this->render_list_type_results( $results, $atts );
 			} else {
 				// Single value data.
-				// The query is prepared within the query_data method.
-                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-				$result = $wpdb->get_row( $sql, ARRAY_A );
+				$result = $executor->run( $sql, 'get_row', ARRAY_A );
+				$result = is_array( $result ) ? $result : null;
 				$output = $this->render_single_value_result( $result, $atts );
 			}
+			// A query that timed out or failed returns no rows; that is not "no data".
+			$is_query_complete = ! $executor->timed_out && ! $executor->failed;
 		} catch ( \Exception $e ) {
-			$output = '<p class="burst-statistics-error">' . esc_html__( 'Error fetching statistics', 'burst-statistics' ) . '</p>';
+			$output            = '<p class="burst-statistics-error">' . esc_html__( 'Error fetching statistics', 'burst-statistics' ) . '</p>';
+			$is_query_complete = false;
 		}
 
 		// Allow output modification via filter.
@@ -348,12 +391,76 @@ class Shortcodes {
 			$output = wp_kses_post( $filtered_output );
 		}
 
-		// Cache the result.
-		if ( ! empty( $output ) && (int) $atts['cache_duration'] > 0 ) {
+		// Cache the result, unless it comes from a query that did not finish:
+		// the empty state would then stay on the page for the whole cache duration.
+		if ( $is_query_complete && ! empty( $output ) && (int) $atts['cache_duration'] > 0 ) {
 			set_transient( $cache_key, $output, (int) $atts['cache_duration'] );
 		}
 
 		return $output;
+	}
+
+	/**
+	 * Remove the pages of posts that are not public. A logged-in visit tracks the
+	 * path of a private post, and for an anonymous visitor url_to_postid() does
+	 * not recognise that path, so the post id tracked for the url decides.
+	 *
+	 * @param array<int, array<string, mixed>> $results The top pages rows.
+	 * @return array<int, array<string, mixed>> The rows of the public pages.
+	 */
+	private function remove_non_public_pages( array $results ): array {
+		// The dictionary matches urls ignoring case and returns them in its own case.
+		$page_ids = array_change_key_case( $this->get_page_ids_for_urls( array_column( $results, 'page_url' ) ) );
+
+		return array_values(
+			array_filter(
+				$results,
+				fn( array $row ): bool => $this->is_public_page( (string) $row['page_url'], $page_ids[ strtolower( (string) $row['page_url'] ) ] ?? 0 )
+			)
+		);
+	}
+
+	/**
+	 * Whether a tracked url may be listed on a public page.
+	 *
+	 * @param string $url     The url path.
+	 * @param int    $page_id The post id tracked for the url, 0 when there is none.
+	 * @return bool True when the url does not belong to a non-public post.
+	 */
+	private function is_public_page( string $url, int $page_id ): bool {
+		if ( 0 === $page_id || is_post_publicly_viewable( $page_id ) ) {
+			return true;
+		}
+
+		// The tracked id comes from the client and can be outdated: it must not
+		// hide a url of something else, or a url that shows a public post.
+		$post = get_post( $page_id );
+		if ( null === $post || ! $this->is_url_of_post( $url, $post ) ) {
+			return true;
+		}
+
+		$post_id = url_to_postid( home_url( $url ) );
+		return $post_id > 0 && is_post_publicly_viewable( $post_id );
+	}
+
+	/**
+	 * Whether a url path carries the slug or id of a post.
+	 *
+	 * @param string   $url  The url path.
+	 * @param \WP_Post $post The post.
+	 * @return bool True when one of the path segments identifies the post.
+	 */
+	private function is_url_of_post( string $url, \WP_Post $post ): bool {
+		$segments = array_filter(
+			// Regex: `/\.[a-z0-9]+$/i` strips the extension of a permalink like `/my-post.html`.
+			array_map( static fn( string $segment ): string => sanitize_title( rawurldecode( (string) preg_replace( '/\.[a-z0-9]+$/i', '', $segment ) ) ), explode( '/', $url ) ),
+			static fn( string $segment ): bool => '' !== $segment
+		);
+
+		// Trashing a post adds this suffix to its slug; the tracked url predates it.
+		$slug = str_replace( '__trashed', '', $post->post_name );
+
+		return in_array( $slug, $segments, true ) || in_array( (string) $post->ID, $segments, true );
 	}
 
 	/**
@@ -389,9 +496,10 @@ class Shortcodes {
 				$url   = $item['page_url'];
 				$title = $url;
 
-				// Try to get post title if it's a WordPress post/page.
+				// Try to get post title if it's a WordPress post/page. The url comes from
+				// the client and url_to_postid() does not check the post status.
 				$post_id = url_to_postid( home_url( $url ) );
-				if ( $post_id > 0 ) {
+				if ( $post_id > 0 && is_post_publicly_viewable( $post_id ) ) {
 					$title = get_the_title( $post_id );
 				} elseif ( $url === '/' ) {
 					$title = __( 'Homepage', 'burst-statistics' );
@@ -443,6 +551,17 @@ class Shortcodes {
 		$output .= '</ul>';
 
 		return $output;
+	}
+
+	/**
+	 * Bring a requested number of list rows within MAX_LIST_ROWS. Zero means
+	 * "no limit" to the query builder, so it gets the maximum too.
+	 *
+	 * @param int $limit Requested number of rows.
+	 * @return int Number of rows between 1 and MAX_LIST_ROWS.
+	 */
+	private static function cap_list_rows( int $limit ): int {
+		return $limit > 0 ? min( $limit, self::MAX_LIST_ROWS ) : self::MAX_LIST_ROWS;
 	}
 
 	/**

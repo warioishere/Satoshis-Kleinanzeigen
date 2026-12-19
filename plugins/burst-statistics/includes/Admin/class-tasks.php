@@ -90,8 +90,11 @@ class Tasks {
 
 	/**
 	 * Check if this task is permanently dismissed.
+	 *
+	 * @param string $task_id Task ID.
+	 * @return bool True when the task is flagged dismiss_permanently and was dismissed.
 	 */
-	private function is_dismissed_permanently( string $task_id ): bool {
+	public function is_dismissed_permanently( string $task_id ): bool {
 		$task = $this->get_task_by_id( $task_id );
 		if ( isset( $task['dismiss_permanently'] ) && $task['dismiss_permanently'] ) {
 			$permanently_dismissed = Admin_Options::get( Admin_Option_Category::TASKS, 'permanently_dismissed', [] );
@@ -399,6 +402,9 @@ class Tasks {
 	 * @param array<string, mixed> $task Task definition.
 	 */
 	public function is_critical_task( array $task ): bool {
+		if ( ! empty( $task['critical'] ) ) {
+			return true;
+		}
 		return in_array( $task['icon'] ?? 'open', self::CRITICAL_ICONS, true );
 	}
 

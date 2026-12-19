@@ -5,6 +5,7 @@ defined( 'ABSPATH' ) || die();
 
 use Burst\TeamUpdraft\Installer\Installer;
 use Burst\TeamUpdraft\RestResponse\RestResponse;
+use Burst\TeamUpdraft\RestResponse\Rest_Response_Builder;
 
 /**
  * The onboarding class enqueues the react app and handles the REST API requests.
@@ -17,6 +18,7 @@ use Burst\TeamUpdraft\RestResponse\RestResponse;
  * - Pro plugin, onboarding already completed in free: only license activation, possibly pro feature configuration, and no plugins installation, no email signup.
  */
 class Onboarding {
+	use Rest_Response_Builder;
 
 	public string $version;
 	public string $prefix;
@@ -329,26 +331,6 @@ class Onboarding {
 	}
 
 	/**
-	 * Standardized response format
-	 */
-	protected function response( bool $success = false, array $data = [], string $message = '', int $code = 200 ): \WP_REST_Response {
-		if ( ob_get_length() ) {
-			ob_clean();
-		}
-
-		return new \WP_REST_Response(
-			[
-				'success'         => $success,
-				'message'         => $message,
-				'data'            => $data,
-				// can be used to check if the response in react actually contains this array.
-				'request_success' => true,
-			],
-			$code
-		);
-	}
-
-	/**
 	 * Get step by id
 	 *
 	 * @return ?array{
@@ -481,6 +463,15 @@ class Onboarding {
 			$api_params['first_name'] = $first_name;
 			$api_params['last_name']  = $last_name;
 		}
+
+		/**
+		 * Filter the parameters sent to the mailing list on signup, so the plugin can add its own segmentation data.
+		 *
+		 * @param array<string, mixed> $api_params The signup parameters.
+		 */
+		// Using prefixed hook.
+		// phpcs:ignore
+		$api_params = (array) apply_filters( "{$this->prefix}_mailinglist_signup_params", $api_params );
 
 		wp_remote_post(
 			$this->mailing_list_endpoint,

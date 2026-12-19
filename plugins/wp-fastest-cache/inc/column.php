@@ -12,13 +12,18 @@
 		}
 
 		public function add_clear_cache_link($actions, $post){
-			$actions['clear_cache_link'] = '<a data-id="'.$post->ID.'" data-nonce="'.wp_create_nonce('clear-cache_'.$post->ID).'" id="wpfc-clear-cache-link-'.$post->ID.'" style="cursor:pointer;">' . __('Clear Cache') . '</a>';
+			if(current_user_can('edit_post', $post->ID)){
+				$actions['clear_cache_link'] = '<a data-id="'.$post->ID.'" data-nonce="'.wp_create_nonce('clear-cache_'.$post->ID).'" id="wpfc-clear-cache-link-'.$post->ID.'" style="cursor:pointer;">' . __('Clear Cache') . '</a>';
+			}
+
 			return $actions;
 		}
 
 		public function clear_cache_column(){
-			if(wp_verify_nonce($_GET["nonce"], 'clear-cache_'.$_GET["id"])){
-				$GLOBALS["wp_fastest_cache"]->singleDeleteCache(false, esc_sql($_GET["id"]));
+			$post_id = isset($_GET["id"]) ? absint($_GET["id"]) : 0;
+
+			if($post_id && current_user_can('edit_post', $post_id) && isset($_GET["nonce"]) && wp_verify_nonce($_GET["nonce"], 'clear-cache_'.$post_id)){
+				$GLOBALS["wp_fastest_cache"]->singleDeleteCache(false, $post_id);
 
 				die(json_encode(array("success" => true)));
 			}else{

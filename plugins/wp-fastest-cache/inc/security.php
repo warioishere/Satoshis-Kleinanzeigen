@@ -622,7 +622,8 @@
 
         if(!empty($_POST)){
             $dangerousFunctions_in_POST = [
-                'execSync\s*\(|process\.mainModule' // React2Shell - .execSync() process.mainModule.require()
+                '\.\s*execSync\s*\(', // React2Shell - .execSync()
+                '\\\u0065\\\u0078\\\u0065\\\u0063\\\u0053\\\u0079\\\u006e\\\u0063' // React2Shell - execSync
             ];
 
             $post_payload = print_r(wp_unslash($_POST), true);

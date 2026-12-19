@@ -3,6 +3,7 @@ namespace Burst\Admin\Search;
 
 use Burst\Admin\Database\Query;
 use Burst\Admin\Database\Query_Executor;
+use Burst\Admin\Statistics\Post_Visibility;
 use Burst\Admin\Statistics\Statistics_Query;
 use Burst\Traits\Admin_Helper;
 use Burst\Traits\Database_Helper;
@@ -20,7 +21,32 @@ class Search {
 	 *
 	 * @var string
 	 */
-	public const BUILD = '3.7.4';
+	public const BUILD = '3.7.7';
+
+	/**
+	 * Times SmartMatch must have shown a suggestion before its click rate says anything about the match.
+	 */
+	public const MIN_SHOWN_FOR_STATUS = 20;
+
+	/**
+	 * Click rate, in percent, below which a SmartMatch suggestion counts as a weak match.
+	 */
+	public const WEAK_MATCH_CLICK_RATE = 20;
+
+	/**
+	 * Most search terms one delete request may name.
+	 */
+	public const MAX_TERMS_PER_DELETE = 100;
+
+	/**
+	 * Rows removed per DELETE, so a popular term does not hold locks on a table the tracker writes to.
+	 */
+	private const DELETE_BATCH_SIZE = 5000;
+
+	/**
+	 * Object cache group that holds the version mixed into the search result cache keys.
+	 */
+	private const CACHE_VERSION_GROUP = 'burst_search_terms';
 
 	/**
 	 * Register install hooks
@@ -29,7 +55,7 @@ class Search {
 		add_action( 'burst_install_tables', [ $this, 'install_searches_table' ], 10 );
 		add_action( 'burst_install_tables', [ $this, 'install_statistics_searches_table' ], 10 );
 		add_action( 'burst_monthly', [ $this, 'cleanup_single_occurrence_searches' ] );
-		add_action( 'burst_daily', [ $this, 'cleanup_pending_searches' ] );
+		add_filter( 'burst_daily_jobs', [ $this, 'register_daily_jobs' ] );
 		add_filter( 'burst_get_data', [ $this, 'get_search_terms_data' ], 10, 3 );
 		add_filter( 'burst_datatable_config', [ $this, 'register_search_terms_datatable' ] );
 		add_filter( 'burst_datatable_id_tab_map', [ $this, 'register_search_terms_tab_mapping' ] );
@@ -37,18 +63,30 @@ class Search {
 		add_filter( 'burst_get_data', [ $this, 'get_search_term_suggestions_data' ], 10, 3 );
 		add_filter( 'burst_get_data_request_args', [ $this, 'add_search_term_arg' ], 10, 3 );
 		add_filter( 'burst_endpoint_tab_map', [ $this, 'register_search_term_suggestions_tab_mapping' ] );
+		add_filter( 'burst_do_action', [ $this, 'handle_do_action' ], 10, 3 );
 	}
 
 	/**
-	 * Whether the SmartMatch Search plugin booted in this request.
+	 * Check whether SmartMatch Search is active.
 	 *
-	 * Only meaningful on full WordPress loads (admin pages, frontend): on burst/v1
-	 * REST requests the optimizer skips other plugins, so this returns false there.
+	 * True when the plugin booted in this request, or when it is in the active
+	 * plugins list. On burst/v1 REST requests the optimizer leaves SmartMatch
+	 * out of that list, so this returns false there: callers on those requests
+	 * use the recorded suggestions instead (see query_search_terms()).
 	 *
-	 * @return bool True when SmartMatch is loaded and running.
+	 * @return bool True when SmartMatch is loaded or active.
 	 */
 	public static function is_smartmatch_active(): bool {
-		return class_exists( '\SmartMatch_Search\SmartMatch_Search' ) && \SmartMatch_Search\SmartMatch_Search::instance() !== null;
+		if ( class_exists( '\SmartMatch_Search\SmartMatch_Search' ) && null !== \SmartMatch_Search\SmartMatch_Search::instance() ) {
+			return true;
+		}
+
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+
+		return is_plugin_active( 'smartmatch-search/smartmatch-search.php' )
+			|| ( is_multisite() && is_plugin_active_for_network( 'smartmatch-search/smartmatch-search.php' ) );
 	}
 
 	/**
@@ -81,6 +119,101 @@ class Search {
 	public function register_search_term_suggestions_tab_mapping( array $map ): array {
 		$map['data/search_term_suggestions'] = 'engagement';
 		return $map;
+	}
+
+	/**
+	 * Delete the search terms named in a `delete_search_terms` action.
+	 *
+	 * Runs behind App::do_action(), which checks the nonce and the capability
+	 * from App::get_action_capabilities(). A request with a malformed term is
+	 * refused as a whole, so nothing is deleted that the caller did not name.
+	 *
+	 * @param array  $output Output of earlier handlers.
+	 * @param string $action Requested action.
+	 * @param array  $data   Action data with a `terms` list.
+	 * @return array `deleted` for this action: true when all terms are gone, otherwise the unchanged output.
+	 */
+	public function handle_do_action( array $output, string $action, array $data ): array {
+		if ( 'delete_search_terms' !== $action ) {
+			return $output;
+		}
+
+		if ( ! $this->user_can_manage() ) {
+			return [ 'deleted' => false ];
+		}
+
+		$terms = $this->validate_terms( $data['terms'] ?? null );
+		if ( empty( $terms ) ) {
+			return [ 'deleted' => false ];
+		}
+
+		$deleted = true;
+		foreach ( $terms as $term ) {
+			$deleted = $this->delete_search_term( $term ) && $deleted;
+		}
+
+		return [ 'deleted' => $deleted ];
+	}
+
+	/**
+	 * Check the list of terms to delete.
+	 *
+	 * Terms are matched exactly against the stored text, so they are not
+	 * sanitized again: that could turn one stored term into another.
+	 *
+	 * @param mixed $terms Value from the request; mixed because its type is checked here.
+	 * @return string[] The terms, or an empty list when the value is not a list of valid terms.
+	 */
+	private function validate_terms( mixed $terms ): array {
+		if ( ! is_array( $terms ) || count( $terms ) > self::MAX_TERMS_PER_DELETE ) {
+			return [];
+		}
+
+		foreach ( $terms as $term ) {
+			if ( ! is_string( $term ) || '' === $term || mb_strlen( $term ) > 191 || wp_check_invalid_utf8( $term ) !== $term ) {
+				return [];
+			}
+		}
+
+		return array_values( $terms );
+	}
+
+	/**
+	 * Delete a search term with every search recorded for it, in all periods.
+	 *
+	 * The term goes first: it then disappears from every report at once, and a
+	 * new search for it starts a fresh row. Links left behind by a failed batch
+	 * are removed by cleanup_single_occurrence_searches().
+	 *
+	 * @param string $term The stored term.
+	 * @return bool True when the term is gone, also when it was not stored.
+	 */
+	private function delete_search_term( string $term ): bool {
+		$search_id = $this->get_search_id( $term );
+		if ( 0 === $search_id ) {
+			return true;
+		}
+
+		global $wpdb;
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( false === $wpdb->delete( $wpdb->prefix . 'burst_searches', [ 'ID' => $search_id ], [ '%d' ] ) ) {
+			return false;
+		}
+
+		do {
+			$deleted = $wpdb->query(
+				$wpdb->prepare(
+					"DELETE FROM {$wpdb->prefix}burst_statistics_searches WHERE search_id = %d LIMIT %d",
+					$search_id,
+					self::DELETE_BATCH_SIZE
+				)
+			);
+		} while ( self::DELETE_BATCH_SIZE === $deleted );
+		// phpcs:enable
+
+		wp_cache_set( 'last_changed', microtime(), self::CACHE_VERSION_GROUP );
+
+		return true;
 	}
 
 	/**
@@ -127,7 +260,7 @@ class Search {
 	 */
 	public function register_search_terms_datatable( array $config ): array {
 		$config['search-terms'] = [
-			'metrics'    => [ 'term', 'volume', 'results', 'ai_match' ],
+			'metrics'    => [ 'term', 'volume', 'results', 'ai_match', 'content', 'status', 'action', 'no_result_share' ],
 			'capability' => 'view_burst_statistics',
 		];
 		return $config;
@@ -184,7 +317,7 @@ class Search {
 	 *
 	 * @param array $args  Normalized request args with date_start/date_end.
 	 * @param int   $limit Max rows to return; 0 means no limit.
-	 * @return array<int, array<string, int|string>> Rows of { term, volume, results, ai_match, ai_shown, ai_none, ai_post_id, ai_title, ai_url, ai_alternatives }.
+	 * @return array<int, array{search_id: int, term: string, volume: int, results: int, no_result_count: int, no_result_share: float, ai_match: int|null, ai_shown: int, ai_none: int, ai_clicked: int, ai_click_rate: int|null, ai_post_id: int, ai_title: string, ai_url: string, ai_alternatives: int, status: string|null, action: string|null, content: string}>
 	 */
 	private function query_search_terms( array $args, int $limit = 100 ): array {
 		$q = $this->searches_in_range_query( $args )
@@ -194,6 +327,7 @@ class Search {
 					'ss.search_id',
 					'COUNT(*) AS volume',
 					'MAX(ss.result_count) AS results',
+					'SUM(ss.result_count = 0) AS no_result_count',
 					// Searches that showed a suggestion, and searches where the AI found nothing relevant.
 					'SUM(ss.suggested_post_id > 0) AS ai_shown',
 					'SUM(ss.suggested_post_id = 0) AS ai_none',
@@ -212,22 +346,39 @@ class Search {
 			return [];
 		}
 
+		$smartmatch_active = self::is_smartmatch_active();
+
 		$rows = array_map(
-			static function ( array $row ): array {
-				$ai_shown = (int) $row['ai_shown'];
+			static function ( array $row ) use ( $smartmatch_active ): array {
+				$volume          = (int) $row['volume'];
+				$no_result_count = (int) ( $row['no_result_count'] ?? 0 );
+				$no_result_share = $volume > 0 ? (float) ( $no_result_count / $volume ) : 0.0;
+				$ai_shown        = (int) $row['ai_shown'];
+				$results         = (int) $row['results'];
+
+				$has_smartmatch = $smartmatch_active || $ai_shown > 0;
+				$status_info    = self::compute_term_status( $results, $ai_shown, 0, $has_smartmatch );
+
 				return [
 					'search_id'       => (int) $row['search_id'],
 					'term'            => (string) $row['term'],
-					'volume'          => (int) $row['volume'],
-					'results'         => (int) $row['results'],
+					'volume'          => $volume,
+					'results'         => $results,
+					'no_result_count' => $no_result_count,
+					'no_result_share' => $no_result_share,
 					// Sort value for the AI match column.
 					'ai_match'        => $ai_shown,
 					'ai_shown'        => $ai_shown,
 					'ai_none'         => (int) $row['ai_none'],
+					'ai_clicked'      => 0,
+					'ai_click_rate'   => null,
 					'ai_post_id'      => 0,
 					'ai_title'        => '',
 					'ai_url'          => '',
 					'ai_alternatives' => 0,
+					'status'          => $status_info['status'],
+					'action'          => $status_info['action'],
+					'content'         => $status_info['action'] ?? $status_info['status'] ?? '',
 				];
 			},
 			$rows
@@ -246,14 +397,80 @@ class Search {
 	}
 
 	/**
+	 * Compute term recommendation status and action based on search results and SmartMatch metrics.
+	 *
+	 * @param int  $results           Max search result count.
+	 * @param int  $ai_shown          Number of times SmartMatch suggested a page.
+	 * @param int  $ai_clicked        Number of times the suggested page was visited next.
+	 * @param bool $smartmatch_active Whether SmartMatch is active.
+	 * @return array{status: ?string, action: ?string, click_rate: ?int}
+	 */
+	public static function compute_term_status( int $results, int $ai_shown, int $ai_clicked, bool $smartmatch_active ): array {
+		if ( 0 < $results ) {
+			return [
+				'status'     => null,
+				'action'     => null,
+				'click_rate' => null,
+			];
+		}
+
+		if ( ! $smartmatch_active || 0 === $ai_shown ) {
+			return [
+				'status'     => 'no_page',
+				'action'     => 'write',
+				'click_rate' => null,
+			];
+		}
+
+		// When SmartMatch showed suggestions: threshold is at least 20 times shown to judge match quality.
+		if ( self::MIN_SHOWN_FOR_STATUS > $ai_shown ) {
+			return [
+				'status'     => 'no_page',
+				'action'     => 'write',
+				'click_rate' => null,
+			];
+		}
+
+		$click_rate = (int) round( ( $ai_clicked / $ai_shown ) * 100 );
+		if ( self::WEAK_MATCH_CLICK_RATE > $click_rate ) {
+			return [
+				'status'     => 'weak_match',
+				'action'     => 'improve',
+				'click_rate' => $click_rate,
+			];
+		}
+
+		return [
+			'status'     => 'covered',
+			'action'     => null,
+			'click_rate' => $click_rate,
+		];
+	}
+
+	/**
+	 * Join condition that links a search hit (`st`) to the next non-search hit (`nxt`) in the same session.
+	 *
+	 * The search row is usually linked to the hit the visitor searched from, so
+	 * the hit right after it is the search results page itself and is skipped.
+	 * A correlated MIN(ID) is a seek on the session_id index per search row.
+	 *
+	 * @return string SQL condition for a join on burst_statistics aliased as `nxt`.
+	 */
+	public static function next_hit_join_sql(): string {
+		global $wpdb;
+
+		return "nxt.ID = ( SELECT MIN(n.ID) FROM {$wpdb->prefix}burst_statistics n WHERE n.session_id = st.session_id AND n.ID > st.ID AND n.page_type != 'search' )";
+	}
+
+	/**
 	 * Attach the most-shown SmartMatch suggestion to each search-term row.
 	 *
 	 * Runs one grouped query for the returned terms only, and only when at least
 	 * one row showed a suggestion, so sites without SmartMatch pay nothing extra.
 	 *
-	 * @param array<int, array<string, int|string>> $rows Search-term rows including search_id and ai_shown.
-	 * @param array                                 $args Normalized request args with date_start/date_end and filters.
-	 * @return array<int, array<string, int|string>> Rows with ai_post_id, ai_title, ai_url and ai_alternatives filled in.
+	 * @param array<int, array<string, int|string|float|null>> $rows Search-term rows including search_id and ai_shown.
+	 * @param array                                            $args Normalized request args with date_start/date_end and filters.
+	 * @return array<int, array<string, int|string|float|null>> Rows with ai_post_id, ai_title, ai_url, click metrics, and status filled in.
 	 */
 	private function add_top_suggestions( array $rows, array $args ): array {
 		$search_ids = [];
@@ -268,7 +485,18 @@ class Search {
 		}
 
 		$q = $this->searches_in_range_query( $args )
-			->select( [ 'ss.search_id', 'ss.suggested_post_id AS post_id', 'COUNT(*) AS shown' ] )
+			->select(
+				[
+					'ss.search_id',
+					'ss.suggested_post_id AS post_id',
+					'COUNT(*) AS shown',
+					'COALESCE( SUM(nxt.page_id = ss.suggested_post_id), 0 ) AS clicked',
+				]
+			)
+			// Left join: a suggestion keeps counting as shown when its hit was archived or deleted,
+			// as it did before the click count was added to this query.
+			->left_join( 'burst_statistics', 'st.ID = ss.statistic_id', 'st' )
+			->left_join( 'burst_statistics', self::next_hit_join_sql(), 'nxt' )
 			->where_in( 'ss.search_id', $search_ids, '%d' )
 			->where( 'ss.suggested_post_id', 0, '>', '%d' )
 			->group_by( 'ss.search_id, ss.suggested_post_id' )
@@ -288,19 +516,42 @@ class Search {
 			if ( ! isset( $posts[ $post_id ] ) ) {
 				continue;
 			}
-			$by_search_id[ (int) $suggestion['search_id'] ][] = $post_id;
+			$by_search_id[ (int) $suggestion['search_id'] ][] = [
+				'post_id' => $post_id,
+				'shown'   => (int) $suggestion['shown'],
+				'clicked' => (int) $suggestion['clicked'],
+			];
 		}
 
 		foreach ( $rows as $index => $row ) {
-			$post_ids = $by_search_id[ (int) $row['search_id'] ] ?? [];
-			if ( empty( $post_ids ) ) {
+			$search_id   = (int) $row['search_id'];
+			$suggestions = $by_search_id[ $search_id ] ?? [];
+			if ( empty( $suggestions ) ) {
 				continue;
 			}
-			$top                               = $posts[ $post_ids[0] ];
-			$rows[ $index ]['ai_post_id']      = $post_ids[0];
+
+			$top_suggestion = $suggestions[0];
+			$top_post_id    = $top_suggestion['post_id'];
+			$top            = $posts[ $top_post_id ] ?? null;
+			if ( ! is_array( $top ) ) {
+				continue;
+			}
+
+			$ai_shown      = (int) $row['ai_shown'];
+			$total_clicked = (int) array_sum( array_column( $suggestions, 'clicked' ) );
+			// A stored suggestion proves SmartMatch ran for this term, whether or not it is active now.
+			$status_info   = self::compute_term_status( (int) $row['results'], $ai_shown, $total_clicked, true );
+			$ai_click_rate = $status_info['click_rate'];
+
+			$rows[ $index ]['ai_post_id']      = $top_post_id;
 			$rows[ $index ]['ai_title']        = $top['title'];
 			$rows[ $index ]['ai_url']          = $top['url'];
-			$rows[ $index ]['ai_alternatives'] = count( $post_ids ) - 1;
+			$rows[ $index ]['ai_alternatives'] = count( $suggestions ) - 1;
+			$rows[ $index ]['ai_clicked']      = $total_clicked;
+			$rows[ $index ]['ai_click_rate']   = $ai_click_rate;
+			$rows[ $index ]['status']          = $status_info['status'];
+			$rows[ $index ]['action']          = $status_info['action'];
+			$rows[ $index ]['content']         = $status_info['action'] ?? $status_info['status'] ?? '';
 		}
 
 		return $rows;
@@ -364,11 +615,6 @@ class Search {
 			return $empty;
 		}
 
-		global $wpdb;
-		// The next non-search hit in the same session. A correlated MIN(ID) is a seek on the
-		// session_id index per search row; the search volume of one term keeps this small.
-		$next_hit = "nxt.ID = ( SELECT MIN(n.ID) FROM {$wpdb->prefix}burst_statistics n WHERE n.session_id = st.session_id AND n.ID > st.ID AND n.page_type != 'search' )";
-
 		$rows_query = $this->searches_in_range_query( $args )
 			->select(
 				[
@@ -378,7 +624,7 @@ class Search {
 				]
 			)
 			->inner_join( 'burst_statistics', 'st.ID = ss.statistic_id', 'st' )
-			->left_join( 'burst_statistics', $next_hit, 'nxt' )
+			->left_join( 'burst_statistics', self::next_hit_join_sql(), 'nxt' )
 			->where( 'ss.search_id', $search_id, '=', '%d' )
 			->where( 'ss.suggested_post_id', 0, '>', '%d' )
 			->group_by( 'ss.suggested_post_id' )
@@ -461,6 +707,8 @@ class Search {
 			->fingerprint( $fingerprint )
 			->cache_ttl( 30 )
 			->cache_group( 'burst_stats_query_results' )
+			// Deleting a term changes the version, so a deleted term never comes back from the cache.
+			->cache_salt( wp_cache_get_last_changed( self::CACHE_VERSION_GROUP ) )
 			->single_flight( false )
 			->run( $sql, $method, ARRAY_A );
 
@@ -484,7 +732,7 @@ class Search {
 	}
 
 	/**
-	 * Resolve title, url and path for suggested posts, skipping posts that no longer exist.
+	 * Resolve title, url and path for suggested posts, skipping posts that no longer exist or that the current request may not see.
 	 *
 	 * Paths come from the page-url dictionary (see get_page_paths_by_post_id()),
 	 * not from get_permalink(), which is unreliable on burst/v1 REST requests.
@@ -501,10 +749,12 @@ class Search {
 		_prime_post_caches( $post_ids, false, false );
 		$paths = $this->get_page_paths_by_post_id( $post_ids );
 
-		$posts = [];
+		$posts      = [];
+		$visibility = Post_Visibility::create();
 		foreach ( $post_ids as $post_id ) {
 			$post = get_post( $post_id );
-			if ( ! $post instanceof \WP_Post ) {
+			// A post unpublished after it was suggested is only shown to users who may read it.
+			if ( ! $post instanceof \WP_Post || ! $visibility->is_readable_post( $post ) ) {
 				continue;
 			}
 			// A suggested post nobody visited yet has no dictionary row; fall back to its permalink.
@@ -518,6 +768,21 @@ class Search {
 		}
 
 		return $posts;
+	}
+
+	/**
+	 * Register Search daily jobs.
+	 *
+	 * @param array<string, array{callback: callable, weight?: string, order?: int}> $jobs Registered daily jobs.
+	 * @return array<string, array{callback: callable, weight?: string, order?: int}>
+	 */
+	public function register_daily_jobs( array $jobs ): array {
+		$jobs['cleanup_pending_searches'] = [
+			'callback' => [ $this, 'cleanup_pending_searches' ],
+			'weight'   => 'light',
+			'order'    => 100,
+		];
+		return $jobs;
 	}
 
 	/**

@@ -5,8 +5,8 @@ Tags: analytics, visitor tracking, statistics, google analytics, cookieless anal
 Requires at least: 6.6
 License: GPL2
 Requires PHP: 8.0
-Tested up to: 7.1
-Stable tag: 3.7.4
+Tested up to: 7.2
+Stable tag: 3.7.7
 
 Simple, lightweight WordPress analytics with privacy-friendly visitor tracking. Cookieless and GDPR-ready. Setup in seconds, no cookie banner needed.
  
@@ -204,13 +204,19 @@ Prefer installing manually or via Composer? See [installing Burst Statistics wit
 
 = External services =
 
-Burst works entirely on your own server and does not send your data anywhere. The two optional features below are the only ones that contact an external service, and neither is required to use Burst. Please see our [privacy statement](https://burst-statistics.com/legal/privacy-statement/) for our privacy policy; each feature below links to its own, more specific policy.
+Burst works entirely on your own server and does not send your data anywhere. The features below are opt-in services: each one is off by default, nothing is sent until you turn it on yourself, and none of them is required to use Burst. Please see our [privacy statement](https://burst-statistics.com/legal/privacy-statement/) for our privacy policy; each feature below links to its own, more specific policy.
 
-**Google Search Console integration (optional)**
-When you connect your Google account on the Integrations settings page, Burst retrieves your search performance data (queries, clicks, impressions and positions) from the Google Search Console API (googleapis.com) and shows it in your dashboard. This is a one-way flow: your site fetches data from Google, and no visitor or statistics data is sent to Google or to us. Only the OAuth handshake and token refresh run through our relay at search-console.burst-statistics.com; the retrieved search data goes directly from Google to your own site. Nothing happens until you connect an account, and you can disconnect at any time, which revokes the token at Google. Read our [Search Console integration privacy policy](https://burst-statistics.com/legal/search-console-integration-privacy-policy/), and see [Google's privacy policy](https://policies.google.com/privacy) and [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy).
+**Google Search Console integration (opt-in)**
+Off by default. Burst only contacts Google after you connect your Google account on the Integrations settings page. Burst then retrieves your search performance data (queries, clicks, impressions and positions) from the Google Search Console API (googleapis.com) and shows it in your dashboard. This is a one-way flow: your site fetches data from Google, and no visitor or statistics data is sent to Google or to us. Only the OAuth handshake and token refresh run through our relay at search-console.burst-statistics.com; the retrieved search data goes directly from Google to your own site. Nothing happens until you connect an account, and you can disconnect at any time, which revokes the token at Google. Read our [Search Console integration privacy policy](https://burst-statistics.com/legal/search-console-integration-privacy-policy/), and see [Google's privacy policy](https://policies.google.com/privacy) and [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy).
 
-**Anonymous data sharing (optional)**
-This is the only case in which Burst sends data to us, and it is strictly opt-in. When you choose to enable it, Burst periodically sends anonymized, aggregated usage and performance statistics (no visitor data, no personal data) to api.burst-statistics.com. In return you get community performance benchmarks in your dashboard, comparing your site against anonymized community averages, and it helps us improve the plugin. Read [how we handle anonymous usage data](https://burst-statistics.com/how-we-handle-anonymous-usage-data/).
+**Uptime monitoring (opt-in)**
+Off by default. Burst only contacts the uptime service after you switch on "Monitor this site" under Settings > Notifications. A site that is down can't send email, so the monitor runs on our own service at uptime.burst-statistics.com. When you turn it on, your site sends the service its home URL, whether it runs Burst or Burst Pro, the alert email addresses you enter and a random token that proves the site is yours. The service verifies the site once through a REST endpoint on your site, then requests your homepage every 20 minutes (every 5 minutes with Burst Pro) with the user agent BurstUptime/1.0, and emails your confirmed addresses when the site stops responding. No visitor data, statistics or site content is sent. Alert emails are sent through Brevo. Turning monitoring off deletes your site, its addresses and its outage history from the service. Read our [Uptime Monitor privacy policy](https://burst-statistics.com/legal/uptime-monitor-privacy-policy/).
+
+**Green hosting check (opt-in)**
+Off by default. Burst only contacts The Green Web Foundation after you click "Check" in the Page weight block on the Engagement page. The check sends only your site's domain to api.thegreenwebfoundation.org, to find out whether your host runs on green energy, and Burst uses the result to estimate the CO2 emissions of your pages. After that first check, Burst repeats it every 30 days to keep the result current. When your host runs on green energy, Burst downloads the Green Web Foundation badge from app.greenweb.org and stores it on your own site, so visitors who see the badge (Green hosting badge block or [burst_green_hosting_badge] shortcode) load nothing from a third party. See [The Green Web Foundation's privacy statement](https://www.thegreenwebfoundation.org/privacy-statement/).
+
+**Anonymous data sharing (opt-in)**
+Off by default. Only when you choose to enable it, Burst periodically sends anonymized, aggregated usage and performance statistics (no visitor data, no personal data) to api.burst-statistics.com. In return you get community performance benchmarks in your dashboard, comparing your site against anonymized community averages, and it helps us improve the plugin. Read [how we handle anonymous usage data](https://burst-statistics.com/how-we-handle-anonymous-usage-data/).
 
 = Credits =
 
@@ -295,6 +301,91 @@ Yes. Both the free and premium plugins can be managed with Composer. Read the [C
 We value your feedback. You can [submit a support request on the WordPress forums](https://wordpress.org/support/plugin/burst-statistics/), and we will respond promptly.
 
 == Change log ==
+= 3.7.7 =
+* December 8th 2026
+* New: create campaign links with UTM tags in Burst and copy them. The visits show up under Campaigns.
+* New: on WordPress Multisite, a network overview shows the sites of your network in one place, with their trends and health checks.
+* New: when you create a goal on a hook, Burst suggests hooks it finds in your active plugins and theme.
+* New: choose whether the goal panel in the block editor shows on all blocks or only on buttons, images and links, under Settings > Advanced.
+* New: developers can change the WP Consent API category that Burst asks consent for, with the burst_consent_category filter.
+* New: delete unwanted terms from the website searches table. You can undo it for a few seconds.
+* New: the Today block compares your uptime with that of other websites using Burst.
+* Hardening: a shared link no longer uses an account that someone else registered under the name Burst reserves for link viewers, props Yannael.
+* Hardening: the AI summary in reports no longer contains links that an email program can make clickable.
+* Improvement: the AI features, such as the AI chat and Content ideas, no longer need the WordPress AI plugin. Since WordPress 7.0, a provider plugin such as AI Provider for Anthropic is enough, and a key set in an environment variable or constant also works.
+* Improvement: Burst blocks more bots and spam, such as automated tools, hits for other domains and known referrer spam on subdomains.
+* Improvement: the Do Not Track setting is now called Honor Global Privacy Control. It still covers both signals, and your choice is kept.
+* Improvement: the suggested privacy policy text follows your settings and names the cookies and how long the burst_uid cookie is kept.
+* Improvement: daily background tasks run one after another in short steps, instead of all at once.
+* Improvement: the AI summary in reports is shorter and split into paragraphs: what happened, why it matters and what to do.
+* Improvement: visitors are counted more accurately in cookieless mode.
+* Improvement: if you share anonymous usage data, it now also covers uptime monitoring, site search, Content ideas, MainWP, goals and average page load time, without page names or addresses.
+* Fix: On WordPress Multisite, shared statistics links now work on every site that creates one, not only on the first site that did.
+* Fix: in cookieless mode, hook goals were not counted on the server. They are now linked to the visit.
+* Fix: with Global Privacy Control honored, a consent tool could still make Burst set a cookie for a new visitor who sends that signal.
+* Fix: replacing the only uptime alert address left the site without one, and an unsubscribed address kept showing as confirmed.
+* Fix: settings with a value of the wrong type are refused, instead of emptying the setting or causing an error, props Pablo.
+* Fix: choosing Maybe later in the review notice no longer changes the install date, and only users who can manage Burst see the notice, props Pablo.
+* Fix: tracking stopped after restoring Burst tables from a backup made before 3.7.6. Burst now repairs this by itself.
+* Fix: saving a post without a goal no longer clears the goals cache or rebuilds the tracking script.
+* Fix: several searches processed in one batch caused extra queries and database errors in the log.
+* Fix: visits to pages with an address longer than 191 characters were not counted, for example with long titles in Cyrillic, Greek or Arabic.
+* Fix: searches in a live search window did not show their AI match.
+* Fix: a request with an invalid visitor ID caused a server error.
+
+= 3.7.6 =
+* December 1st 2026
+* New: uptime monitoring checks your site from outside WordPress and emails you when it stops responding. The Today block shows the current status and the uptime of the last 30 days. Turn it on under Settings > Notifications.
+* Security: on a multisite network, Deactivate and delete all data on a site only removes the settings of that site. Removing the data of the whole network now requires permission to manage network plugins, props Sebastian "mySebbe" Albrecht.
+* Security: MainWP dashboard requests with the legacy (v1) signature are now declined. Update Burst MainWP to 1.2.0 or later to keep the connection working, props Yannael.
+* Security: goals on a private, draft or scheduled post are no longer sent to visitors with the tracking script, so the address of that post stays hidden.
+* Security: in the CSV export of a table, a value from a visited URL that a spreadsheet would run as a formula is now stored as text, props Yannael.
+* Hardening: a shared dashboard or report link no longer shows the address of a page that is not public, such as a private post or a draft, in its page lists, props Yannael.
+* Hardening: a share link that was revoked can no longer come back when a scheduled report is built at the same moment, props Yannael.
+* Hardening: the Site Health info no longer shows the random folder name Burst uses for the GeoIP database, props Yannael.
+* Hardening: a share link created without a period now shows the last 30 days, instead of any period the viewer asks for, props Yannael.
+* Improvement: page reports and page filters load faster on large sites. After the update, Burst links the stored pageviews to its page table in the background.
+* Improvement: the dashboard no longer jumps while it loads, and fades from the loading state to the statistics.
+* Improvement: the goals notice sits on top of the Today and Total tiles instead of pushing the Goals block down.
+* Improvement: WordPress search tracking can be turned off under Settings > Advanced.
+* Improvement: more dashboard texts can be translated, and translations now also apply to labels such as device names and chart legends that stayed in English.
+* Improvement: if you share anonymous usage data, it now says which features are set up and working, with states and counts only. The IP exclusion setting was always reported as off, which is fixed.
+* Improvement: compatible with PHP 8.6.
+* Improvement: the Search Console setting names the property Burst connected to, or says why no property matched this site.
+* Improvement: the GeoIP download error task has a Retry button.
+* Improvement: on the Integrations tab, an add-on such as EDD Recurring is listed under the plugin it extends.
+* Improvement: the statistics panel in the block editor shows the Burst logo.
+* Improvement: the tracking script no longer needs the WordPress api-fetch script when it sends hits through the REST API.
+* Fix: the "Burst detected multiple domains" notice showed on sites that use one domain, for example after a visit through a proxy, an IP address or a staging copy. It now only shows when two domains are in use over the same period.
+* Fix: when the tracking endpoint could not find WordPress, Burst still chose it and every hit was lost. It now falls back to the REST API, and sites test the connection again after the update.
+* Fix: in the Pages list and in the admin bar, the page that shows your latest posts and post type archives now show their pageviews, and sorting by pageviews matches the numbers shown.
+* Fix: a share link viewer who excluded a page, device, referrer or goal got only that value instead of everything else.
+* Fix: with Complianz, the tracking script that Burst serves from the uploads folder was not blocked before statistics consent, and current Complianz versions were not detected.
+* Fix: after WP Consent API was deactivated, tracking kept waiting for consent and stopped counting visitors until the tracking script was rebuilt.
+* Fix: on a WPML site, the weekly page sweep could give the address of one translation to another, so two translations showed as one page and the other had no page name. Burst now repairs these pages in the background after the update.
+* Fix: on a site without HTTPS, the share popover closed after Generate shareable link, so the new link was not shown.
+* Fix: icons that should show in a colour, for example in the filter chips and the report wizard, showed in black or white.
+* Fix: screen readers read the whole content of a dialog as its description.
+
+= 3.7.5 =
+* November 11th 2026
+* New: the Goals page is now a goals dashboard. Pick a goal to see its conversions, converting visitors and conversion rate compared with the previous period, its trend and where its conversions come from. The trend chart greys out the time a goal was not active, and a filter icon opens Insights filtered by the goal.
+* New: Burst warns you when a goal stops counting: it converted before, but not in the last 14 days while its page still had visitors.
+* New: file download and custom event goals.
+* New: track file downloads automatically as custom events. Turn it on under Settings > Features.
+* New: an Opt out of tracking block and the [burst_opt_out] shortcode give visitors a button to opt out of Burst tracking, and to opt back in.
+* New: high-traffic buffer mode writes incoming hits to disk first and adds them to the database in batches in the background, to lower the database load on busy sites. Turn it on under Settings > Advanced. Burst recommends it once your busiest hour reaches 3,000 pageviews.
+* New: MainWP reports can include Burst statistics through reporting tokens.
+* Security: a shared report link now only shows statistics from the period of the report, props Raphael P. Cigana.
+* Security: Burst only skips other plugins on requests that run a Burst REST route, so plugins that restrict REST access stay active on every other route, props Filip Kowalski.
+* Security: the most visited and top pages shortcodes no longer show the titles of draft or private posts, props Karthik Ramakrishnan.
+* Improvement: time on page is measured by Burst's own timer instead of the TimeMe library, so visitors load one script less.
+* Improvement: the tracking script no longer reads the visitor's screen resolution, which Burst did not store.
+* Improvement: an unchanged value shows as a grey 0% instead of a red rise.
+* Improvement: the articles on the dashboard come with each plugin update, so the dashboard no longer downloads them once a month.
+* Fix: visitors who send Global Privacy Control were tracked while "Respect Do Not Track" was on.
+* Fix: AI assistants connected through an MCP plugin with its own endpoint could not use the Burst abilities.
+
 = 3.7.4 =
 * October 29th 2026
 * New: a Burst panel in the post editor shows how a post performs: pageviews, visitors, bounce rate, time on page, an engagement score and where visitors come from.
@@ -307,7 +398,7 @@ We value your feedback. You can [submit a support request on the WordPress forum
 * Improvement: the data sharing opt-in explains more clearly what you share and what you get in return.
 * Improvement: Burst stores its internal admin data in a few grouped database options instead of dozens of separate ones.
 * Improvement: database tables are only upgraded when their structure changed, and Burst shows a notice when a table upgrade could not be completed.
-* Security: rest api optimizer hardening, props Mateusz Będziński.
+* Security: rest api optimizer improvements, props Mateusz Będziński.
 * Fix: the insights chart shifted all days by one when the date range crossed a daylight saving time change: the first day showed 0 and every other day showed the numbers of the day before.
 * Fix: on hosts with a read-only plugin folder the articles block on the dashboard came back empty with a PHP warning.
 * Fix: some Burst abilities returned an error or rows without the page or referrer they belonged to when an AI assistant requested them.

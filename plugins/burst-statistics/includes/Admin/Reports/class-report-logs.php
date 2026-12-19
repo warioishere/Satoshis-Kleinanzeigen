@@ -17,7 +17,7 @@ class Report_Logs {
 	 *
 	 * @var string
 	 */
-	public const BUILD = '3.7.4';
+	public const BUILD = '3.7.7';
 
 	/**
 	 * Singleton instance
