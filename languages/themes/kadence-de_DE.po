@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Themes - Kadence package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-09-13 17:14:03+0000\n"
+"PO-Revision-Date: 2026-12-05 19:03:25+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -23,6 +23,183 @@ msgstr "Kadence"
 msgid "Kadence Theme is a lightweight yet full featured WordPress theme for creating beautiful fast loading and accessible websites, easier than ever. It features an easy to use drag and drop header and footer builder to build any type of header in minutes. It features a full library of gorgeous starter templates that are easy to modify with our intelligent global font and color controls. With extensive integration with the most popular 3rd party plugins, you can quickly build impressive ecommerce websites, course websites, business websites, and more."
 msgstr "Das Kadence-Theme ist ein schlankes und dennoch voll ausgestattetes WordPress-Theme für die Erstellung schöner, schnell ladender und barrierefreier Websites, einfacher denn je. Es verfügt über einen einfach zu bedienenden Drag-and-Drop-Header- und Footer-Builder, mit dem du jede Art von Header in wenigen Minuten erstellen kannst. Es verfügt über eine vollständige Bibliothek von wunderschönen Starter-Templates, die mit unseren intelligenten globalen Schrift- und Farbsteuerungen einfach zu ändern sind. Durch die umfassende Integration mit den beliebtesten Plugins von Drittanbietern kannst du schnell beeindruckende E-Commerce-Websites, Kurs-Websites, Business-Websites und vieles mehr erstellen."
 
+#: src/FSE/Repair.php:1047
+msgid "Archives"
+msgstr "Archive"
+
+#: fse/patterns/footer-contact.php:44 fse/patterns/footer-contact.php:73
+msgid "About"
+msgstr "Über"
+
+#: fse/patterns/footer-contact.php:46 fse/patterns/footer-contact.php:81
+#: fse/patterns/footer-contact.php:144
+msgid "Contact"
+msgstr "Kontakt"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "Large"
+msgstr "Groß"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "Small"
+msgstr "Klein"
+
+#: src/FSE/Repair.php:1110
+msgid "breadcrumbs"
+msgstr "Brotkrumen"
+
+#: fse/patterns/footer-contact.php:45 fse/patterns/footer-contact.php:130
+msgid "Links"
+msgstr "Links"
+
+#: src/FSE/Templates.php:158
+msgid "Page not found"
+msgstr "Seite nicht gefunden"
+
+#: src/FSE/Templates.php:163
+msgid "No search results"
+msgstr "Keine Suchergebnisse"
+
+#: fse/patterns/footer-contact.php:89
+msgid "+1 (555) 555-0100"
+msgstr "+1 (555) 555-0100"
+
+#: fse/patterns/header-button.php:93
+msgid "Get started"
+msgstr "Jetzt loslegen"
+
+#: fse/patterns/header-top-bar.php:87
+msgid "Call us: +1 (555) 555-0100"
+msgstr "Ruf uns an: +1 (555) 555-0100"
+
+#: src/FSE/Customizer_Sections.php:238
+msgid "Content Width"
+msgstr "Inhaltsbreite"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "XX-Large"
+msgstr "Extra groß"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "X-Large"
+msgstr "Sehr groß"
+
+#: src/FSE/Repair.php:1107
+msgid "sticky header"
+msgstr "Sticky-Header"
+
+#: src/FSE/Repair.php:1048 src/FSE/Repair.php:1049 src/FSE/Repair.php:1050
+msgid "Blog"
+msgstr "Blog"
+
+#: fse/patterns/footer-contact.php:19 fse/patterns/footer.php:22
+#: src/FSE/Templates.php:247
+msgid "Footer columns"
+msgstr "Footer-Spalten"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "Medium"
+msgstr "Medium"
+
+#: theme.json
+msgctxt "Space size name"
+msgid "X-Small"
+msgstr "Sehr klein"
+
+#: fse/patterns/header-top-bar.php:18
+msgid "Top bar"
+msgstr "Obere Leiste"
+
+#: fse/patterns/header-button.php:41
+msgid "Menu and button"
+msgstr "Menü und Button"
+
+#: fse/patterns/footer-contact.php:93 fse/patterns/footer-dark.php:36
+#: fse/patterns/footer-simple.php:33 fse/patterns/footer.php:64
+msgid "Footer bottom"
+msgstr "Footer unten"
+
+#: fse/patterns/footer-contact.php:87
+msgid "123 Example Street, City"
+msgstr "Musterstraße 123, Stadt"
+
+#: fse/patterns/footer-contact.php:77
+msgid "Services"
+msgstr "Dienstleistungen"
+
+#: src/FSE/Templates.php:186
+msgid "Dark footer"
+msgstr "Dunkler Footer"
+
+#: src/FSE/Templates.php:184
+msgid "Simple footer"
+msgstr "Einfacher Footer"
+
+#: src/FSE/Templates.php:181
+msgid "Header with button"
+msgstr "Header mit Button"
+
+#: src/FSE/Templates.php:182
+msgid "Header with top bar"
+msgstr "Header mit oberer Leiste"
+
+#: src/FSE/Templates.php:180
+msgid "Centered header"
+msgstr "Zentrierter Header"
+
+#: src/FSE/Templates.php:159
+msgid "Post meta"
+msgstr "Beitrags-Metadaten"
+
+#: src/FSE/Templates.php:185
+msgid "Footer with links and contact"
+msgstr "Footer mit Links und Kontakt"
+
+#: src/FSE/Templates.php:164
+msgid "Navigation overlay"
+msgstr "Navigations-Overlay"
+
+#: src/FSE/Repair.php:1108
+msgid "transparent header"
+msgstr "transparenter Header"
+
+#: src/FSE/Repair.php:1109
+msgid "header cart"
+msgstr "Header-Warenkorb"
+
+#: src/FSE/Repair.php:1052
+msgid "Kadence Elements"
+msgstr "Kadence Elements"
+
+#: src/FSE/Repair.php:1051
+msgid "Group block layout"
+msgstr "Gruppen-Block-Layout"
+
+#: src/FSE/Style_Feed.php:174 src/FSE/Style_Feed.php:194
+msgid "XX-Large"
+msgstr "XX-Groß"
+
+#: src/FSE/Rest.php:224 src/FSE/Rest.php:275 assets/js/admin/dashboard.js:1
+#: assets/js/admin/dashboard.js:5 assets/js/admin/dashboard.js:13
+#: inc/dashboard/react/src/fse-repair.js:105
+#: inc/dashboard/react/src/fse-repair.js:143 inc/dashboard/react/src/fse.js:105
+msgid "The setting could not be saved. Please try again."
+msgstr "Die Einstellung konnten nicht gespeichert werden. Bitte versuche es noch einmal."
+
+#: fse/patterns/footer-contact.php:124
+msgid "Tell visitors about your business in a sentence or two."
+msgstr "Beschreibe den Besuchern dein Unternehmen in ein oder zwei Sätzen."
+
+#. translators: %d is the column number.
+#: fse/patterns/footer.php:51
+msgid "Column %d"
+msgstr "Spalte %d"
+
 #. translators: %s: link to Shop Kit Image Swap settings
 #: inc/customizer/options/product-archive-layout-options.php:663
 msgid "This setting is being overridden by Shop Kit's Image Swap Module. <a target=\"_blank\" href=\"%s\">Click here</a> to manage Image Swap settings."
@@ -32,146 +209,244 @@ msgstr "Diese Einstellung wird durch das „Image Swap“-Modul von Shop Kit ü
 msgid "Default Archive View"
 msgstr "Standard-Archivansicht"
 
-#: inc/components/style_guide/component.php:299
+#: inc/customizer/options/post-layout-options.php:1006
+msgid "Show Related Posts Pagination Dots?"
+msgstr "Paginierungspunkte für ähnliche Beiträge anzeigen?"
+
+#: theme.json
+msgctxt "Color name"
+msgid "Notices - Warning"
+msgstr "Hinweise - Warnungen"
+
+#: theme.json
+msgctxt "Color name"
+msgid "Notices - Info"
+msgstr "Hinweise - Information"
+
+#: theme.json
+msgctxt "Color name"
+msgid "Notices - Success"
+msgstr "Hinweise - Erfolgreich"
+
+#: theme.json
+msgctxt "Color name"
+msgid "Accent - Complement"
+msgstr "Akzent - Ergänzung"
+
+#: theme.json
+msgctxt "Color name"
+msgid "Notices - Rating"
+msgstr "Hinweise - Bewertung"
+
+#: theme.json
+msgctxt "Color name"
+msgid "Notices - Alert"
+msgstr "Hinweise - Warnhinweis"
+
+#: inc/components/style_guide/component.php:306
 msgid "Quote"
 msgstr "Zitat"
 
-#: inc/components/style_guide/component.php:311
+#: inc/components/style_guide/component.php:318
 msgid "List Item 3"
 msgstr "Listenelement 3"
 
-#: inc/components/style_guide/component.php:310
+#: inc/components/style_guide/component.php:317
 msgid "List Item 2"
 msgstr "Listenelement 2"
 
-#: inc/components/style_guide/component.php:309
+#: inc/components/style_guide/component.php:316
 msgid "List Item 1"
 msgstr "Listenelement 1"
 
-#: inc/components/style_guide/component.php:307
+#: inc/components/style_guide/component.php:314
 msgid "Unordered List"
 msgstr "Unsortierte Liste"
 
-#: inc/components/style_guide/component.php:302
+#: inc/components/style_guide/component.php:309
 msgid "Anonymous"
 msgstr "Anonym"
 
-#: inc/components/style_guide/component.php:288
+#: inc/components/style_guide/component.php:295
 msgid "H6 Heading"
 msgstr "H6 Überschrift"
 
-#: inc/components/style_guide/component.php:282
+#: inc/components/style_guide/component.php:289
 msgid "H5 Heading"
 msgstr "H5 Überschrift"
 
-#: inc/components/style_guide/component.php:276
+#: inc/components/style_guide/component.php:283
 msgid "H4 Heading"
 msgstr "H4 Überschrift"
 
-#: inc/components/style_guide/component.php:270
+#: inc/components/style_guide/component.php:277
 msgid "H3 Heading"
 msgstr "H3 Überschrift"
 
-#: inc/components/style_guide/component.php:264
+#: inc/components/style_guide/component.php:271
 msgid "H2 Heading"
 msgstr "H2 Überschrift"
 
-#: inc/components/style_guide/component.php:258
+#: inc/components/style_guide/component.php:265
 msgid "H1 Heading"
 msgstr "H1 Überschrift"
 
-#: inc/components/style_guide/component.php:105 assets/js/admin/customizer.js:2
+#: inc/components/style_guide/component.php:107 assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:331
 msgid "Contrast"
 msgstr "Kontrast"
 
-#: inc/components/style_guide/component.php:88 assets/js/admin/customizer.js:2
+#: inc/components/style_guide/component.php:90 assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:327
 msgid "Accents"
 msgstr "Akzente"
 
-#: inc/components/style_guide/component.php:150
+#: inc/components/style_guide/component.php:152
 msgid "Info"
 msgstr "Information"
 
-#: inc/components/style_guide/component.php:126
-#: inc/components/style_guide/component.php:202 assets/js/admin/customizer.js:2
+#: inc/components/style_guide/component.php:128
+#: inc/components/style_guide/component.php:204 assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:335
 msgid "Base"
 msgstr "Basis"
 
-#: inc/components/style_guide/component.php:120
+#: inc/components/style_guide/component.php:122
 msgid "Subtle text"
 msgstr "Dezenter Text"
 
-#: inc/components/style_guide/component.php:129
+#: inc/components/style_guide/component.php:131
 msgid "Subtle background"
 msgstr "Dezenter Hintergrund"
 
-#: inc/components/style_guide/component.php:143 assets/js/admin/customizer.js:2
+#: inc/components/style_guide/component.php:145 assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:339
 msgid "Notices"
 msgstr "Hinweise"
 
-#: inc/components/style_guide/component.php:133
+#: inc/components/style_guide/component.php:135
 msgid "Lighter background"
 msgstr "Hellerer Hintergrund"
 
-#: inc/components/style_guide/component.php:162
+#: inc/components/style_guide/component.php:164
 msgid "Rating"
 msgstr "Bewertung"
 
-#: inc/components/style_guide/component.php:174
+#: inc/components/style_guide/component.php:176
 msgid "Close"
 msgstr "Schließen"
 
-#: inc/components/style_guide/component.php:158
+#: inc/components/style_guide/component.php:160
 msgid "Warning"
 msgstr "Warnung"
 
-#: inc/components/style_guide/component.php:154
+#: inc/components/style_guide/component.php:156
 msgid "Alert"
 msgstr "Warnhinweis"
 
-#: inc/components/style_guide/component.php:146
+#: inc/components/style_guide/component.php:148
 msgid "Success"
 msgstr "Erfolgreich"
 
-#: inc/components/style_guide/component.php:181
+#: inc/components/style_guide/component.php:183
 msgid "Site Title & Logo"
 msgstr "Titel und Logo der Website"
 
-#: inc/components/style_guide/component.php:294
+#: inc/components/style_guide/component.php:301
 msgid "This is your website's main body text; it represents the standard paragraph style used across pages and posts. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur cursus pellentesque sem, ac maximus tortor venenatis ac. Aenean convallis metus libero, ut sagittis nisi commodo nec. Sed tempor tempor erat, blandit pellentesque tortor. Proin ipsum velit, dictum ac luctus a, eleifend et sapien."
 msgstr "Dies ist der Haupttext deiner Website; er stellt den Standardabsatzstil dar, der auf allen Seiten und Beiträgen verwendet wird. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur cursus pellentesque sem, ac maximus tortor venenatis ac. Aenean convallis metus libero, ut sagittis nisi commodo nec. Sed tempor tempor erat, blandit pellentesque tortor. Proin ipsum velit, dictum ac luctus a, eleifend et sapien."
 
-#: inc/components/style_guide/component.php:301
-msgid "Good typography is invisible. Bad typography is everywhere."
-msgstr "Gute Typografie ist unsichtbar. Schlechte Typografie ist überall."
-
-#: inc/components/style_guide/component.php:99
-msgid "Accent - complement"
-msgstr "Akzent - Ergänzung"
-
-#: inc/customizer/class-theme-customizer.php:689
-msgid "Base Button Styles"
-msgstr "Button-Stile bearbeiten"
-
-#: inc/customizer/class-theme-customizer.php:694
-msgid "Secondary Button"
-msgstr "Sekundärer Button"
-
-#: inc/components/style_guide/component.php:297
+#: inc/components/style_guide/component.php:304
 msgid "Experiment with various font families, sizes, weights, and styles to establish a clear hierarchy and visual rhythm across your website. Each level of text, from bold, attention-grabbing headings to clean, readable body copy, works together to create balance, enhance readability, and guide users smoothly through your content. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur cursus pellentesque sem, ac maximus tortor venenatis ac. Aenean convallis metus libero, ut sagittis nisi commodo nec. Sed tempor tempor erat, blandit pellentesque tortor."
 msgstr "Experimentiere mit verschiedenen Schriftfamilien, Größen, Gewichtungen und Stilen, um eine klare Hierarchie und einen visuellen Rhythmus auf deiner Website zu schaffen. Jede Textebene, von fettgedruckten, aufmerksamkeitsstarken Überschriften bis hin zu klaren, lesbaren Texten, sorgt für Ausgewogenheit, verbessert die Lesbarkeit und führt die Nutzer/innen reibungslos durch deine Inhalte. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Curabitur cursus pellentesque sem, ac maximus tortor venenatis ac. Aenean convallis metus libero, ut sagittis nisi commodo nec. Sed tempor tempor erat, blandit pellentesque tortor."
 
-#: inc/components/style_guide/component.php:112
+#: inc/components/style_guide/component.php:308
+msgid "Good typography is invisible. Bad typography is everywhere."
+msgstr "Gute Typografie ist unsichtbar. Schlechte Typografie ist überall."
+
+#: inc/components/style_guide/component.php:101
+msgid "Accent - complement"
+msgstr "Akzent - Ergänzung"
+
+#: inc/customizer/class-theme-customizer.php:668
+msgid "Base Button Styles"
+msgstr "Button-Stile bearbeiten"
+
+#: inc/customizer/class-theme-customizer.php:673
+msgid "Secondary Button"
+msgstr "Sekundärer Button"
+
+#: inc/components/style_guide/component.php:114
 msgid "Strong text"
 msgstr "Fettgedruckter Text"
 
-#: inc/customizer/class-theme-customizer.php:699
+#: inc/customizer/class-theme-customizer.php:678
 msgid "Outline Button"
 msgstr "Button mit Kontur"
+
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:100
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/palette/palette-component.js:105
+msgid "15 - Notices - Rating"
+msgstr "15 - Hinweise - Bewertung"
+
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:99
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/palette/palette-component.js:101
+msgid "14 - Notices - Warning"
+msgstr "14 - Hinweise - Warnungen"
+
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:98
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/palette/palette-component.js:97
+msgid "13 - Notices - Alert"
+msgstr "13 - Hinweise - Warnhinweis"
+
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:97
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/palette/palette-component.js:93
+msgid "12 - Notices - Info"
+msgstr "12 - Hinweise - Information"
+
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:96
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/palette/palette-component.js:89
+msgid "11 - Notices - Success"
+msgstr "11 - Hinweise - Erfolgreich"
+
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:95
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/palette/palette-component.js:85
+msgid "10 - Accent - Complement"
+msgstr "10 - Akzent - Ergänzung"
+
+#: inc/components/color_palette/component.php:221
+msgid "Notices - Rating"
+msgstr "Hinweise - Bewertung"
+
+#: inc/components/color_palette/component.php:216
+msgid "Notices - Warning"
+msgstr "Hinweise - Warnungen"
+
+#: inc/components/color_palette/component.php:211
+msgid "Notices - Alert"
+msgstr "Hinweise - Warnhinweis"
+
+#: inc/components/color_palette/component.php:206
+msgid "Notices - Info"
+msgstr "Hinweise - Information"
+
+#: inc/components/color_palette/component.php:201
+msgid "Notices - Success"
+msgstr "Hinweise - Erfolgreich"
+
+#: inc/components/color_palette/component.php:196
+msgid "Accent - Complement"
+msgstr "Akzent - Ergänzung"
+
+#: inc/customizer/options/header-sticky-options.php:796
+msgid "Sticky Header Box Shadow"
+msgstr "Box-Schatten des Oben gehaltenern Headers"
 
 #: inc/template-functions/header-functions.php:601
 msgid "Primary Mobile"
@@ -334,13 +609,13 @@ msgstr "Fstoppers"
 msgid "Flipboard"
 msgstr "Flipboard"
 
-#: inc/dashboard/class-theme-dashboard.php:364
-#: inc/dashboard/class-theme-dashboard.php:377
+#: inc/dashboard/class-theme-dashboard.php:371
+#: inc/dashboard/class-theme-dashboard.php:387
 msgid "Archive Color"
 msgstr "Archiv-Farbe"
 
-#: inc/dashboard/class-theme-dashboard.php:415
-#: inc/dashboard/class-theme-dashboard.php:427
+#: inc/dashboard/class-theme-dashboard.php:434
+#: inc/dashboard/class-theme-dashboard.php:449
 msgid "Archive Hover Color"
 msgstr "Archiv-Farbe bei Mauszeigerkontakt"
 
@@ -356,17 +631,17 @@ msgstr "Klicken"
 msgid "Open on: "
 msgstr "Öffnen bei: "
 
-#: inc/dashboard/class-theme-dashboard.php:417
-#: inc/dashboard/class-theme-dashboard.php:431
+#: inc/dashboard/class-theme-dashboard.php:436
+#: inc/dashboard/class-theme-dashboard.php:453
 msgid "Hover color for the archive category label."
 msgstr "Farbe für die Archivkategorie-Beschriftung bei Mauszeigerkontakt."
 
-#: inc/dashboard/class-theme-dashboard.php:366
-#: inc/dashboard/class-theme-dashboard.php:381
+#: inc/dashboard/class-theme-dashboard.php:373
+#: inc/dashboard/class-theme-dashboard.php:391
 msgid "Color for the archive category label."
 msgstr "Farbe für die Archivkategorie-Beschriftung."
 
-#: inc/customizer/options/general-performance-options.php:102
+#: inc/customizer/options/general-performance-options.php:101
 msgid "Disable Default Sitemap"
 msgstr "Standard-Sitemap deaktivieren"
 
@@ -451,11 +726,11 @@ msgstr "Lege die maximale Breite für den Inhalt des Off-Canvas-Panels fest."
 msgid "Define the width for the off canvas panel"
 msgstr "Lege die Breite für das Off-Canvas-Panel fest."
 
-#: inc/customizer/options/general-performance-options.php:33
+#: inc/customizer/options/general-performance-options.php:32
 msgid "Enable Microdata Schema"
 msgstr "Mikrodaten-Schema aktivieren"
 
-#: inc/customizer/class-theme-customizer.php:546
+#: inc/customizer/class-theme-customizer.php:525
 msgid "More Options Available in Kadence Pro"
 msgstr "Mehr Optionen in Kadence Pro"
 
@@ -477,11 +752,11 @@ msgstr "X (ehemals Twitter)"
 msgid "Disable on Events Archive?"
 msgstr "Auf Veranstaltungsarchiven deaktivieren?"
 
-#: inc/customizer/options/general-performance-options.php:40
+#: inc/customizer/options/general-performance-options.php:39
 msgid "Enable Optimized Group Block"
 msgstr "Optimierten Guppen-Block aktivieren"
 
-#: inc/components/icons/component.php:269
+#: inc/components/icons/component.php:268
 #: inc/customizer/options/general-social-options.php:346
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:114
@@ -558,15 +833,15 @@ msgctxt "Color name"
 msgid "Strongest text"
 msgstr "Fettgedrucktester Text"
 
-#: inc/components/base_support/component.php:208
+#: inc/components/base_support/component.php:203
 msgid "Get Started with an AI Powered Website!"
 msgstr "Beginne mit einer KI-gestützten Website!"
 
-#: inc/components/base_support/component.php:191
+#: inc/components/base_support/component.php:186
 msgid "Activate AI Starter Templates"
 msgstr "KI-Starter-Templates aktivieren"
 
-#: inc/components/base_support/component.php:188
+#: inc/components/base_support/component.php:183
 msgid "Install AI Starter Templates"
 msgstr "KI-Starter-Templates installieren"
 
@@ -574,17 +849,22 @@ msgstr "KI-Starter-Templates installieren"
 msgid "Trigger Background"
 msgstr "Hintergrund-Trigger"
 
+#: src/FSE/Font_Families.php:374 assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/typography/typography-component.js:1390
+msgid "System Default"
+msgstr "Systemstandard"
+
 #: inc/components/nav_menus/component.php:143
 msgid "Toggle child menu"
 msgstr "Untermenü umschalten"
 
-#: inc/components/scripts/component.php:156
-#: inc/components/scripts/component.php:158
+#: inc/components/scripts/component.php:153
+#: inc/components/scripts/component.php:155
 msgid "Child menu of"
 msgstr "Untermenü von"
 
-#: inc/components/scripts/component.php:155
-#: inc/components/scripts/component.php:157
+#: inc/components/scripts/component.php:152
+#: inc/components/scripts/component.php:154
 msgid "Child menu"
 msgstr "Untermenü"
 
@@ -614,14 +894,14 @@ msgstr "Farbe des Logo-Icons"
 msgid "This can require a lot of memory to render the animation in mobile browsers, use with caution if you have graphically heavy pages."
 msgstr "Dies kann in mobilen Browsern viel Arbeitsspeicher für das Rendern der Animation beanspruchen; verwende diese Funktion mit Vorsicht, wenn du grafikintensive Seiten hast."
 
-#: inc/customizer/options/footer-bottom-options.php:27
-#: inc/customizer/options/footer-middle-options.php:27
-#: inc/customizer/options/footer-top-options.php:27
+#: inc/customizer/options/footer-bottom-options.php:28
+#: inc/customizer/options/footer-middle-options.php:28
+#: inc/customizer/options/footer-top-options.php:28
 #: inc/customizer/options/general-sidebar-options.php:15
 msgid "Title and Content settings affect legacy widgets. For block editor widgets use settings in the editor."
 msgstr "Die Einstellungen für Titel und Inhalt betreffen ältere Widgets. Für Block-Editor-Widgets verwende die Einstellungen im Editor."
 
-#: inc/customizer/class-theme-customizer.php:709
+#: inc/customizer/class-theme-customizer.php:688
 msgid "Images"
 msgstr "Bilder"
 
@@ -679,11 +959,11 @@ msgstr "Schriftglättung aktivieren"
 msgid "Visa Card"
 msgstr "Visa Karte"
 
-#: inc/customizer/class-theme-customizer.php:587
+#: inc/customizer/class-theme-customizer.php:566
 msgid "Colors & Fonts"
 msgstr "Farben und Schriften"
 
-#: inc/customizer/class-theme-customizer.php:603
+#: inc/customizer/class-theme-customizer.php:582
 msgid "Posts/Pages Layout"
 msgstr "Beiträge und Seiten"
 
@@ -693,19 +973,19 @@ msgstr "Body mit Umschalter bewegen?"
 
 #: inc/customizer/options/general-social-options.php:444
 #: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/social/social-component.js:130
+#: inc/customizer/react/src/social/social-component.js:131
 msgid "Custom 3"
 msgstr "Individuell 3"
 
 #: inc/customizer/options/general-social-options.php:437
 #: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/social/social-component.js:129
+#: inc/customizer/react/src/social/social-component.js:130
 msgid "Custom 2"
 msgstr "Individuell 2"
 
 #: inc/customizer/options/general-social-options.php:430
 #: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/social/social-component.js:128
+#: inc/customizer/react/src/social/social-component.js:129
 msgid "Custom 1"
 msgstr "Individuell 1"
 
@@ -717,17 +997,17 @@ msgstr "Nächste Seite"
 msgid "Previous Page"
 msgstr "Vorherige Seite"
 
-#: inc/components/scripts/component.php:107
+#: inc/components/scripts/component.php:104
 msgid "to"
 msgstr "bis"
 
-#: inc/components/scripts/component.php:106
+#: inc/components/scripts/component.php:103
 msgid "of"
 msgstr "von"
 
-#: inc/customizer/options/footer-bottom-options.php:532
-#: inc/customizer/options/footer-middle-options.php:562
-#: inc/customizer/options/footer-top-options.php:562
+#: inc/customizer/options/footer-bottom-options.php:533
+#: inc/customizer/options/footer-middle-options.php:563
+#: inc/customizer/options/footer-top-options.php:563
 #: inc/customizer/options/general-sidebar-options.php:218
 msgid "Underline on Hover"
 msgstr "Unterstreichen bei Mauszeigerkontakt"
@@ -740,7 +1020,7 @@ msgstr "Inhalt Links/Rechts Abstand"
 msgid "Content Vertical Alignment"
 msgstr "Inhalt vertikale Ausrichtung"
 
-#: inc/customizer/class-theme-customizer.php:1069
+#: inc/customizer/class-theme-customizer.php:1048
 msgid "Catalog Off Canvas Sidebar Settings"
 msgstr "Katalog Off Canvas Seitenleiste-Einstellungen"
 
@@ -780,9 +1060,9 @@ msgstr "Amazon"
 msgid "Goodreads"
 msgstr "Goodreads"
 
-#: inc/customizer/options/footer-bottom-options.php:245
-#: inc/customizer/options/footer-middle-options.php:239
-#: inc/customizer/options/footer-top-options.php:239
+#: inc/customizer/options/footer-bottom-options.php:246
+#: inc/customizer/options/footer-middle-options.php:240
+#: inc/customizer/options/footer-top-options.php:240
 msgid "Column Spacing"
 msgstr "Spaltenabstand"
 
@@ -803,7 +1083,7 @@ msgstr "Übergeordnetes Element des aktuellen Menüpunkts aktiv machen?"
 msgid "Product Variation Display"
 msgstr "Produktvarianten anzeigen"
 
-#: inc/components/options/component.php:5027 assets/js/admin/customizer.js:2
+#: inc/components/options/component.php:5060 assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/sorter/setting-item-component.js:75
 msgid "Select"
 msgstr "Auswählen"
@@ -813,49 +1093,49 @@ msgstr "Auswählen"
 msgid "Enable Reveal Sticky on Scroll up"
 msgstr "Anzeigen von Sticky beim Hochscrollen aktivieren"
 
-#: inc/components/icons/component.php:83 inc/components/icons/component.php:91
-#: inc/components/icons/component.php:99
+#: inc/components/icons/component.php:82 inc/components/icons/component.php:90
+#: inc/components/icons/component.php:98
 msgid "Light Mode"
 msgstr "Heller Modus"
 
-#: inc/components/icons/component.php:67 inc/components/icons/component.php:75
-#: inc/components/icons/component.php:107
+#: inc/components/icons/component.php:66 inc/components/icons/component.php:74
+#: inc/components/icons/component.php:106
 msgid "Dark Mode"
 msgstr "Dunkler Modus"
 
-#: inc/customizer/class-theme-customizer.php:1064
+#: inc/customizer/class-theme-customizer.php:1043
 msgid "Widget Area Settings"
 msgstr "Widget Bereich Einstellungen"
 
-#: inc/customizer/class-theme-customizer.php:1029
+#: inc/customizer/class-theme-customizer.php:1008
 msgid "Widget Footer 1 Settings"
 msgstr "Widget Footer 1 Einstellungen"
 
-#: inc/customizer/class-theme-customizer.php:1034
+#: inc/customizer/class-theme-customizer.php:1013
 msgid "Widget Footer 2 Settings"
 msgstr "Widget Footer 2 Einstellungen"
 
-#: inc/customizer/class-theme-customizer.php:1039
+#: inc/customizer/class-theme-customizer.php:1018
 msgid "Widget Footer 3 Settings"
 msgstr "Widget Footer 3 Einstellungen"
 
-#: inc/customizer/class-theme-customizer.php:1044
+#: inc/customizer/class-theme-customizer.php:1023
 msgid "Widget Footer 4 Settings"
 msgstr "Widget Footer 4 Einstellungen"
 
-#: inc/customizer/class-theme-customizer.php:1049
+#: inc/customizer/class-theme-customizer.php:1028
 msgid "Widget Footer 5 Settings"
 msgstr "Widget Footer 5 Einstellungen"
 
-#: inc/customizer/class-theme-customizer.php:1054
+#: inc/customizer/class-theme-customizer.php:1033
 msgid "Widget Footer 6 Settings"
 msgstr "Widget Footer 6 Einstellungen"
 
-#: inc/customizer/class-theme-customizer.php:1059
+#: inc/customizer/class-theme-customizer.php:1038
 msgid "Widget Header Settings"
 msgstr "Widget-Header-Einstellungen"
 
-#: inc/dashboard/class-theme-dashboard.php:107
+#: inc/dashboard/class-theme-dashboard.php:109
 msgid "Browse Kadence Starter Templates"
 msgstr "Kadence Starter Templates durchsuchen"
 
@@ -904,7 +1184,7 @@ msgstr "Veranstaltungstitel Hintergrund"
 msgid "Event Title Font"
 msgstr "Veranstaltungstitel Schrift"
 
-#: inc/customizer/class-theme-customizer.php:1345
+#: inc/customizer/class-theme-customizer.php:1324
 #: inc/customizer/options/tec-event-archive-layout-options.php:18
 #: inc/customizer/options/tec-event-archive-layout-options.php:24
 msgid "Events Layout"
@@ -948,7 +1228,7 @@ msgstr "Standardüberschriften im Tab-Inhalt anzeigen"
 msgid "Event Layout"
 msgstr "Veranstaltungslayout"
 
-#: tribe-events/single-event.php:41 tribe-events/single-event.php:75
+#: tribe-events/single-event.php:40 tribe-events/single-event.php:80
 msgid "%s Navigation"
 msgstr "%s-Navigation"
 
@@ -965,8 +1245,8 @@ msgstr "Ausrichtung des Veranstaltungstitels"
 msgid "Event Title Layout"
 msgstr "Layout des Veranstaltungstitels"
 
-#: inc/customizer/class-theme-customizer.php:1335
-#: inc/customizer/class-theme-customizer.php:1340
+#: inc/customizer/class-theme-customizer.php:1314
+#: inc/customizer/class-theme-customizer.php:1319
 msgid "Single Event Layout"
 msgstr "Layout der Einzelveranstaltung"
 
@@ -998,10 +1278,10 @@ msgstr "Gesamter übergeordneter Menüpunkt erweitert das Untermenü"
 msgid "Collapse sub menu items?"
 msgstr "Untermenüpunkte einklappen?"
 
-#: inc/customizer/class-theme-customizer.php:1127
-#: inc/customizer/class-theme-customizer.php:1132
-#: inc/customizer/class-theme-customizer.php:1319
-#: inc/customizer/class-theme-customizer.php:1324
+#: inc/customizer/class-theme-customizer.php:1106
+#: inc/customizer/class-theme-customizer.php:1111
+#: inc/customizer/class-theme-customizer.php:1298
+#: inc/customizer/class-theme-customizer.php:1303
 msgid "Course Archive Layout"
 msgstr "Layout des Kursarchivs"
 
@@ -1010,7 +1290,7 @@ msgid "Tab Style"
 msgstr "Tab-Stil"
 
 #: inc/customizer/options/404-layout-options.php:168
-#: inc/customizer/options/custom-layout-options.php:832
+#: inc/customizer/options/custom-layout-options.php:859
 #: inc/customizer/options/forum-archive-layout-options.php:725
 #: inc/customizer/options/forum-layout-options.php:833
 #: inc/customizer/options/learndash-course-layout-options.php:581
@@ -1029,13 +1309,13 @@ msgstr "Tab-Stil"
 #: inc/customizer/options/tec-event-layout-options.php:634
 #: inc/customizer/options/topic-layout-options.php:813
 #: inc/customizer/options/tutor-course-layout-options.php:527
-#: inc/meta/class-theme-meta.php:278 inc/meta/class-theme-meta.php:421
+#: inc/meta/class-theme-meta.php:263 inc/meta/class-theme-meta.php:406
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:111
 msgid "Bottom Only"
 msgstr "Nur unten"
 
 #: inc/customizer/options/404-layout-options.php:165
-#: inc/customizer/options/custom-layout-options.php:829
+#: inc/customizer/options/custom-layout-options.php:856
 #: inc/customizer/options/forum-archive-layout-options.php:722
 #: inc/customizer/options/forum-layout-options.php:830
 #: inc/customizer/options/learndash-course-layout-options.php:578
@@ -1054,7 +1334,7 @@ msgstr "Nur unten"
 #: inc/customizer/options/tec-event-layout-options.php:631
 #: inc/customizer/options/topic-layout-options.php:810
 #: inc/customizer/options/tutor-course-layout-options.php:524
-#: inc/meta/class-theme-meta.php:277 inc/meta/class-theme-meta.php:420
+#: inc/meta/class-theme-meta.php:262 inc/meta/class-theme-meta.php:405
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:108
 msgid "Top Only"
 msgstr "Nur oben"
@@ -1067,7 +1347,7 @@ msgstr "Kursive Schriftstile laden"
 msgid "Only Stick Last Widget"
 msgstr "Nur das letzte Widget fixieren"
 
-#: inc/customizer/options/general-performance-options.php:68
+#: inc/customizer/options/general-performance-options.php:67
 msgid "Preload Local Fonts"
 msgstr "Lokale Schriften vorladen"
 
@@ -1085,8 +1365,8 @@ msgstr "404 Standard-Seitenleiste"
 msgid "404 Layout"
 msgstr "404 Layout"
 
-#: inc/customizer/class-theme-customizer.php:744
-#: inc/customizer/class-theme-customizer.php:749
+#: inc/customizer/class-theme-customizer.php:723
+#: inc/customizer/class-theme-customizer.php:728
 msgid "404 Page Layout"
 msgstr "404 Seiten-Layout"
 
@@ -1202,7 +1482,7 @@ msgstr "Quiz Titel Hintergrund"
 msgid "Quiz Title Font"
 msgstr "Quiztitel Schrift"
 
-#: inc/components/scripts/component.php:108
+#: inc/components/scripts/component.php:105
 #: inc/customizer/options/product-archive-layout-options.php:644
 msgid "Slide"
 msgstr "Gleiten"
@@ -1243,11 +1523,11 @@ msgstr "Zum zweiten Bild blättern"
 msgid "Show Footer Area in Boxed Mode?"
 msgstr "Footerbereich im Boxed-Modus anzeigen?"
 
-#: inc/dashboard/class-theme-dashboard.php:326
+#: inc/dashboard/class-theme-dashboard.php:328
 msgid "Want a guide? We have video tutorials to walk you through getting started."
 msgstr "Du brauchst eine Anleitung? Wir haben Video-Tutorials, die dich durch die ersten Schritte führen."
 
-#: inc/dashboard/class-theme-dashboard.php:327
+#: inc/dashboard/class-theme-dashboard.php:329
 msgid "Watch Videos"
 msgstr "Videos ansehen"
 
@@ -1263,19 +1543,19 @@ msgstr "Klicke den Button, um den lokalen Schriftzwischenspeicher zu leeren"
 msgid "Flush Local Fonts Cache"
 msgstr "Lokalen Schrift-Zwischenspeicher leeren"
 
-#: inc/dashboard/class-theme-dashboard.php:332
+#: inc/dashboard/class-theme-dashboard.php:334
 msgid "Documentation"
 msgstr "Dokumentation"
 
-#: inc/dashboard/class-theme-dashboard.php:333
+#: inc/dashboard/class-theme-dashboard.php:335
 msgid "Need help? We have a knowledge base full of articles to get you started."
 msgstr "Brauchst du Hilfe? Wir haben eine Wissensdatenbank mit vielen Artikeln, die dir den Einstieg erleichtern."
 
-#: inc/dashboard/class-theme-dashboard.php:334
+#: inc/dashboard/class-theme-dashboard.php:336
 msgid "Browse Docs"
 msgstr "Dokumentation durchsuchen"
 
-#: inc/dashboard/class-theme-dashboard.php:325 assets/js/admin/dashboard.js:1
+#: inc/dashboard/class-theme-dashboard.php:327 assets/js/admin/dashboard.js:1
 #: inc/dashboard/react/src/help.js:16
 msgid "Video Tutorials"
 msgstr "Videoanleitungen"
@@ -1288,143 +1568,157 @@ msgstr "Videoanleitungen"
 msgid "Top"
 msgstr "Oben"
 
-#: inc/components/icons/component.php:203 assets/js/admin/customizer.js:2
+#: inc/components/icons/component.php:202 assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/boxshadow/boxshadow-component.js:256
 #: inc/customizer/react/src/boxshadow/boxshadow-component.js:448
 msgid "X"
 msgstr "X"
 
+#: fse/patterns/header-button.php:33 fse/patterns/header-centered.php:40
+#: fse/patterns/header-top-bar.php:56 fse/patterns/header.php:35
+#: assets/js/admin/dashboard.js:13 inc/dashboard/react/src/customizer.js:19
+msgid "Branding"
+msgstr "Branding"
+
 #: inc/components/nav_menus/component.php:84
-#: inc/components/style_guide/component.php:208
+#: inc/components/style_guide/component.php:210
 #: inc/customizer/options/general-scroll-to-top-options.php:319
 #: inc/customizer/options/header-button-options.php:133
 #: inc/customizer/options/header-mobile-button-options.php:72
 #: inc/template-functions/header-functions.php:250
+#: src/FSE/Button_Styles.php:126
 msgid "Secondary"
 msgstr "Sekundär"
 
+#: fse/patterns/header-button.php:50 fse/patterns/header-centered.php:49
+#: fse/patterns/header-top-bar.php:64 fse/patterns/header.php:43
 #: inc/components/nav_menus/component.php:83
 #: inc/template-functions/header-functions.php:229
 msgid "Primary"
 msgstr "Primär"
 
-#: inc/components/base_support/component.php:387
+#: inc/components/base_support/component.php:382
 msgid "Error, plugin could not be installed, please install manually."
 msgstr "Fehler, Plugin konnte nicht installiert werden, bitte manuell installieren."
 
-#: inc/components/base_support/component.php:236
+#: inc/components/base_support/component.php:231
 msgid "Gutenberg Plugin Detected"
 msgstr "Gutenberg Plugin erkannt"
 
-#: inc/components/base_support/component.php:211
+#: inc/components/base_support/component.php:206
 msgid "Installed"
 msgstr "Installiert"
 
-#: inc/components/base_support/component.php:211
+#: inc/components/base_support/component.php:206
 msgid "Installing..."
 msgstr "Installiere …"
 
-#: inc/components/base_support/component.php:211
+#: inc/components/base_support/component.php:206
 msgid "Activated"
 msgstr "Aktiviert"
 
-#: inc/components/base_support/component.php:211
+#: inc/components/base_support/component.php:206
 msgid "Activating..."
 msgstr "Aktiviere..."
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:102
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:94
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:81
 msgid "9 - White or offwhite"
 msgstr "9 - Weiß oder offwhite"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:99
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:91
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:69
 msgid "6 - Subtle Text"
 msgstr "6 - Subtiler Text"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:98
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:90
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:65
 msgid "5 - Medium text"
 msgstr "5 - Mittlerer Text"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:97
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:89
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:61
 msgid "4 - Strong Text"
 msgstr "4 - Starker Text"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:96
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:88
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:57
 msgid "3 - Strongest text"
 msgstr "3 - Stärkster Text"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:95
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:87
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:53
 msgid "2 - Accent - alt"
 msgstr "2 - Akzent - alt"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:50
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:42
 msgid "Kadence Color Palette"
 msgstr "Kadence Farbpalette"
 
-#: inc/components/elementor_pro/component.php:105
+#: inc/components/elementor_pro/component.php:93
 msgid "Kadence Theme"
 msgstr "Kadence Theme"
 
-#: inc/components/accessibility/component.php:49
+#: inc/components/accessibility/component.php:41
 msgid "Skip to content"
 msgstr "Zum Inhalt springen"
 
-#: inc/components/layout/component.php:96
+#: inc/components/layout/component.php:95
 msgid "Add widgets here."
 msgstr "Widgets hier hinzufügen."
 
-#: inc/components/layout/component.php:86
+#: inc/components/layout/component.php:85
 msgid "Footer 6"
 msgstr "Footer 6"
 
-#: inc/components/layout/component.php:85
+#: inc/components/layout/component.php:84
 msgid "Footer 5"
 msgstr "Footer 5"
 
-#: inc/components/layout/component.php:84
+#: inc/components/layout/component.php:83
 msgid "Footer 4"
 msgstr "Footer 4"
 
-#: inc/components/layout/component.php:83
+#: inc/components/layout/component.php:82
 msgid "Footer 3"
 msgstr "Footer 3"
 
-#: inc/components/layout/component.php:81
+#: inc/components/layout/component.php:80
 msgid "Footer 1"
 msgstr "Footer 1"
 
-#: inc/components/layout/component.php:80
+#: inc/components/layout/component.php:79
 msgid "Sidebar 2"
 msgstr "Seitenleiste 2"
 
-#: inc/components/layout/component.php:79
+#: inc/components/layout/component.php:78
 msgid "Sidebar 1"
 msgstr "Seitenleiste 1"
 
-#: inc/components/breadcrumbs/component.php:152
+#: src/FSE/Style_Feed.php:173
+msgid "Larger"
+msgstr "Größer"
+
+#: inc/components/breadcrumbs/component.php:142
 msgid "Page"
 msgstr "Seite"
 
-#: inc/components/breadcrumbs/component.php:151
+#: inc/components/breadcrumbs/component.php:141
 msgid "Search results for"
 msgstr "Suchergebnisse für"
 
-#: inc/components/breadcrumbs/component.php:150
+#: inc/components/breadcrumbs/component.php:140
 msgid "Error 404"
 msgstr "Fehler 404"
 
-#: inc/components/color_palette/component.php:64
+#: inc/components/color_palette/component.php:75
+#: inc/components/color_palette/component.php:105
 msgid "Global Palette"
 msgstr "Globale Palette"
 
@@ -1457,7 +1751,8 @@ msgstr "Kreis"
 msgid "Check Mark"
 msgstr "Häkchen"
 
-#: inc/components/icons/component.php:1092
+#: inc/components/icons/component.php:1092 assets/js/admin/dashboard.js:1
+#: inc/dashboard/react/src/fse-repair.js:18
 msgid "Done"
 msgstr "Erledigt"
 
@@ -1508,21 +1803,21 @@ msgstr "Raster"
 msgid "User"
 msgstr "Benutzer"
 
-#: inc/components/icons/component.php:301
-#: inc/components/icons/component.php:309
+#: inc/components/icons/component.php:300
+#: inc/components/icons/component.php:308
 msgid "Github"
 msgstr "Github"
 
-#: inc/components/icons/component.php:211 assets/js/admin/customizer.js:2
+#: inc/components/icons/component.php:210 assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:115
 msgid "TikTok"
 msgstr "TikTok"
 
-#: inc/components/icons/component.php:155
+#: inc/components/icons/component.php:154
 msgid "Bag"
 msgstr "Tasche"
 
-#: inc/components/icons/component.php:147
+#: inc/components/icons/component.php:146
 msgid "Zoom In"
 msgstr "Vergrößern"
 
@@ -1535,146 +1830,148 @@ msgid "Name"
 msgstr "Name"
 
 #. translators: 1: Year
-#: inc/components/archive_title/component.php:76
+#: inc/components/archive_title/component.php:75
 msgid "Year: %s"
 msgstr "Jahr: %s"
 
 #. translators: 1: Month
-#: inc/components/archive_title/component.php:73
+#: inc/components/archive_title/component.php:72
 msgid "Month: %s"
 msgstr "Monat: %s"
 
 #. translators: 1: Day
-#: inc/components/archive_title/component.php:70
+#: inc/components/archive_title/component.php:69
 msgid "Day: %s"
 msgstr "Tag: %s"
 
 #. translators: 1: Author Name
-#: inc/components/archive_title/component.php:67
+#: inc/components/archive_title/component.php:66
 msgid "Author: %s"
 msgstr "Autor: %s"
 
-#: inc/components/woocommerce/component.php:1385
-#: inc/components/woocommerce/component.php:1397
+#: inc/components/woocommerce/component.php:1377
+#: inc/components/woocommerce/component.php:1389
 msgid "List View"
 msgstr "Listenansicht"
 
-#: inc/components/options/component.php:3359
+#: inc/components/options/component.php:3362
 msgid "Secure Payments"
 msgstr "Sichere Zahlungen"
 
-#: inc/components/options/component.php:3358
+#: inc/components/options/component.php:3361
 msgid "No Hassle Refunds"
 msgstr "Unproblematische Rückerstattungen"
 
-#: inc/components/options/component.php:1391
-#: inc/components/options/component.php:1784
+#: inc/components/options/component.php:1394
+#: inc/components/options/component.php:1787
 msgid "Insert HTML here"
 msgstr "HTML hier einfügen"
 
-#: inc/components/elementor/component.php:449
+#: inc/components/elementor/component.php:458
 msgid "Theme Global Colors"
 msgstr "Theme Globale Farben"
 
-#: inc/components/color_palette/component.php:105
-#: inc/components/elementor/component.php:254
-#: inc/components/elementor/component.php:301
-#: inc/components/elementor/component.php:504
-#: inc/components/style_guide/component.php:116
+#: inc/components/color_palette/component.php:171
+#: inc/components/elementor/component.php:263
+#: inc/components/elementor/component.php:310
+#: inc/components/elementor/component.php:513
+#: inc/components/style_guide/component.php:118
 msgid "Medium text"
 msgstr "Mittelgroßer Text"
 
-#: inc/components/bbpress/component.php:71
-#: inc/components/icons/component.php:115 assets/js/admin/meta.js:1
+#: inc/components/bbpress/component.php:66
+#: inc/components/icons/component.php:114 assets/js/admin/meta.js:1
 #: inc/meta/react/src/layout.js:213 inc/meta/react/src/layout.js:222
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: inc/customizer/class-theme-customizer.php:1382
-#: inc/customizer/class-theme-customizer.php:1387
+#: inc/customizer/class-theme-customizer.php:1361
+#: inc/customizer/class-theme-customizer.php:1366
 msgid "Archive"
 msgstr "Archiv"
 
-#: inc/customizer/class-theme-customizer.php:1258
-#: inc/customizer/class-theme-customizer.php:1263
+#: inc/customizer/class-theme-customizer.php:1237
+#: inc/customizer/class-theme-customizer.php:1242
 msgid "Course Archive"
 msgstr "Kurs Archiv"
 
-#: inc/customizer/class-theme-customizer.php:1167
-#: inc/customizer/class-theme-customizer.php:1172
+#: inc/customizer/class-theme-customizer.php:1146
+#: inc/customizer/class-theme-customizer.php:1151
 msgid "Groups Layout"
 msgstr "Gruppen-Layout"
 
-#: inc/customizer/class-theme-customizer.php:1080
-#: inc/customizer/class-theme-customizer.php:1085
+#: inc/customizer/class-theme-customizer.php:1059
+#: inc/customizer/class-theme-customizer.php:1064
 msgid "Product Catalog"
 msgstr "Produktkatalog"
 
-#: inc/customizer/class-theme-customizer.php:994
-#: inc/customizer/class-theme-customizer.php:998
+#: inc/customizer/class-theme-customizer.php:973
+#: inc/customizer/class-theme-customizer.php:977
 msgid "Search Results"
 msgstr "Suchergebnisse"
 
-#: inc/customizer/class-theme-customizer.php:929 assets/js/admin/dashboard.js:1
-#: inc/dashboard/react/src/customizer.js:47
+#: inc/customizer/class-theme-customizer.php:908
+#: assets/js/admin/dashboard.js:13 inc/dashboard/react/src/customizer.js:47
 msgid "Footer Layout"
 msgstr "Footer Layout"
 
-#: inc/customizer/class-theme-customizer.php:904
+#: inc/customizer/class-theme-customizer.php:883
 msgid "Header Search"
 msgstr "Header-Suche"
 
-#: inc/customizer/class-theme-customizer.php:854
+#: inc/customizer/class-theme-customizer.php:833
 msgid "Header Cart"
 msgstr "Header Warenkorb"
 
-#: inc/customizer/class-theme-customizer.php:844
-#: inc/customizer/class-theme-customizer.php:849
+#: inc/customizer/class-theme-customizer.php:823
+#: inc/customizer/class-theme-customizer.php:828
 msgid "HTML Editor"
 msgstr "HTML-Editor"
 
-#: inc/customizer/class-theme-customizer.php:734
+#: inc/customizer/class-theme-customizer.php:713
 msgid "Performance"
 msgstr "Leistung"
 
-#: inc/components/style_guide/component.php:251
-#: inc/customizer/class-theme-customizer.php:704 assets/js/admin/dashboard.js:1
-#: inc/dashboard/react/src/customizer.js:26
+#: inc/components/style_guide/component.php:258
+#: inc/customizer/class-theme-customizer.php:683
+#: assets/js/admin/dashboard.js:13 inc/dashboard/react/src/customizer.js:26
 msgid "Typography"
 msgstr "Typografie"
 
-#: inc/components/style_guide/component.php:197
+#: inc/components/style_guide/component.php:199
 msgid "Buttons"
 msgstr "Buttons"
 
-#: inc/customizer/class-theme-customizer.php:674
+#: inc/customizer/class-theme-customizer.php:653
 msgid "Sidebar"
 msgstr "Seitenleiste"
 
-#: inc/customizer/class-theme-customizer.php:629
+#: inc/customizer/class-theme-customizer.php:608
 msgid "bbPress"
 msgstr "bbPress"
 
-#: inc/customizer/class-theme-customizer.php:619
+#: inc/customizer/class-theme-customizer.php:598
 msgid "LifterLMS"
 msgstr "LifterLMS"
 
-#: inc/customizer/class-theme-customizer.php:609
+#: inc/customizer/class-theme-customizer.php:588
 msgid "LearnDash"
 msgstr "LearnDash"
 
-#: inc/components/nav_menus/component.php:86
-#: inc/customizer/class-theme-customizer.php:595
-#: inc/template-functions/footer-functions.php:87
+#: fse/patterns/footer-contact.php:63 inc/components/nav_menus/component.php:86
+#: inc/customizer/class-theme-customizer.php:574
+#: inc/template-functions/footer-functions.php:87 src/FSE/Repair.php:1046
+#: src/FSE/Templates.php:183
 msgid "Footer"
 msgstr "Footer"
 
-#: inc/customizer/class-theme-customizer.php:591
+#: inc/customizer/class-theme-customizer.php:570 src/FSE/Repair.php:1045
+#: src/FSE/Templates.php:179
 msgid "Header"
 msgstr "Header"
 
-#: inc/customizer/class-theme-customizer.php:274
-#: inc/customizer/class-theme-customizer.php:281
+#: inc/customizer/class-theme-customizer.php:253
+#: inc/customizer/class-theme-customizer.php:260
 msgid "Cart"
 msgstr "Warenkorb"
 
@@ -1699,7 +1996,7 @@ msgstr "Sidebar Padding"
 msgid "Sidebar Background"
 msgstr "Hintergrundfarbe Seitenleiste"
 
-#: inc/customizer/options/general-performance-options.php:54
+#: inc/customizer/options/general-performance-options.php:53
 msgid "Enable Lightbox"
 msgstr "Lightbox aktivieren"
 
@@ -1739,6 +2036,7 @@ msgid "Page Title"
 msgstr "Seitentitel"
 
 #: inc/customizer/options/header-mobile-button-options.php:102
+#: src/FSE/Style_Feed.php:172 src/FSE/Style_Feed.php:192
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/sorter/setting-sorter-component.js:59
 msgid "Large"
@@ -1746,6 +2044,7 @@ msgstr "Groß"
 
 #: inc/components/icons/component.php:424
 #: inc/customizer/options/header-mobile-button-options.php:98
+#: src/FSE/Style_Feed.php:171 src/FSE/Style_Feed.php:191
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:97
 #: inc/customizer/react/src/sorter/setting-sorter-component.js:53
@@ -1753,6 +2052,7 @@ msgid "Medium"
 msgstr "Mittel"
 
 #: inc/customizer/options/header-mobile-button-options.php:95
+#: src/FSE/Style_Feed.php:170 src/FSE/Style_Feed.php:190
 msgid "Small"
 msgstr "Klein"
 
@@ -1843,13 +2143,13 @@ msgstr "Eine Spalte"
 msgid "Always Visible"
 msgstr "Immer sichtbar"
 
-#: inc/customizer/options/custom-layout-options.php:562
-#: inc/customizer/options/custom-layout-options.php:590
-#: inc/customizer/options/custom-layout-options.php:1397
+#: inc/customizer/options/custom-layout-options.php:583
+#: inc/customizer/options/custom-layout-options.php:614
+#: inc/customizer/options/custom-layout-options.php:1451
 msgid "Title Background"
 msgstr "Titel Hintergrund"
 
-#: inc/customizer/options/custom-layout-options.php:323
+#: inc/customizer/options/custom-layout-options.php:326
 #: inc/customizer/options/product-archive-layout-options.php:256
 msgid "Title Font"
 msgstr "Titel Schrift"
@@ -1871,7 +2171,7 @@ msgstr "Titel anzeigen?"
 msgid "Title"
 msgstr "Titel"
 
-#: inc/customizer/options/custom-layout-options.php:986
+#: inc/customizer/options/custom-layout-options.php:1013
 #: inc/customizer/options/learndash-essays-layout-options.php:678
 #: inc/customizer/options/lifter-course-layout-options.php:792
 #: inc/customizer/options/lifter-lesson-layout-options.php:678
@@ -1883,27 +2183,27 @@ msgstr "Titel"
 msgid "Show Comments?"
 msgstr "Kommentare anzeigen?"
 
-#: inc/components/base_support/component.php:326
+#: inc/components/base_support/component.php:321
 msgid "Security Error, Please reload the page."
 msgstr "Sicherheitsfehler, bitte lade die Seite neu."
 
-#: inc/components/options/component.php:3345
+#: inc/components/options/component.php:3348
 msgid "& Free Shipping"
 msgstr "& Kostenloser Versand"
 
-#: inc/customizer/options/custom-layout-options.php:970
+#: inc/customizer/options/custom-layout-options.php:997
 msgid "1:2"
 msgstr "1:2"
 
-#: inc/customizer/options/custom-layout-options.php:1833
+#: inc/customizer/options/custom-layout-options.php:1917
 msgid "Archive Background"
 msgstr "Archiv Hintergrund"
 
-#: inc/customizer/options/custom-layout-options.php:1574
+#: inc/customizer/options/custom-layout-options.php:1631
 msgid "Archive Columns"
 msgstr "Archiv Spalten"
 
-#: inc/customizer/options/custom-layout-options.php:1851
+#: inc/customizer/options/custom-layout-options.php:1935
 #: inc/customizer/options/forum-archive-layout-options.php:765
 #: inc/customizer/options/learndash-course-archive-layout-options.php:591
 #: inc/customizer/options/lifter-course-archive-layout-options.php:590
@@ -1914,12 +2214,12 @@ msgstr "Archiv Spalten"
 msgid "Archive Content Background"
 msgstr "Archiv Inhalt Hintergrund"
 
-#: inc/customizer/options/custom-layout-options.php:1531
+#: inc/customizer/options/custom-layout-options.php:1588
 #: inc/customizer/options/tutor-course-archive-layout-options.php:468
 msgid "Archive Default Sidebar"
 msgstr "Archiv Standard-Seitenleiste"
 
-#: inc/customizer/options/custom-layout-options.php:1134
+#: inc/customizer/options/custom-layout-options.php:1161
 msgid "Archive Title Align"
 msgstr "Archiv Titel Ausrichtung"
 
@@ -1938,7 +2238,7 @@ msgstr "Autor-Box Stil"
 msgid "Available Placeholders: {copyright} {year} {site-title} {theme-credit}"
 msgstr "Verfügbare Platzhalter: {copyright} {year} {site-title} {theme-credit}"
 
-#: inc/components/bbpress/component.php:155
+#: inc/components/bbpress/component.php:150
 msgid "Back to:"
 msgstr "Zurück zu:"
 
@@ -1982,7 +2282,7 @@ msgstr "Button-Stil"
 msgid "Button Visibility"
 msgstr "Button-Sichtbarkeit"
 
-#: inc/customizer/options/custom-layout-options.php:404
+#: inc/customizer/options/custom-layout-options.php:413
 #: inc/customizer/options/post-layout-options.php:350
 msgid "Category Font"
 msgstr "Kategorie Schrift"
@@ -1993,7 +2293,7 @@ msgstr "Kategorie Schrift"
 msgid "Center"
 msgstr "Mitte"
 
-#: inc/components/nav_menus/nav-widget-settings.php:70
+#: inc/components/nav_menus/nav-widget-settings.php:62
 msgid "Collapse sub menu items"
 msgstr "Untermenüpunkte einklappen"
 
@@ -2028,8 +2328,8 @@ msgstr "Kurs Archiv Titel Hintergrund"
 msgid "Course Content Background"
 msgstr "Kursinhalt Hintergrund"
 
-#: inc/customizer/class-theme-customizer.php:1192
-#: inc/customizer/class-theme-customizer.php:1197
+#: inc/customizer/class-theme-customizer.php:1171
+#: inc/customizer/class-theme-customizer.php:1176
 msgid "Course Grid Design"
 msgstr "Kurs Raster Design"
 
@@ -2066,18 +2366,13 @@ msgstr "Kurstitel Layout"
 msgid "Course and Membership Items Columns"
 msgstr "Spalten für Kurs- und Mitgliedschaftselemente"
 
-#: inc/customizer/options/custom-layout-options.php:757
+#: inc/customizer/options/custom-layout-options.php:784
 msgid "Default Sidebar"
 msgstr "Standard-Seitenleiste"
 
 #: inc/customizer/options/woo-store-notice-options.php:80
 msgid "Disable Dismiss Button?"
 msgstr "Button \"Ausblenden\" deaktivieren?"
-
-#: inc/customizer/options/header-trigger-options.php:299
-#: inc/customizer/options/header-trigger-options.php:307
-msgid "Drawer Container Options"
-msgstr "Optionen für Schubladencontainer"
 
 #: inc/customizer/options/header-navigation-options.php:429
 #: inc/customizer/options/header-navigation-options.php:437
@@ -2086,11 +2381,11 @@ msgstr "Optionen für Schubladencontainer"
 msgid "Dropdown Options"
 msgstr "Dropdown Optionen"
 
-#: inc/customizer/options/general-performance-options.php:95
+#: inc/customizer/options/general-performance-options.php:94
 msgid "Enable CSS Preload"
 msgstr "CSS Preload aktivieren"
 
-#: inc/customizer/options/general-performance-options.php:47
+#: inc/customizer/options/general-performance-options.php:46
 msgid "Enable Scroll To ID"
 msgstr "Scrollen zur ID aktivieren"
 
@@ -2139,8 +2434,8 @@ msgstr "Menüpunkte ausfüllen und zentrieren?"
 msgid "Focus/Hover Color"
 msgstr "Fokus/Hover Farbe"
 
-#: inc/customizer/class-theme-customizer.php:1231
-#: inc/customizer/class-theme-customizer.php:1236
+#: inc/customizer/class-theme-customizer.php:1210
+#: inc/customizer/class-theme-customizer.php:1215
 msgid "Forum Archive"
 msgstr "Forum Archiv"
 
@@ -2154,7 +2449,7 @@ msgstr "Volle Höhe Unterstrich"
 msgid "Full Height Underline Hover/Active"
 msgstr "Volle Höhe Unterstrich Hover/Aktiv"
 
-#: inc/components/options/component.php:3370
+#: inc/components/options/component.php:3373
 msgid "GUARANTEED SAFE CHECKOUT"
 msgstr "GARANTIERT SICHERER CHECKOUT"
 
@@ -2189,12 +2484,12 @@ msgstr "Gruppe Titel Hintergrund"
 msgid "Group Title Font"
 msgstr "Gruppe Titel Schrift"
 
-#: inc/customizer/class-theme-customizer.php:859
+#: inc/customizer/class-theme-customizer.php:838
 msgid "Header Cart Design"
 msgstr "Header Warenkorb Design"
 
-#: inc/customizer/class-theme-customizer.php:779
-#: inc/customizer/class-theme-customizer.php:784
+#: inc/customizer/class-theme-customizer.php:758
+#: inc/customizer/class-theme-customizer.php:763
 msgid "Header Off Canvas"
 msgstr "Header Off Canvas"
 
@@ -2203,7 +2498,7 @@ msgid "Info Colors"
 msgstr "Info Farben"
 
 #. translators: %s: stylesheet handle
-#: inc/components/styles/component.php:4448
+#: inc/components/styles/component.php:4445
 msgid "Invalid theme stylesheet handle: %s"
 msgstr "Ungültiges Theme-Stylesheet-Handle: %s"
 
@@ -2225,10 +2520,10 @@ msgstr "Lektion Vorschaubild Seitenverhältnis"
 msgid "Lg"
 msgstr "Lg"
 
-#: inc/components/color_palette/component.php:120
-#: inc/components/elementor/component.php:269
-#: inc/components/elementor/component.php:316
-#: inc/components/elementor/component.php:519
+#: inc/components/color_palette/component.php:186
+#: inc/components/elementor/component.php:278
+#: inc/components/elementor/component.php:325
+#: inc/components/elementor/component.php:528
 msgid "Lighter Background"
 msgstr "Hellerer Hintergrund"
 
@@ -2242,7 +2537,7 @@ msgstr "Nur eingeloggt"
 msgid "Logged Out Only"
 msgstr "Nur ausgeloggt"
 
-#: inc/customizer/class-theme-customizer.php:769
+#: inc/customizer/class-theme-customizer.php:748
 msgid "Main Row"
 msgstr "Hauptzeile"
 
@@ -2250,8 +2545,8 @@ msgstr "Hauptzeile"
 msgid "Md"
 msgstr "Md"
 
-#: inc/customizer/class-theme-customizer.php:1288
-#: inc/customizer/class-theme-customizer.php:1293
+#: inc/customizer/class-theme-customizer.php:1267
+#: inc/customizer/class-theme-customizer.php:1272
 msgid "Membership Archive"
 msgstr "Mitgliedschaft Archiv"
 
@@ -2271,7 +2566,7 @@ msgstr "Mitgliedschaft Archiv Titel Ausrichtung"
 msgid "Membership Archive Title Background"
 msgstr "Mitgliedschaft Archiv Titel Hintergrund"
 
-#: inc/customizer/class-theme-customizer.php:1283
+#: inc/customizer/class-theme-customizer.php:1262
 #: inc/customizer/options/lifter-member-layout-options.php:153
 #: inc/customizer/options/lifter-member-layout-options.php:159
 msgid "Membership Layout"
@@ -2286,7 +2581,7 @@ msgstr "Mitgliedschaft Titel Ausrichtung"
 msgid "Menu items are full height"
 msgstr "Menüpunkte sind in voller Höhe"
 
-#: inc/customizer/options/custom-layout-options.php:499
+#: inc/customizer/options/custom-layout-options.php:517
 #: inc/customizer/options/page-layout-options.php:372
 #: inc/customizer/options/post-layout-options.php:420
 msgid "Meta Colors"
@@ -2370,7 +2665,7 @@ msgstr "Änliche Beiträge Abschnittstitel Schrift"
 msgid "SEOPress (must have activated in plugin)"
 msgstr "SEOPress (muss im Plugin aktiviert sein)"
 
-#: inc/components/options/component.php:3357
+#: inc/components/options/component.php:3360
 msgid "Satisfaction Guaranteed"
 msgstr "Zufriedenheitsgarantie"
 
@@ -2386,7 +2681,7 @@ msgstr "Suche-Innenabstand"
 msgid "Search only Products?"
 msgstr "Nur nach Produkten suchen?"
 
-#: inc/components/base_support/component.php:329
+#: inc/components/base_support/component.php:324
 msgid "Security Error, Need higher Permissions to install plugin."
 msgstr "Sicherheitsfehler, zum Installieren des Plugins werden höhere Berechtigungen benötigt."
 
@@ -2399,7 +2694,7 @@ msgstr "Link-Attribut Sponsored setzen?"
 msgid "Set link to Download?"
 msgstr "Link zum Download setzen?"
 
-#: inc/customizer/options/custom-layout-options.php:1052
+#: inc/customizer/options/custom-layout-options.php:1079
 #: inc/customizer/options/forum-archive-layout-options.php:69
 #: inc/customizer/options/learndash-course-archive-layout-options.php:68
 #: inc/customizer/options/lifter-course-archive-layout-options.php:68
@@ -2465,7 +2760,7 @@ msgstr "Thementitel anzeigen?"
 msgid "Show User Name and Avatar?"
 msgstr "Benutzername und Avatar anzeigen?"
 
-#: inc/customizer/class-theme-customizer.php:679
+#: inc/customizer/class-theme-customizer.php:658
 msgid "Sidebar Design"
 msgstr "Seitenleiste Design"
 
@@ -2483,35 +2778,35 @@ msgstr "Sm"
 msgid "Stretch Menu?"
 msgstr "Menü strecken?"
 
-#: inc/components/color_palette/component.php:110
-#: inc/components/elementor/component.php:259
-#: inc/components/elementor/component.php:306
-#: inc/components/elementor/component.php:509
+#: inc/components/color_palette/component.php:176
+#: inc/components/elementor/component.php:268
+#: inc/components/elementor/component.php:315
+#: inc/components/elementor/component.php:518
 msgid "Subtle Text"
 msgstr "Subtiler Text"
 
-#: inc/components/base_support/component.php:207
+#: inc/components/base_support/component.php:202
 msgid "Thanks for choosing the Kadence Theme!"
 msgstr "Vielen Dank, dass du dich für das Kadence-Theme entschieden hast!"
 
 #. translators: %s: template tag name
-#: inc/components/template_tags.php:81
+#: inc/components/template_tags.php:150
 msgid "The template tag %s does not exist."
 msgstr "Das Template-Tag %s existiert nicht."
 
 #. translators: 1: template tag method name, 2: component class name
-#: inc/components/template_tags.php:110
+#: inc/components/template_tags.php:179
 msgid "The template tag method %1$s registered by theme component %2$s must either be a callable or an array."
 msgstr "Die von der Theme-Komponente %2$s registrierte Template-Tag-Methode %1$s muss entweder ein Callable oder ein Array sein."
 
 #. translators: 1: classname/type of the variable, 2: interface name
-#: inc/components/template_tags.php:54
+#: inc/components/template_tags.php:123
 msgid "The theme templating component %1$s does not implement the %2$s interface."
 msgstr "Die Theme-Templating-Komponente %1$s implementiert nicht die Schnittstelle %2$s."
 
-#: inc/components/elementor/component.php:239
-#: inc/components/elementor/component.php:286
-#: inc/components/elementor/component.php:489
+#: inc/components/elementor/component.php:248
+#: inc/components/elementor/component.php:295
+#: inc/components/elementor/component.php:498
 msgid "Theme Accent - alt"
 msgstr "Theme Akzente - alternativ"
 
@@ -2564,7 +2859,7 @@ msgstr "Auslöser-Innenabstand"
 msgid "Trigger Style"
 msgstr "Auslöser-Stil"
 
-#: inc/customizer/class-theme-customizer.php:639
+#: inc/customizer/class-theme-customizer.php:618
 msgid "TutorLMS"
 msgstr "TutorLMS"
 
@@ -2577,7 +2872,7 @@ msgstr "Zwei Spalten Kacheln"
 msgid "Underline Hover/Active"
 msgstr "Unterstrichen Hover/Active"
 
-#: inc/components/woocommerce/component.php:1108
+#: inc/components/woocommerce/component.php:1100
 msgid "Update Profile Photo"
 msgstr "Profilfoto aktualisieren"
 
@@ -2589,17 +2884,17 @@ msgstr "Autor-Archiv-Link verwenden?"
 msgid "Use icon for home?"
 msgstr "Icon für Startseite verwenden?"
 
-#: inc/components/color_palette/component.php:125
-#: inc/components/elementor/component.php:274
-#: inc/components/elementor/component.php:321
-#: inc/components/elementor/component.php:524
-#: inc/components/style_guide/component.php:137
+#: inc/components/color_palette/component.php:191
+#: inc/components/elementor/component.php:283
+#: inc/components/elementor/component.php:330
+#: inc/components/elementor/component.php:533
+#: inc/components/style_guide/component.php:139
 msgid "White or offwhite"
 msgstr "Weiß oder cremefarben"
 
-#: inc/customizer/options/footer-bottom-options.php:292
-#: inc/customizer/options/footer-middle-options.php:286
-#: inc/customizer/options/footer-top-options.php:286
+#: inc/customizer/options/footer-bottom-options.php:293
+#: inc/customizer/options/footer-middle-options.php:287
+#: inc/customizer/options/footer-top-options.php:287
 #: inc/customizer/options/general-sidebar-options.php:111
 msgid "Widget Spacing"
 msgstr "Widget Abstand"
@@ -2613,25 +2908,25 @@ msgid "https://www.example.com"
 msgstr "https://www.example.com"
 
 #. translators: 1: template tag method name, 2: component class name
-#: inc/components/template_tags.php:121
+#: inc/components/template_tags.php:190
 msgid "The template tag method %1$s registered by theme component %2$s conflicts with an already registered template tag of the same name."
 msgstr "Die Template-Tag-Methode %1$s, die von der Theme-Komponente %2$s registriert ist, steht mit einem bereits registrierten Template-Tag mit demselben Namen in Konflikt."
 
-#: inc/dashboard/class-theme-dashboard.php:114
+#: inc/dashboard/class-theme-dashboard.php:116
 msgid "Activate Kadence Starter Templates"
 msgstr "Aktiviere Kadence Starter Templates"
 
-#: inc/dashboard/class-theme-dashboard.php:111
+#: inc/dashboard/class-theme-dashboard.php:113
 msgid "Install Kadence Starter Templates"
 msgstr "Installiere Kadence Starter Templates"
 
-#: inc/customizer/class-theme-customizer.php:665
-#: inc/customizer/class-theme-customizer.php:789
+#: inc/customizer/class-theme-customizer.php:644
+#: inc/customizer/class-theme-customizer.php:768
 msgid "Site Identity"
 msgstr "Website-Identität"
 
-#: inc/customizer/class-theme-customizer.php:1397
-#: inc/customizer/options/custom-layout-options.php:1865
+#: inc/customizer/class-theme-customizer.php:1376
+#: inc/customizer/options/custom-layout-options.php:1949
 msgid "Custom Post Types"
 msgstr "Individuelle Inhaltstypen"
 
@@ -2644,14 +2939,14 @@ msgstr "Hintergrund für Inhalt"
 msgid "Post Background"
 msgstr "Hintergrund für Beitrag"
 
-#: inc/customizer/options/custom-layout-options.php:533
+#: inc/customizer/options/custom-layout-options.php:551
 #: inc/customizer/options/page-layout-options.php:412
 #: inc/customizer/options/post-layout-options.php:454
 #: inc/customizer/options/topic-layout-options.php:576
 msgid "Meta Font"
 msgstr "Meta Schriftart"
 
-#: inc/components/options/component.php:3356
+#: inc/components/options/component.php:3359
 msgid "Free shipping on orders over $50!"
 msgstr "Kostenloser Versand bei Bestellungen über 50 €!"
 
@@ -2664,42 +2959,42 @@ msgstr "Modal Hintergrund"
 msgid "john@example.com"
 msgstr "john@beispiel.de"
 
-#: inc/customizer/class-theme-customizer.php:829
-#: inc/customizer/class-theme-customizer.php:834
+#: inc/customizer/class-theme-customizer.php:808
+#: inc/customizer/class-theme-customizer.php:813
 msgid "Header Mobile Button"
 msgstr "Header Mobilgerät Button"
 
-#: inc/customizer/class-theme-customizer.php:864
-#: inc/customizer/class-theme-customizer.php:869
+#: inc/customizer/class-theme-customizer.php:843
+#: inc/customizer/class-theme-customizer.php:848
 msgid "Mobile Header Cart"
 msgstr "Mobilgerät Header Warenkorb"
 
-#: inc/customizer/class-theme-customizer.php:814
-#: inc/customizer/class-theme-customizer.php:819
+#: inc/customizer/class-theme-customizer.php:793
+#: inc/customizer/class-theme-customizer.php:798
 msgid "Mobile Trigger"
 msgstr "Mobilgerät Trigger"
 
-#: inc/components/layout/component.php:82
+#: inc/components/layout/component.php:81
 msgid "Footer 2"
 msgstr "Footer 2"
 
-#: inc/customizer/class-theme-customizer.php:959
-#: inc/customizer/class-theme-customizer.php:964
+#: inc/customizer/class-theme-customizer.php:938
+#: inc/customizer/class-theme-customizer.php:943
 msgid "Footer Bottom"
 msgstr "Footer unten"
 
-#: inc/customizer/class-theme-customizer.php:949
-#: inc/customizer/class-theme-customizer.php:954
+#: inc/customizer/class-theme-customizer.php:928
+#: inc/customizer/class-theme-customizer.php:933
 msgid "Footer Middle"
 msgstr "Footer Mitte"
 
-#: inc/customizer/class-theme-customizer.php:939
-#: inc/customizer/class-theme-customizer.php:944
+#: inc/customizer/class-theme-customizer.php:918
+#: inc/customizer/class-theme-customizer.php:923
 msgid "Footer Top"
 msgstr "Footer oben"
 
-#: inc/customizer/class-theme-customizer.php:874
-#: inc/customizer/class-theme-customizer.php:879
+#: inc/customizer/class-theme-customizer.php:853
+#: inc/customizer/class-theme-customizer.php:858
 msgid "Header Button"
 msgstr "Header-Button"
 
@@ -2713,17 +3008,8 @@ msgstr "Seitenleiste in den Header verschieben?"
 msgid "Account"
 msgstr "Konto"
 
-#: inc/customizer/options/header-navigation-options.php:114
-#: inc/customizer/options/header-navigation-options.php:115
-#: inc/customizer/options/header-secondary-navigation-options.php:114
-#: inc/customizer/options/header-secondary-navigation-options.php:115
-#: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/color-link/color-link-component.js:37
-msgid "Hover"
-msgstr "Bei Mauszeigerkontakt"
-
-#: inc/components/woocommerce/component.php:1388
-#: inc/components/woocommerce/component.php:1394
+#: inc/components/woocommerce/component.php:1380
+#: inc/components/woocommerce/component.php:1386
 msgid "Grid View"
 msgstr "Rasteransicht"
 
@@ -2732,7 +3018,7 @@ msgstr "Rasteransicht"
 msgid "Custom"
 msgstr "Individuell"
 
-#: inc/customizer/options/custom-layout-options.php:653
+#: inc/customizer/options/custom-layout-options.php:680
 msgid "Top Border"
 msgstr "Oberer Rand"
 
@@ -2740,17 +3026,17 @@ msgstr "Oberer Rand"
 msgid "Website"
 msgstr "Website"
 
-#: inc/customizer/class-theme-customizer.php:714
-#: inc/customizer/class-theme-customizer.php:719
+#: inc/customizer/class-theme-customizer.php:693
+#: inc/customizer/class-theme-customizer.php:698
 msgid "Scroll To Top"
 msgstr "Nach oben scrollen"
 
-#: inc/customizer/options/custom-layout-options.php:353
+#: inc/customizer/options/custom-layout-options.php:359
 #: inc/customizer/options/post-layout-options.php:302
 msgid "Category Colors"
 msgstr "Kategorie-Farben"
 
-#: inc/customizer/class-theme-customizer.php:764
+#: inc/customizer/class-theme-customizer.php:743
 msgid "Top Row"
 msgstr "Obere Reihe"
 
@@ -2759,22 +3045,22 @@ msgstr "Obere Reihe"
 msgid "Bordered"
 msgstr "Umrandet"
 
-#: inc/components/color_palette/component.php:95
-#: inc/components/elementor/component.php:244
-#: inc/components/elementor/component.php:291
-#: inc/components/elementor/component.php:494
-#: inc/components/style_guide/component.php:108
+#: inc/components/color_palette/component.php:161
+#: inc/components/elementor/component.php:253
+#: inc/components/elementor/component.php:300
+#: inc/components/elementor/component.php:503
+#: inc/components/style_guide/component.php:110
 msgid "Strongest text"
 msgstr "Fettgedrucktester Text"
 
-#: inc/components/color_palette/component.php:100
-#: inc/components/elementor/component.php:249
-#: inc/components/elementor/component.php:296
-#: inc/components/elementor/component.php:499
+#: inc/components/color_palette/component.php:166
+#: inc/components/elementor/component.php:258
+#: inc/components/elementor/component.php:305
+#: inc/components/elementor/component.php:508
 msgid "Strong Text"
 msgstr "Fettgedruckter Text"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:94
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:86
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:49
 msgid "1 - Accent"
@@ -2790,7 +3076,7 @@ msgstr "Titel des Quiz"
 msgid "Label Font"
 msgstr "Schrift der Beschriftung"
 
-#: inc/customizer/class-theme-customizer.php:774
+#: inc/customizer/class-theme-customizer.php:753
 msgid "Bottom Row"
 msgstr "Untere Zeile"
 
@@ -2799,9 +3085,9 @@ msgstr "Untere Zeile"
 msgid "Focus Title"
 msgstr "Fokus-Titel"
 
-#: inc/customizer/class-theme-customizer.php:1147
-#: inc/customizer/class-theme-customizer.php:1152
-#: inc/customizer/class-theme-customizer.php:1278
+#: inc/customizer/class-theme-customizer.php:1126
+#: inc/customizer/class-theme-customizer.php:1131
+#: inc/customizer/class-theme-customizer.php:1257
 #: inc/customizer/options/learndash-quiz-layout-options.php:471
 #: inc/customizer/options/learndash-quiz-layout-options.php:478
 #: inc/customizer/options/learndash-quiz-layout-options.php:484
@@ -2819,13 +3105,13 @@ msgstr "Titel des Aufsatzes"
 msgid "Search Icon"
 msgstr "Such-Icon"
 
-#: inc/components/elementor/component.php:234
-#: inc/components/elementor/component.php:281
-#: inc/components/elementor/component.php:484
+#: inc/components/elementor/component.php:243
+#: inc/components/elementor/component.php:290
+#: inc/components/elementor/component.php:493
 msgid "Theme Accent"
 msgstr "Theme-Akzent"
 
-#: inc/components/woocommerce/component.php:1073
+#: inc/components/woocommerce/component.php:1065
 msgid "Cart Summary"
 msgstr "Warenkorb-Übersicht"
 
@@ -2838,19 +3124,19 @@ msgid "Trigger Font"
 msgstr "Schalterschrift"
 
 #. translators: %s: <strong> <a>
-#: inc/components/base_support/component.php:209
+#: inc/components/base_support/component.php:204
 msgid "Want to get started with a beautiful AI Powered %1$sstarter template%2$s? Install the Kadence AI Powered Starter Templates plugin to launch an AI optimized website in minutes."
 msgstr "Möchtest du mit einem schönen KI-gestützten %1$sStarter-Template%2$s loslegen? Installiere das Plugin Kadence AI Powered Starter Templates, um in wenigen Minuten eine KI-optimierte Website zu erstellen."
 
-#: inc/components/color_palette/component.php:90
-#: inc/components/style_guide/component.php:95
+#: inc/components/color_palette/component.php:156
+#: inc/components/style_guide/component.php:97
 msgid "Accent - alt"
 msgstr "Akzent – alternativ"
 
-#: inc/customizer/class-theme-customizer.php:1157
-#: inc/customizer/class-theme-customizer.php:1162
-#: inc/customizer/class-theme-customizer.php:1209
-#: inc/customizer/class-theme-customizer.php:1214
+#: inc/customizer/class-theme-customizer.php:1136
+#: inc/customizer/class-theme-customizer.php:1141
+#: inc/customizer/class-theme-customizer.php:1188
+#: inc/customizer/class-theme-customizer.php:1193
 #: inc/customizer/options/learndash-topic-layout-options.php:471
 #: inc/customizer/options/learndash-topic-layout-options.php:478
 #: inc/customizer/options/learndash-topic-layout-options.php:484
@@ -2860,8 +3146,8 @@ msgstr "Akzent – alternativ"
 msgid "Topic Layout"
 msgstr "Thema-Layout"
 
-#: inc/customizer/class-theme-customizer.php:1177
-#: inc/customizer/class-theme-customizer.php:1182
+#: inc/customizer/class-theme-customizer.php:1156
+#: inc/customizer/class-theme-customizer.php:1161
 #: inc/customizer/options/learndash-essays-layout-options.php:471
 #: inc/customizer/options/learndash-essays-layout-options.php:478
 #: inc/customizer/options/learndash-essays-layout-options.php:484
@@ -2884,13 +3170,17 @@ msgstr "Such-Stil"
 msgid "Stretch Full"
 msgstr "Vollständig strecken"
 
-#: inc/customizer/class-theme-customizer.php:1105
+#: inc/customizer/class-theme-customizer.php:1084
 msgid "Store Notice"
 msgstr "Shop-Mitteilung"
 
-#: inc/customizer/options/custom-layout-options.php:1607
+#: inc/customizer/options/custom-layout-options.php:1664
 msgid "Item Elements"
 msgstr "Elemente"
+
+#: inc/customizer/options/header-search-options.php:395
+msgid "Modal Options"
+msgstr "Modal-Optionen"
 
 #: inc/customizer/options/header-search-options.php:158
 msgid "Search Border"
@@ -2911,7 +3201,7 @@ msgstr "Kurshintergrund"
 msgid "Quiz Title Layout"
 msgstr "Quiz-Titellayout"
 
-#: inc/customizer/class-theme-customizer.php:839
+#: inc/customizer/class-theme-customizer.php:818
 msgid "Header Mobile HTML"
 msgstr "HTML des Mobilgerät-Headers"
 
@@ -2919,31 +3209,27 @@ msgstr "HTML des Mobilgerät-Headers"
 msgid "Course Lesson Style"
 msgstr "Stil der Kurslektion"
 
-#: inc/customizer/class-theme-customizer.php:804
-#: inc/customizer/class-theme-customizer.php:809
+#: inc/customizer/class-theme-customizer.php:783
+#: inc/customizer/class-theme-customizer.php:788
 msgid "Dropdown Navigation"
 msgstr "Drop-down-Navigation"
 
-#: inc/customizer/options/custom-layout-options.php:1726
+#: inc/customizer/options/custom-layout-options.php:1801
 #: inc/customizer/options/post-archive-layout-options.php:700
 msgid "Post Item Title Font"
 msgstr "Schrift des Beitragstitels"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:100
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:92
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:73
 msgid "7 - Subtle Background"
 msgstr "7 – subtiler Hintergrund"
 
-#: inc/customizer/options/header-search-options.php:395
-msgid "Modal Options"
-msgstr "Modal-Optionen"
-
 #: inc/customizer/options/my-account-layout-options.php:18
 msgid "My Account Navigation"
 msgstr "Mein-Konto-Navigation"
 
-#: inc/customizer/class-theme-customizer.php:969
+#: inc/customizer/class-theme-customizer.php:948
 msgid "Footer Copyright HTML"
 msgstr "HTML des Footer-Copyrights"
 
@@ -2955,7 +3241,7 @@ msgstr "Spalten bei ähnliche Beiträge"
 msgid "Related Posts Section"
 msgstr "Abschnitt der ähnlichen Beiträgen"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:101
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:93
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/palette/palette-component.js:77
 msgid "8 - Lighter Background"
@@ -2968,7 +3254,7 @@ msgstr "8 – hellerer Hintergrund"
 msgid "Label"
 msgstr "Beschriftung"
 
-#: inc/customizer/options/general-performance-options.php:61
+#: inc/customizer/options/general-performance-options.php:60
 msgid "Load Google Fonts Locally"
 msgstr "Google Fonts lokal laden"
 
@@ -2976,7 +3262,7 @@ msgstr "Google Fonts lokal laden"
 msgid "Loading"
 msgstr "Wird geladen"
 
-#: inc/components/breadcrumbs/component.php:257
+#: inc/components/breadcrumbs/component.php:247
 msgid "Knowledge Base"
 msgstr "Wissensdatenbank"
 
@@ -3011,11 +3297,11 @@ msgstr "Spaltenlayout für Mobilgeräte"
 msgid "Page Title Layout"
 msgstr "Seitentitel-Layout"
 
-#: inc/customizer/class-theme-customizer.php:1100
+#: inc/customizer/class-theme-customizer.php:1079
 msgid "My Account Layout"
 msgstr "Mein-Konto-Layout"
 
-#: inc/customizer/options/custom-layout-options.php:1058
+#: inc/customizer/options/custom-layout-options.php:1085
 #: inc/customizer/options/forum-archive-layout-options.php:75
 #: inc/customizer/options/learndash-course-archive-layout-options.php:74
 #: inc/customizer/options/lifter-course-archive-layout-options.php:74
@@ -3026,7 +3312,7 @@ msgstr "Mein-Konto-Layout"
 msgid "Archive Title Layout"
 msgstr "Archivtitel-Layout"
 
-#: inc/customizer/options/custom-layout-options.php:1599
+#: inc/customizer/options/custom-layout-options.php:1656
 #: inc/customizer/options/post-archive-layout-options.php:648
 msgid "Post Item Layout"
 msgstr "Beitrags-Layout"
@@ -3048,10 +3334,10 @@ msgstr "Layout Mitgliedschaftstitel"
 msgid "Group Title Layout"
 msgstr "Layout Gruppentitel"
 
-#: inc/components/color_palette/component.php:115
-#: inc/components/elementor/component.php:264
-#: inc/components/elementor/component.php:311
-#: inc/components/elementor/component.php:514
+#: inc/components/color_palette/component.php:181
+#: inc/components/elementor/component.php:273
+#: inc/components/elementor/component.php:320
+#: inc/components/elementor/component.php:523
 msgid "Subtle Background"
 msgstr "Dezenter Hintergrund"
 
@@ -3126,23 +3412,23 @@ msgid "Product Archive Price Font"
 msgstr "Produktarchiv-Preis-Schrift"
 
 #. translators: %s: <a>
-#: inc/components/base_support/component.php:237
+#: inc/components/base_support/component.php:232
 msgid "The %1$sGutenberg plugin%2$s is not recommended for use in a production site. Many things may be broken by using this plugin. Please deactivate."
 msgstr "Das %1$sGutenberg-Plugin%2$s wird nicht für die Verwendung auf einer Produktions-Website empfohlen. Vieles kann durch die Verwendung dieses Plugins beschädigt werden. Bitte deaktiviere es."
 
-#: inc/customizer/class-theme-customizer.php:754 assets/js/admin/dashboard.js:1
-#: inc/dashboard/react/src/customizer.js:33
+#: inc/customizer/class-theme-customizer.php:733
+#: assets/js/admin/dashboard.js:13 inc/dashboard/react/src/customizer.js:33
 msgid "Header Layout"
 msgstr "Header-Layout"
 
-#: inc/customizer/options/footer-bottom-options.php:554
-#: inc/customizer/options/footer-bottom-options.php:566
+#: inc/customizer/options/footer-bottom-options.php:555
+#: inc/customizer/options/footer-bottom-options.php:567
 #: inc/customizer/options/header-bottom-options.php:126
 msgid "Bottom Row Background"
 msgstr "Hintergrund der unteren Zeile"
 
-#: inc/customizer/options/footer-top-options.php:584
-#: inc/customizer/options/footer-top-options.php:602
+#: inc/customizer/options/footer-top-options.php:585
+#: inc/customizer/options/footer-top-options.php:603
 #: inc/customizer/options/header-top-options.php:126
 #: inc/customizer/options/header-top-options.php:144
 msgid "Top Row Background"
@@ -3157,36 +3443,36 @@ msgstr "Breite der Seitenleiste"
 msgid "Page Title Background"
 msgstr "Seitentitelhintergrund"
 
-#: inc/customizer/class-theme-customizer.php:1090
-#: inc/customizer/class-theme-customizer.php:1095
+#: inc/customizer/class-theme-customizer.php:1069
+#: inc/customizer/class-theme-customizer.php:1074
 msgid "Single Product Layout"
 msgstr "Einzelproduktseite"
 
-#: inc/customizer/class-theme-customizer.php:1187
+#: inc/customizer/class-theme-customizer.php:1166
 msgid "Learn Dash Design"
 msgstr "LearnDash-Design"
 
-#: inc/customizer/class-theme-customizer.php:1298
+#: inc/customizer/class-theme-customizer.php:1277
 msgid "User Dashboard"
 msgstr "Benutzer-Dashboard"
 
-#: inc/customizer/class-theme-customizer.php:884
-#: inc/customizer/class-theme-customizer.php:889
-#: inc/customizer/class-theme-customizer.php:894
-#: inc/customizer/class-theme-customizer.php:899
+#: inc/customizer/class-theme-customizer.php:863
+#: inc/customizer/class-theme-customizer.php:868
+#: inc/customizer/class-theme-customizer.php:873
+#: inc/customizer/class-theme-customizer.php:878
 msgid "Header Social"
 msgstr "Social-Media-Header"
 
-#: inc/customizer/class-theme-customizer.php:974
-#: inc/customizer/class-theme-customizer.php:979
+#: inc/customizer/class-theme-customizer.php:953
+#: inc/customizer/class-theme-customizer.php:958
 msgid "Footer Social"
 msgstr "Social-Media-Footer"
 
-#: inc/customizer/class-theme-customizer.php:724
+#: inc/customizer/class-theme-customizer.php:703
 msgid "Social Links"
 msgstr "Social-Media-Links"
 
-#: inc/components/color_palette/component.php:65
+#: inc/components/color_palette/component.php:76
 msgid "Learn how to use this"
 msgstr "Nutzung der Kadence-Farbpalette"
 
@@ -3237,8 +3523,8 @@ msgstr "Standardseitenleiste für Beiträge"
 msgid "Product Archive Background"
 msgstr "Produktarchivhintergrund"
 
-#: inc/customizer/class-theme-customizer.php:1002
-#: inc/customizer/class-theme-customizer.php:1007
+#: inc/customizer/class-theme-customizer.php:981
+#: inc/customizer/class-theme-customizer.php:986
 msgid "Single Post Layout"
 msgstr "Layout der Einzelbeiträge"
 
@@ -3254,8 +3540,8 @@ msgstr "Beitragsarchiv-Spalten"
 msgid "Show Post Tags?"
 msgstr "Beitrags-Schlagwörter anzeigen?"
 
-#: inc/customizer/class-theme-customizer.php:989 assets/js/admin/dashboard.js:1
-#: inc/dashboard/react/src/customizer.js:40
+#: inc/customizer/class-theme-customizer.php:968
+#: assets/js/admin/dashboard.js:13 inc/dashboard/react/src/customizer.js:40
 msgid "Page Layout"
 msgstr "Layout der Seiten"
 
@@ -3263,22 +3549,22 @@ msgstr "Layout der Seiten"
 msgid "Continue"
 msgstr "Fortfahren"
 
-#: inc/components/breadcrumbs/component.php:149
-#: inc/components/icons/component.php:123
+#: inc/components/breadcrumbs/component.php:139
+#: inc/components/icons/component.php:122
 msgid "Home"
 msgstr "Start"
 
-#: inc/components/color_palette/component.php:85
-#: inc/components/style_guide/component.php:91
+#: inc/components/color_palette/component.php:151
+#: inc/components/style_guide/component.php:93
 msgid "Accent"
 msgstr "Akzentfarbe"
 
-#: inc/customizer/class-theme-customizer.php:1117
-#: inc/customizer/class-theme-customizer.php:1122
-#: inc/customizer/class-theme-customizer.php:1248
-#: inc/customizer/class-theme-customizer.php:1253
-#: inc/customizer/class-theme-customizer.php:1309
-#: inc/customizer/class-theme-customizer.php:1314
+#: inc/customizer/class-theme-customizer.php:1096
+#: inc/customizer/class-theme-customizer.php:1101
+#: inc/customizer/class-theme-customizer.php:1227
+#: inc/customizer/class-theme-customizer.php:1232
+#: inc/customizer/class-theme-customizer.php:1288
+#: inc/customizer/class-theme-customizer.php:1293
 #: inc/customizer/options/learndash-course-layout-options.php:471
 #: inc/customizer/options/learndash-course-layout-options.php:478
 #: inc/customizer/options/learndash-course-layout-options.php:484
@@ -3295,8 +3581,8 @@ msgstr "Kurslayout"
 msgid "Wide"
 msgstr "Breit"
 
-#: inc/customizer/options/custom-layout-options.php:1036
-#: inc/customizer/options/custom-layout-options.php:1043
+#: inc/customizer/options/custom-layout-options.php:1063
+#: inc/customizer/options/custom-layout-options.php:1070
 #: inc/customizer/options/forum-archive-layout-options.php:53
 #: inc/customizer/options/forum-archive-layout-options.php:60
 #: inc/customizer/options/learndash-course-archive-layout-options.php:52
@@ -3313,6 +3599,20 @@ msgstr "Breit"
 #: inc/customizer/options/tutor-course-archive-layout-options.php:59
 msgid "Archive Title"
 msgstr "Archivtitel"
+
+#: inc/customizer/options/header-trigger-options.php:299
+#: inc/customizer/options/header-trigger-options.php:307
+msgid "Drawer Container Options"
+msgstr "Off-Canvas-Bereich-Optionen"
+
+#: inc/customizer/options/header-navigation-options.php:114
+#: inc/customizer/options/header-navigation-options.php:115
+#: inc/customizer/options/header-secondary-navigation-options.php:114
+#: inc/customizer/options/header-secondary-navigation-options.php:115
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/color-link/color-link-component.js:37
+msgid "Hover"
+msgstr "Mauszeigerkontakt"
 
 #: inc/customizer/options/post-layout-options.php:52
 #: inc/customizer/options/post-layout-options.php:59
@@ -3363,25 +3663,7 @@ msgstr "Unten mitte"
 msgid "HTML"
 msgstr "HTML"
 
-#: inc/customizer/class-theme-customizer.php:442
-#: inc/customizer/options/header-builder-options.php:76
-#: inc/customizer/options/header-builder-options.php:194
-#: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/multi-radio-icon/multi-radio-icon-component.js:42
-msgid "Logo"
-msgstr "Logo"
-
-#: inc/customizer/class-theme-customizer.php:759
-#: inc/customizer/options/header-builder-options.php:25
-msgid "Header Builder"
-msgstr "Header Builder"
-
-#: inc/customizer/options/header-cart-options.php:98
-#: inc/customizer/options/header-mobile-cart-options.php:97
-msgid "Link"
-msgstr "Link"
-
-#: inc/customizer/options/custom-layout-options.php:967
+#: inc/customizer/options/custom-layout-options.php:994
 #: inc/customizer/options/learndash-course-layout-options.php:662
 #: inc/customizer/options/learndash-essays-layout-options.php:662
 #: inc/customizer/options/learndash-groups-layout-options.php:662
@@ -3396,7 +3678,7 @@ msgstr "Link"
 msgid "16:9"
 msgstr "16:9"
 
-#: inc/customizer/options/custom-layout-options.php:964
+#: inc/customizer/options/custom-layout-options.php:991
 #: inc/customizer/options/learndash-course-layout-options.php:659
 #: inc/customizer/options/learndash-essays-layout-options.php:659
 #: inc/customizer/options/learndash-groups-layout-options.php:659
@@ -3411,7 +3693,7 @@ msgstr "16:9"
 msgid "3:2"
 msgstr "3:2"
 
-#: inc/customizer/options/custom-layout-options.php:961
+#: inc/customizer/options/custom-layout-options.php:988
 #: inc/customizer/options/learndash-course-layout-options.php:656
 #: inc/customizer/options/learndash-essays-layout-options.php:656
 #: inc/customizer/options/learndash-groups-layout-options.php:656
@@ -3426,7 +3708,7 @@ msgstr "3:2"
 msgid "4:3"
 msgstr "4:3"
 
-#: inc/customizer/options/custom-layout-options.php:958
+#: inc/customizer/options/custom-layout-options.php:985
 #: inc/customizer/options/learndash-course-layout-options.php:653
 #: inc/customizer/options/learndash-essays-layout-options.php:653
 #: inc/customizer/options/learndash-groups-layout-options.php:653
@@ -3441,7 +3723,7 @@ msgstr "4:3"
 msgid "1:1"
 msgstr "1:1"
 
-#: inc/customizer/options/custom-layout-options.php:955
+#: inc/customizer/options/custom-layout-options.php:982
 #: inc/customizer/options/learndash-course-layout-options.php:650
 #: inc/customizer/options/learndash-essays-layout-options.php:650
 #: inc/customizer/options/learndash-groups-layout-options.php:650
@@ -3458,7 +3740,7 @@ msgstr "1:1"
 msgid "Inherit"
 msgstr "Vererbt"
 
-#: inc/customizer/options/custom-layout-options.php:919
+#: inc/customizer/options/custom-layout-options.php:946
 #: inc/customizer/options/learndash-course-layout-options.php:620
 #: inc/customizer/options/learndash-essays-layout-options.php:620
 #: inc/customizer/options/learndash-groups-layout-options.php:620
@@ -3472,6 +3754,24 @@ msgstr "Vererbt"
 #: inc/meta/react/src/layout.js:136
 msgid "Below"
 msgstr "Unterhalb"
+
+#: inc/customizer/class-theme-customizer.php:421
+#: inc/customizer/options/header-builder-options.php:76
+#: inc/customizer/options/header-builder-options.php:194
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/multi-radio-icon/multi-radio-icon-component.js:42
+msgid "Logo"
+msgstr "Logo"
+
+#: inc/customizer/class-theme-customizer.php:738
+#: inc/customizer/options/header-builder-options.php:25
+msgid "Header Builder"
+msgstr "Header Builder"
+
+#: inc/customizer/options/header-cart-options.php:98
+#: inc/customizer/options/header-mobile-cart-options.php:97
+msgid "Link"
+msgstr "Link"
 
 #: inc/customizer/options/header-cart-options.php:70
 #: inc/customizer/options/header-mobile-cart-options.php:69
@@ -3503,28 +3803,7 @@ msgstr "Seitenbereich"
 msgid "Links Color"
 msgstr "Linkfarbe"
 
-#: inc/customizer/options/general-colors-options.php:102
-msgid "Content Links"
-msgstr "Verknüpfungen im Text"
-
-#: inc/customizer/options/general-colors-options.php:18
-msgid "Backgrounds"
-msgstr "Hintergründe"
-
-#: inc/customizer/options/transparent-header-options.php:876
-msgid "Disable on"
-msgstr "Ausschalten auf"
-
-#: inc/customizer/options/custom-layout-options.php:681
-#: inc/customizer/options/transparent-header-options.php:700
-msgid "Bottom Border"
-msgstr "Rand Unten"
-
-#: inc/customizer/options/transparent-header-options.php:111
-msgid "Enable for:"
-msgstr "Aktivieren für:"
-
-#: inc/customizer/options/custom-layout-options.php:899
+#: inc/customizer/options/custom-layout-options.php:926
 #: inc/customizer/options/learndash-course-layout-options.php:600
 #: inc/customizer/options/learndash-essays-layout-options.php:600
 #: inc/customizer/options/learndash-groups-layout-options.php:600
@@ -3538,6 +3817,27 @@ msgstr "Aktivieren für:"
 #: inc/meta/react/src/layout.js:641
 msgid "Featured Image Position"
 msgstr "Position des Beitragsbildes"
+
+#: inc/customizer/options/general-colors-options.php:102
+msgid "Content Links"
+msgstr "Verknüpfungen im Text"
+
+#: inc/customizer/options/general-colors-options.php:18
+msgid "Backgrounds"
+msgstr "Hintergründe"
+
+#: inc/customizer/options/transparent-header-options.php:876
+msgid "Disable on"
+msgstr "Ausschalten auf"
+
+#: inc/customizer/options/custom-layout-options.php:708
+#: inc/customizer/options/transparent-header-options.php:700
+msgid "Bottom Border"
+msgstr "Rand Unten"
+
+#: inc/customizer/options/transparent-header-options.php:111
+msgid "Enable for:"
+msgstr "Aktivieren für:"
 
 #: inc/customizer/options/footer-html-options.php:131
 #: inc/customizer/options/footer-navigation-options.php:248
@@ -3640,9 +3940,9 @@ msgstr "Inhalt ausrichten"
 msgid "Phone"
 msgstr "Telefon"
 
-#: inc/components/icons/component.php:219
-#: inc/components/icons/component.php:228
-#: inc/components/icons/component.php:243
+#: inc/components/icons/component.php:218
+#: inc/components/icons/component.php:227
+#: inc/components/icons/component.php:242
 #: inc/customizer/options/general-social-options.php:129
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:80
@@ -3689,12 +3989,12 @@ msgstr "Trip Advisor"
 #: inc/components/icons/component.php:544
 #: inc/customizer/options/general-social-options.php:423
 #: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/social/social-component.js:126
+#: inc/customizer/react/src/social/social-component.js:127
 msgid "Yelp"
 msgstr "Yelp"
 
-#: inc/components/icons/component.php:317
-#: inc/components/icons/component.php:325
+#: inc/components/icons/component.php:316
+#: inc/components/icons/component.php:324
 #: inc/components/icons/component.php:632
 #: inc/customizer/options/general-social-options.php:290
 #: assets/js/admin/customizer.js:2
@@ -3702,10 +4002,10 @@ msgstr "Yelp"
 msgid "RSS"
 msgstr "RSS"
 
-#: inc/components/icons/component.php:349
+#: inc/components/icons/component.php:348
 #: inc/customizer/options/general-social-options.php:416
 #: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/social/social-component.js:125
+#: inc/customizer/react/src/social/social-component.js:126
 msgid "Xing"
 msgstr "Xing"
 
@@ -3725,7 +4025,7 @@ msgstr "GitHub"
 #: inc/components/icons/component.php:357
 #: inc/customizer/options/general-social-options.php:409
 #: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/social/social-component.js:124
+#: inc/customizer/react/src/social/social-component.js:125
 msgid "WordPress"
 msgstr "WordPress"
 
@@ -3752,7 +4052,7 @@ msgstr "Patreon"
 msgid "Behance"
 msgstr "Behance"
 
-#: inc/components/icons/component.php:341
+#: inc/components/icons/component.php:340
 #: inc/customizer/options/general-social-options.php:136
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:81
@@ -3767,52 +4067,52 @@ msgstr "Dribbble"
 msgid "Pinterest"
 msgstr "Pinterest"
 
-#: inc/components/icons/component.php:333
+#: inc/components/icons/component.php:332
 #: inc/customizer/options/general-social-options.php:150
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:84
 msgid "Facebook Group"
 msgstr "Facebook Gruppe"
 
-#: inc/components/icons/component.php:277
+#: inc/components/icons/component.php:276
 #: inc/customizer/options/general-social-options.php:388
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:121
 msgid "Vimeo"
 msgstr "Vimeo"
 
-#: inc/components/icons/component.php:285
-#: inc/components/icons/component.php:293
+#: inc/components/icons/component.php:284
+#: inc/components/icons/component.php:292
 #: inc/customizer/options/general-social-options.php:52
 #: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/social/social-component.js:127
+#: inc/customizer/react/src/social/social-component.js:128
 msgid "YouTube"
 msgstr "YouTube"
 
-#: inc/components/icons/component.php:253
-#: inc/components/icons/component.php:261
+#: inc/components/icons/component.php:252
+#: inc/components/icons/component.php:260
 #: inc/customizer/options/general-social-options.php:59
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:93
 msgid "Instagram"
 msgstr "Instagram"
 
-#: inc/components/icons/component.php:187
-#: inc/components/icons/component.php:195
+#: inc/components/icons/component.php:186
+#: inc/components/icons/component.php:194
 msgid "Twitter"
 msgstr "Twitter"
 
-#: inc/components/icons/component.php:163
-#: inc/components/icons/component.php:171
-#: inc/components/icons/component.php:179
+#: inc/components/icons/component.php:162
+#: inc/components/icons/component.php:170
+#: inc/components/icons/component.php:178
 #: inc/customizer/options/general-social-options.php:38
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/social/social-component.js:83
 msgid "Facebook"
 msgstr "Facebook"
 
-#: inc/components/style_guide/component.php:189
-#: inc/components/style_guide/component.php:364
+#: inc/components/style_guide/component.php:191
+#: inc/components/style_guide/component.php:371
 #: inc/customizer/options/header-logo-options.php:565
 msgid "Site Icon"
 msgstr "Website-Icon"
@@ -3869,10 +4169,10 @@ msgstr "Dropdown-Schriftart"
 msgid "Dropdown Background"
 msgstr "Hintergrund für Dropdown"
 
-#: inc/customizer/options/footer-bottom-options.php:535
+#: inc/customizer/options/footer-bottom-options.php:536
 #: inc/customizer/options/footer-html-options.php:214
-#: inc/customizer/options/footer-middle-options.php:565
-#: inc/customizer/options/footer-top-options.php:565
+#: inc/customizer/options/footer-middle-options.php:566
+#: inc/customizer/options/footer-top-options.php:566
 #: inc/customizer/options/general-sidebar-options.php:221
 #: inc/customizer/options/header-html-options.php:105
 #: inc/customizer/options/header-mobile-html-options.php:153
@@ -3881,10 +4181,10 @@ msgstr "Hintergrund für Dropdown"
 msgid "Underline"
 msgstr "Unterstrichen"
 
-#: inc/customizer/options/footer-bottom-options.php:528
+#: inc/customizer/options/footer-bottom-options.php:529
 #: inc/customizer/options/footer-html-options.php:210
-#: inc/customizer/options/footer-middle-options.php:558
-#: inc/customizer/options/footer-top-options.php:558
+#: inc/customizer/options/footer-middle-options.php:559
+#: inc/customizer/options/footer-top-options.php:559
 #: inc/customizer/options/general-sidebar-options.php:214
 #: inc/customizer/options/header-html-options.php:101
 #: inc/customizer/options/header-mobile-html-options.php:143
@@ -3893,53 +4193,53 @@ msgstr "Unterstrichen"
 msgid "Link Style"
 msgstr "Link Stil"
 
-#: inc/customizer/options/footer-bottom-options.php:493
+#: inc/customizer/options/footer-bottom-options.php:494
 #: inc/customizer/options/footer-html-options.php:169
-#: inc/customizer/options/footer-middle-options.php:517
-#: inc/customizer/options/footer-top-options.php:517
+#: inc/customizer/options/footer-middle-options.php:518
+#: inc/customizer/options/footer-top-options.php:518
 #: inc/customizer/options/general-sidebar-options.php:240
 #: inc/customizer/options/header-html-options.php:124
 #: inc/customizer/options/header-mobile-html-options.php:102
 msgid "Link Colors"
 msgstr "Link-Farben"
 
-#: inc/customizer/options/footer-bottom-options.php:449
-#: inc/customizer/options/footer-middle-options.php:461
-#: inc/customizer/options/footer-top-options.php:461
+#: inc/customizer/options/footer-bottom-options.php:450
+#: inc/customizer/options/footer-middle-options.php:462
+#: inc/customizer/options/footer-top-options.php:462
 #: inc/customizer/options/general-sidebar-options.php:157
 msgid "Widget Titles"
 msgstr "Widget Titel"
 
-#: inc/customizer/options/footer-bottom-options.php:406
-#: inc/customizer/options/footer-middle-options.php:406
-#: inc/customizer/options/footer-top-options.php:406
+#: inc/customizer/options/footer-bottom-options.php:407
+#: inc/customizer/options/footer-middle-options.php:407
+#: inc/customizer/options/footer-top-options.php:407
 #: inc/customizer/options/header-bottom-options.php:84
 #: inc/customizer/options/header-main-options.php:84
 #: inc/customizer/options/header-top-options.php:84
 msgid "Min Height"
 msgstr "Min. Höhe"
 
-#: inc/customizer/options/footer-bottom-options.php:372
-#: inc/customizer/options/footer-middle-options.php:366
-#: inc/customizer/options/footer-top-options.php:366
+#: inc/customizer/options/footer-bottom-options.php:373
+#: inc/customizer/options/footer-middle-options.php:367
+#: inc/customizer/options/footer-top-options.php:367
 msgid "Bottom Spacing"
 msgstr "Unterer Abstand"
+
+#: inc/customizer/options/footer-bottom-options.php:234
+#: inc/customizer/options/footer-middle-options.php:228
+#: inc/customizer/options/footer-top-options.php:228
+msgid "Column"
+msgstr "Spalte"
 
 #: inc/customizer/options/footer-bottom-options.php:233
 #: inc/customizer/options/footer-middle-options.php:227
 #: inc/customizer/options/footer-top-options.php:227
-msgid "Column"
-msgstr "Spalte"
-
-#: inc/customizer/options/footer-bottom-options.php:232
-#: inc/customizer/options/footer-middle-options.php:226
-#: inc/customizer/options/footer-top-options.php:226
 msgid "Top to Bottom"
 msgstr "Oben nach unten"
 
-#: inc/customizer/options/footer-bottom-options.php:228
-#: inc/customizer/options/footer-middle-options.php:222
-#: inc/customizer/options/footer-top-options.php:222
+#: inc/customizer/options/footer-bottom-options.php:229
+#: inc/customizer/options/footer-middle-options.php:223
+#: inc/customizer/options/footer-top-options.php:223
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/layout-builder/row-component.js:34
 #: inc/customizer/react/src/layout-builder/row-component.js:41
@@ -3947,15 +4247,16 @@ msgstr "Oben nach unten"
 msgid "Row"
 msgstr "Zeile"
 
-#: inc/customizer/options/footer-bottom-options.php:133
-#: inc/customizer/options/footer-middle-options.php:117
-#: inc/customizer/options/footer-top-options.php:117
+#: inc/customizer/options/footer-bottom-options.php:134
+#: inc/customizer/options/footer-middle-options.php:118
+#: inc/customizer/options/footer-top-options.php:118
 msgid "5"
 msgstr "5"
 
-#: inc/customizer/options/footer-bottom-options.php:109
-#: inc/customizer/options/footer-middle-options.php:87
-#: inc/customizer/options/footer-top-options.php:87
+#: fse/patterns/footer-contact.php:25 fse/patterns/footer.php:28
+#: inc/customizer/options/footer-bottom-options.php:110
+#: inc/customizer/options/footer-middle-options.php:88
+#: inc/customizer/options/footer-top-options.php:88
 msgid "Columns"
 msgstr "Spalten"
 
@@ -3963,10 +4264,10 @@ msgstr "Spalten"
 msgid "Product Background"
 msgstr "Produkt-Hintergrund"
 
-#: inc/customizer/options/custom-layout-options.php:1589
-#: inc/customizer/options/footer-bottom-options.php:130
-#: inc/customizer/options/footer-middle-options.php:114
-#: inc/customizer/options/footer-top-options.php:114
+#: inc/customizer/options/custom-layout-options.php:1646
+#: inc/customizer/options/footer-bottom-options.php:131
+#: inc/customizer/options/footer-middle-options.php:115
+#: inc/customizer/options/footer-top-options.php:115
 #: inc/customizer/options/learndash-course-archive-layout-options.php:552
 #: inc/customizer/options/lifter-course-archive-layout-options.php:551
 #: inc/customizer/options/lifter-dashboard-layout-options.php:65
@@ -3982,18 +4283,7 @@ msgstr "4"
 msgid "Nothing"
 msgstr "Nichts"
 
-#: inc/customizer/options/forum-layout-options.php:53
-#: inc/customizer/options/forum-layout-options.php:60
-msgid "Forum Title"
-msgstr "Forentitel"
-
-#: inc/customizer/options/footer-social-options.php:264
-#: inc/customizer/options/header-mobile-social-options.php:179
-#: inc/customizer/options/header-social-options.php:179
-msgid "Yes"
-msgstr "Ja"
-
-#: inc/customizer/options/custom-layout-options.php:470
+#: inc/customizer/options/custom-layout-options.php:485
 #: inc/customizer/options/forum-layout-options.php:524
 #: inc/customizer/options/learndash-course-layout-options.php:324
 #: inc/customizer/options/learndash-essays-layout-options.php:324
@@ -4011,22 +4301,33 @@ msgstr "Ja"
 msgid "Breadcrumb Font"
 msgstr "Breadcrumb-Bar-Schrift"
 
+#: inc/customizer/options/forum-layout-options.php:53
+#: inc/customizer/options/forum-layout-options.php:60
+msgid "Forum Title"
+msgstr "Forentitel"
+
+#: inc/customizer/options/footer-social-options.php:264
+#: inc/customizer/options/header-mobile-social-options.php:179
+#: inc/customizer/options/header-social-options.php:179
+msgid "Yes"
+msgstr "Ja"
+
 #: inc/customizer/options/footer-social-options.php:89
 #: inc/customizer/options/header-mobile-social-options.php:76
 #: inc/customizer/options/header-social-options.php:76
 msgid "Item Spacing"
 msgstr "Element-Abstand"
 
-#: inc/customizer/options/custom-layout-options.php:1714
+#: inc/customizer/options/custom-layout-options.php:1789
 #: inc/customizer/options/post-archive-layout-options.php:597
 #: inc/customizer/options/search-layout-options.php:509
 msgid "Beside"
 msgstr "Neben"
 
-#: inc/customizer/options/custom-layout-options.php:1586
-#: inc/customizer/options/footer-bottom-options.php:127
-#: inc/customizer/options/footer-middle-options.php:111
-#: inc/customizer/options/footer-top-options.php:111
+#: inc/customizer/options/custom-layout-options.php:1643
+#: inc/customizer/options/footer-bottom-options.php:128
+#: inc/customizer/options/footer-middle-options.php:112
+#: inc/customizer/options/footer-top-options.php:112
 #: inc/customizer/options/learndash-course-archive-layout-options.php:549
 #: inc/customizer/options/lifter-course-archive-layout-options.php:548
 #: inc/customizer/options/lifter-course-layout-options.php:695
@@ -4039,10 +4340,10 @@ msgstr "Neben"
 msgid "3"
 msgstr "3"
 
-#: inc/customizer/options/custom-layout-options.php:1583
-#: inc/customizer/options/footer-bottom-options.php:124
-#: inc/customizer/options/footer-middle-options.php:108
-#: inc/customizer/options/footer-top-options.php:108
+#: inc/customizer/options/custom-layout-options.php:1640
+#: inc/customizer/options/footer-bottom-options.php:125
+#: inc/customizer/options/footer-middle-options.php:109
+#: inc/customizer/options/footer-top-options.php:109
 #: inc/customizer/options/learndash-course-archive-layout-options.php:546
 #: inc/customizer/options/lifter-course-archive-layout-options.php:545
 #: inc/customizer/options/lifter-course-layout-options.php:692
@@ -4055,10 +4356,10 @@ msgstr "3"
 msgid "2"
 msgstr "2"
 
-#: inc/customizer/options/custom-layout-options.php:1580
-#: inc/customizer/options/footer-bottom-options.php:121
-#: inc/customizer/options/footer-middle-options.php:105
-#: inc/customizer/options/footer-top-options.php:105
+#: inc/customizer/options/custom-layout-options.php:1637
+#: inc/customizer/options/footer-bottom-options.php:122
+#: inc/customizer/options/footer-middle-options.php:106
+#: inc/customizer/options/footer-top-options.php:106
 #: inc/customizer/options/lifter-course-layout-options.php:689
 #: inc/customizer/options/post-archive-layout-options.php:558
 #: inc/customizer/options/search-layout-options.php:470
@@ -4066,8 +4367,8 @@ msgid "1"
 msgstr "1"
 
 #: inc/customizer/options/404-layout-options.php:88
-#: inc/customizer/options/custom-layout-options.php:746
-#: inc/customizer/options/custom-layout-options.php:1520
+#: inc/customizer/options/custom-layout-options.php:773
+#: inc/customizer/options/custom-layout-options.php:1577
 #: inc/customizer/options/forum-archive-layout-options.php:656
 #: inc/customizer/options/forum-layout-options.php:759
 #: inc/customizer/options/learndash-course-archive-layout-options.php:499
@@ -4103,38 +4404,25 @@ msgstr "Rechte Seitenleiste"
 msgid "Search Results Title"
 msgstr "Titel für Suchergebnisse"
 
-#: inc/customizer/options/footer-builder-options.php:81
+#: inc/customizer/options/footer-builder-options.php:82
 msgid "Widget 4"
 msgstr "Widget 4"
 
-#: inc/customizer/options/footer-builder-options.php:77
+#: inc/customizer/options/footer-builder-options.php:78
 msgid "Widget 3"
 msgstr "Widget 3"
 
-#: inc/customizer/options/footer-builder-options.php:73
+#: inc/customizer/options/footer-builder-options.php:74
 msgid "Widget 2"
 msgstr "Widget 2"
 
-#: inc/customizer/options/footer-builder-options.php:69
+#: inc/customizer/options/footer-builder-options.php:70
 msgid "Widget 1"
 msgstr "Widget 1"
 
-#: inc/customizer/options/footer-builder-options.php:65
-msgid "Copyright"
-msgstr "Copyright"
-
-#: inc/customizer/options/footer-builder-options.php:21
-#: inc/customizer/options/header-builder-options.php:21
-msgid "Tablet / Mobile"
-msgstr "Tablet / Handy"
-
-#: inc/customizer/options/general-typography-options.php:301
-msgid "Korean"
-msgstr "Koreanisch"
-
 #: inc/customizer/options/404-layout-options.php:84
-#: inc/customizer/options/custom-layout-options.php:742
-#: inc/customizer/options/custom-layout-options.php:1516
+#: inc/customizer/options/custom-layout-options.php:769
+#: inc/customizer/options/custom-layout-options.php:1573
 #: inc/customizer/options/forum-archive-layout-options.php:652
 #: inc/customizer/options/forum-layout-options.php:755
 #: inc/customizer/options/learndash-course-archive-layout-options.php:495
@@ -4165,8 +4453,8 @@ msgstr "Koreanisch"
 msgid "Left Sidebar"
 msgstr "Linke Seitenleiste"
 
-#: inc/customizer/options/custom-layout-options.php:643
-#: inc/customizer/options/custom-layout-options.php:1431
+#: inc/customizer/options/custom-layout-options.php:670
+#: inc/customizer/options/custom-layout-options.php:1488
 #: inc/customizer/options/forum-archive-layout-options.php:567
 #: inc/customizer/options/forum-layout-options.php:670
 #: inc/customizer/options/general-colors-options.php:92
@@ -4195,8 +4483,8 @@ msgstr "Linke Seitenleiste"
 msgid "Overlay Color"
 msgstr "Overlay-Farbe"
 
-#: inc/customizer/options/custom-layout-options.php:615
-#: inc/customizer/options/custom-layout-options.php:1403
+#: inc/customizer/options/custom-layout-options.php:639
+#: inc/customizer/options/custom-layout-options.php:1457
 #: inc/customizer/options/forum-archive-layout-options.php:541
 #: inc/customizer/options/forum-layout-options.php:644
 #: inc/customizer/options/learndash-course-archive-layout-options.php:384
@@ -4222,6 +4510,19 @@ msgstr "Overlay-Farbe"
 #: inc/customizer/options/tutor-course-layout-options.php:371
 msgid "Background Overlay Color"
 msgstr "Hintergrund Overlay-Farbe"
+
+#: inc/customizer/options/footer-builder-options.php:66
+msgid "Copyright"
+msgstr "Copyright"
+
+#: inc/customizer/options/footer-builder-options.php:21
+#: inc/customizer/options/header-builder-options.php:21
+msgid "Tablet / Mobile"
+msgstr "Tablet / Handy"
+
+#: inc/customizer/options/general-typography-options.php:301
+msgid "Korean"
+msgstr "Koreanisch"
 
 #: inc/customizer/options/general-typography-options.php:298
 msgid "Hebrew"
@@ -4255,23 +4556,11 @@ msgstr "Griechisch"
 msgid "Cyrillic"
 msgstr "Kyrillisch"
 
-#: inc/customizer/options/general-typography-options.php:185
-msgid "H6 Font"
-msgstr "H6 Schrift"
-
-#: inc/customizer/options/general-typography-options.php:167
-msgid "H5 Font"
-msgstr "H5 Schrift"
-
-#: inc/customizer/options/general-typography-options.php:149
-msgid "H4 Font"
-msgstr "H4 Schrift"
-
 #: inc/customizer/options/custom-layout-options.php:156
-#: inc/customizer/options/custom-layout-options.php:1124
-#: inc/customizer/options/footer-bottom-options.php:100
-#: inc/customizer/options/footer-middle-options.php:78
-#: inc/customizer/options/footer-top-options.php:78
+#: inc/customizer/options/custom-layout-options.php:1151
+#: inc/customizer/options/footer-bottom-options.php:101
+#: inc/customizer/options/footer-middle-options.php:79
+#: inc/customizer/options/footer-top-options.php:79
 #: inc/customizer/options/forum-archive-layout-options.php:141
 #: inc/customizer/options/forum-layout-options.php:141
 #: inc/customizer/options/header-bottom-options.php:74
@@ -4307,10 +4596,10 @@ msgid "Contained"
 msgstr "Enthalten"
 
 #: inc/customizer/options/custom-layout-options.php:146
-#: inc/customizer/options/custom-layout-options.php:1114
-#: inc/customizer/options/footer-bottom-options.php:90
-#: inc/customizer/options/footer-middle-options.php:68
-#: inc/customizer/options/footer-top-options.php:68
+#: inc/customizer/options/custom-layout-options.php:1141
+#: inc/customizer/options/footer-bottom-options.php:91
+#: inc/customizer/options/footer-middle-options.php:69
+#: inc/customizer/options/footer-top-options.php:69
 #: inc/customizer/options/forum-archive-layout-options.php:131
 #: inc/customizer/options/forum-layout-options.php:131
 #: inc/customizer/options/header-bottom-options.php:64
@@ -4351,10 +4640,10 @@ msgid "Standard"
 msgstr "Standard"
 
 #: inc/customizer/options/custom-layout-options.php:121
-#: inc/customizer/options/custom-layout-options.php:1089
-#: inc/customizer/options/footer-bottom-options.php:73
-#: inc/customizer/options/footer-middle-options.php:45
-#: inc/customizer/options/footer-top-options.php:45
+#: inc/customizer/options/custom-layout-options.php:1116
+#: inc/customizer/options/footer-bottom-options.php:74
+#: inc/customizer/options/footer-middle-options.php:46
+#: inc/customizer/options/footer-top-options.php:46
 #: inc/customizer/options/forum-archive-layout-options.php:106
 #: inc/customizer/options/learndash-course-archive-layout-options.php:105
 #: inc/customizer/options/lifter-course-archive-layout-options.php:105
@@ -4366,6 +4655,18 @@ msgstr "Standard"
 #: inc/customizer/options/tutor-course-archive-layout-options.php:105
 msgid "Container Width"
 msgstr "Container Breite"
+
+#: inc/customizer/options/general-typography-options.php:185
+msgid "H6 Font"
+msgstr "H6 Schrift"
+
+#: inc/customizer/options/general-typography-options.php:167
+msgid "H5 Font"
+msgstr "H5 Schrift"
+
+#: inc/customizer/options/general-typography-options.php:149
+msgid "H4 Font"
+msgstr "H4 Schrift"
 
 #: inc/customizer/options/general-typography-options.php:131
 msgid "H3 Font"
@@ -4394,15 +4695,8 @@ msgstr "Überschriften"
 msgid "Select Menu"
 msgstr "Menü wählen"
 
-#: inc/customizer/options/header-cart-options.php:228
-#: inc/customizer/options/header-mobile-cart-options.php:224
-#: inc/customizer/options/header-sticky-options.php:872
-#: inc/customizer/options/transparent-header-options.php:804
-msgid "Cart Total Colors"
-msgstr "Warenkorb Gesamt Farben"
-
 #: inc/customizer/options/custom-layout-options.php:104
-#: inc/customizer/options/custom-layout-options.php:1072
+#: inc/customizer/options/custom-layout-options.php:1099
 #: inc/customizer/options/forum-archive-layout-options.php:89
 #: inc/customizer/options/forum-layout-options.php:89
 #: inc/customizer/options/learndash-course-archive-layout-options.php:88
@@ -4450,12 +4744,19 @@ msgstr "In Inhalt"
 msgid "Font"
 msgstr "Schriftart"
 
+#: inc/customizer/options/header-cart-options.php:228
+#: inc/customizer/options/header-mobile-cart-options.php:224
+#: inc/customizer/options/header-sticky-options.php:872
+#: inc/customizer/options/transparent-header-options.php:804
+msgid "Cart Total Colors"
+msgstr "Warenkorb Gesamt Farben"
+
 #: inc/customizer/options/header-sticky-options.php:754
 #: inc/customizer/options/transparent-header-options.php:662
 msgid "Link Hover"
 msgstr "Link Hover"
 
-#: inc/customizer/options/custom-layout-options.php:861
+#: inc/customizer/options/custom-layout-options.php:888
 #: inc/customizer/options/header-mobile-nav-options.php:103
 #: inc/customizer/options/header-sticky-options.php:612
 #: inc/customizer/options/header-sticky-options.php:690
@@ -4468,8 +4769,8 @@ msgstr "Link Hover"
 msgid "Background"
 msgstr "Hintergrund"
 
-#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:113
-#: inc/customizer/options/custom-layout-options.php:1286
+#: inc/components/elementor_pro/class-elementor-dynamic-colors.php:105
+#: inc/customizer/options/custom-layout-options.php:1331
 #: inc/customizer/options/forum-archive-layout-options.php:271
 #: inc/customizer/options/header-logo-options.php:362
 #: inc/customizer/options/header-sticky-options.php:604
@@ -4536,8 +4837,8 @@ msgstr "Aktive Farbe"
 msgid "Background Colors"
 msgstr "Hintergrundfarben"
 
-#: inc/components/style_guide/component.php:223
-#: inc/customizer/class-theme-customizer.php:684
+#: inc/components/style_guide/component.php:225
+#: inc/customizer/class-theme-customizer.php:663
 #: inc/customizer/options/footer-social-options.php:278
 #: inc/customizer/options/general-scroll-to-top-options.php:328
 #: inc/customizer/options/header-button-options.php:229
@@ -4596,9 +4897,9 @@ msgid "Left"
 msgstr "Links"
 
 #: inc/customizer/options/404-layout-options.php:124
-#: inc/customizer/options/custom-layout-options.php:788
-#: inc/customizer/options/custom-layout-options.php:1556
-#: inc/customizer/options/custom-layout-options.php:1558
+#: inc/customizer/options/custom-layout-options.php:815
+#: inc/customizer/options/custom-layout-options.php:1613
+#: inc/customizer/options/custom-layout-options.php:1615
 #: inc/customizer/options/forum-archive-layout-options.php:687
 #: inc/customizer/options/forum-layout-options.php:795
 #: inc/customizer/options/learndash-course-archive-layout-options.php:524
@@ -4626,29 +4927,29 @@ msgstr "Links"
 #: inc/customizer/options/tec-event-layout-options.php:596
 #: inc/customizer/options/topic-layout-options.php:775
 #: inc/customizer/options/tutor-course-layout-options.php:489
-#: inc/meta/class-theme-meta.php:251 inc/meta/class-theme-meta.php:394
+#: inc/meta/class-theme-meta.php:236 inc/meta/class-theme-meta.php:379
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:91
 msgid "Boxed"
 msgstr "Boxed"
 
-#: inc/customizer/class-theme-customizer.php:909
-#: inc/customizer/class-theme-customizer.php:914
+#: inc/customizer/class-theme-customizer.php:888
+#: inc/customizer/class-theme-customizer.php:893
 #: inc/customizer/options/header-builder-options.php:281
-#: inc/meta/class-theme-meta.php:196 inc/meta/class-theme-meta.php:315
+#: inc/meta/class-theme-meta.php:181 inc/meta/class-theme-meta.php:300
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:227
 msgid "Transparent Header"
 msgstr "Transparenter Header"
 
-#: inc/meta/class-theme-meta.php:103 inc/meta/class-theme-meta.php:119
+#: inc/meta/class-theme-meta.php:88 inc/meta/class-theme-meta.php:104
 msgid "Post Settings"
 msgstr "Beitragseinstellungen"
 
-#: inc/dashboard/class-theme-dashboard.php:341 assets/js/admin/dashboard.js:1
+#: inc/dashboard/class-theme-dashboard.php:343 assets/js/admin/dashboard.js:13
 #: inc/dashboard/react/src/sidebar.js:25
 msgid "Submit a Ticket"
 msgstr "Ticket einreichen"
 
-#: inc/dashboard/class-theme-dashboard.php:339 assets/js/admin/dashboard.js:1
+#: inc/dashboard/class-theme-dashboard.php:341 assets/js/admin/dashboard.js:13
 #: inc/dashboard/react/src/sidebar.js:23
 msgid "Support"
 msgstr "Support"
@@ -4683,12 +4984,12 @@ msgstr "Menü schließen"
 #: inc/customizer/options/404-layout-options.php:42
 #: inc/customizer/options/custom-layout-options.php:41
 #: inc/customizer/options/custom-layout-options.php:58
-#: inc/customizer/options/custom-layout-options.php:1009
-#: inc/customizer/options/custom-layout-options.php:1026
+#: inc/customizer/options/custom-layout-options.php:1036
+#: inc/customizer/options/custom-layout-options.php:1053
 #: inc/customizer/options/footer-bottom-options.php:19
-#: inc/customizer/options/footer-bottom-options.php:45
-#: inc/customizer/options/footer-bottom-options.php:62
-#: inc/customizer/options/footer-builder-options.php:34
+#: inc/customizer/options/footer-bottom-options.php:46
+#: inc/customizer/options/footer-bottom-options.php:63
+#: inc/customizer/options/footer-builder-options.php:35
 #: inc/customizer/options/footer-html-options.php:19
 #: inc/customizer/options/footer-middle-options.php:19
 #: inc/customizer/options/footer-navigation-options.php:19
@@ -4804,7 +5105,7 @@ msgstr "Hochladen…"
 msgid "Import"
 msgstr "Importieren"
 
-#: inc/meta/class-theme-meta.php:338
+#: inc/meta/class-theme-meta.php:323
 msgid "Display Title"
 msgstr "Titel anzeigen"
 
@@ -4816,17 +5117,17 @@ msgstr "Menü öffnen"
 msgid "This section does not have any lessons."
 msgstr "Dieser Abschnitt hat keine Lektionen."
 
-#: inc/customizer/class-theme-customizer.php:599
+#: inc/customizer/class-theme-customizer.php:578
 #: inc/customizer/options/404-layout-options.php:21
 #: inc/customizer/options/404-layout-options.php:38
 #: inc/customizer/options/custom-layout-options.php:37
 #: inc/customizer/options/custom-layout-options.php:54
-#: inc/customizer/options/custom-layout-options.php:1005
-#: inc/customizer/options/custom-layout-options.php:1022
+#: inc/customizer/options/custom-layout-options.php:1032
+#: inc/customizer/options/custom-layout-options.php:1049
 #: inc/customizer/options/footer-bottom-options.php:16
-#: inc/customizer/options/footer-bottom-options.php:41
-#: inc/customizer/options/footer-bottom-options.php:58
-#: inc/customizer/options/footer-builder-options.php:31
+#: inc/customizer/options/footer-bottom-options.php:42
+#: inc/customizer/options/footer-bottom-options.php:59
+#: inc/customizer/options/footer-builder-options.php:32
 #: inc/customizer/options/footer-html-options.php:16
 #: inc/customizer/options/footer-middle-options.php:16
 #: inc/customizer/options/footer-navigation-options.php:16
@@ -4936,7 +5237,7 @@ msgid "This course does not have any sections."
 msgstr "Dieser Kurs hat keine Abschnitte."
 
 #. translators: %1$d is lession order %2$d is the total number of lessions.
-#: lifterlms/course/lesson-preview.php:45
+#: lifterlms/course/lesson-preview.php:44
 msgctxt "lesson order within section"
 msgid "%1$d of %2$d"
 msgstr "%1$d von %2$d"
@@ -4957,8 +5258,8 @@ msgid "Total Enrolled"
 msgstr "Insgesamt eingeschrieben"
 
 #: inc/customizer/options/404-layout-options.php:110
-#: inc/customizer/options/custom-layout-options.php:768
-#: inc/customizer/options/custom-layout-options.php:1542
+#: inc/customizer/options/custom-layout-options.php:795
+#: inc/customizer/options/custom-layout-options.php:1599
 #: inc/customizer/options/forum-archive-layout-options.php:667
 #: inc/customizer/options/forum-layout-options.php:781
 #: inc/customizer/options/learndash-course-archive-layout-options.php:510
@@ -4984,19 +5285,19 @@ msgstr "Insgesamt eingeschrieben"
 #: inc/customizer/options/tec-event-layout-options.php:582
 #: inc/customizer/options/topic-layout-options.php:761
 #: inc/customizer/options/tutor-course-layout-options.php:475
-#: inc/meta/class-theme-meta.php:246 inc/meta/class-theme-meta.php:389
+#: inc/meta/class-theme-meta.php:231 inc/meta/class-theme-meta.php:374
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:483
 msgid "Content Style"
 msgstr "Inhalts-Stil"
 
 #: inc/customizer/options/404-layout-options.php:80
 #: inc/customizer/options/custom-layout-options.php:151
-#: inc/customizer/options/custom-layout-options.php:738
-#: inc/customizer/options/custom-layout-options.php:1119
-#: inc/customizer/options/custom-layout-options.php:1512
-#: inc/customizer/options/footer-bottom-options.php:95
-#: inc/customizer/options/footer-middle-options.php:73
-#: inc/customizer/options/footer-top-options.php:73
+#: inc/customizer/options/custom-layout-options.php:765
+#: inc/customizer/options/custom-layout-options.php:1146
+#: inc/customizer/options/custom-layout-options.php:1569
+#: inc/customizer/options/footer-bottom-options.php:96
+#: inc/customizer/options/footer-middle-options.php:74
+#: inc/customizer/options/footer-top-options.php:74
 #: inc/customizer/options/forum-archive-layout-options.php:136
 #: inc/customizer/options/forum-archive-layout-options.php:648
 #: inc/customizer/options/forum-layout-options.php:136
@@ -5051,7 +5352,7 @@ msgstr "Inhalts-Stil"
 #: inc/customizer/options/tutor-course-archive-layout-options.php:135
 #: inc/customizer/options/tutor-course-archive-layout-options.php:449
 #: inc/customizer/options/tutor-course-layout-options.php:114
-#: inc/meta/class-theme-meta.php:227 inc/meta/class-theme-meta.php:369
+#: inc/meta/class-theme-meta.php:212 inc/meta/class-theme-meta.php:354
 #: assets/js/admin/customizer.js:2 assets/js/admin/meta.js:1
 #: inc/customizer/react/src/radio-icon/radio-icon-component.js:27
 #: inc/customizer/react/src/select/select-component.js:21
@@ -5084,18 +5385,18 @@ msgstr "Kursniveau:"
 msgid "by"
 msgstr "von"
 
-#: template-parts/content/entry_actions.php:13
-#: template-parts/content/entry_actions.php:21
+#: fse/patterns/loop-entry.php:11 template-parts/content/entry_actions.php:15
+#: template-parts/content/entry_actions.php:24
 msgid "Read More"
 msgstr "Weiterlesen"
 
-#: template-parts/content/entry-attachment.php:129
+#: src/FSE/Templates.php:161 template-parts/content/entry-attachment.php:129
 msgid "Post navigation"
 msgstr "Beitragsnavigation"
 
 #: inc/customizer/options/404-layout-options.php:76
-#: inc/customizer/options/custom-layout-options.php:734
-#: inc/customizer/options/custom-layout-options.php:1508
+#: inc/customizer/options/custom-layout-options.php:761
+#: inc/customizer/options/custom-layout-options.php:1565
 #: inc/customizer/options/forum-archive-layout-options.php:644
 #: inc/customizer/options/forum-layout-options.php:747
 #: inc/customizer/options/learndash-course-archive-layout-options.php:487
@@ -5121,14 +5422,14 @@ msgstr "Beitragsnavigation"
 #: inc/customizer/options/tec-event-layout-options.php:548
 #: inc/customizer/options/topic-layout-options.php:727
 #: inc/customizer/options/tutor-course-archive-layout-options.php:445
-#: inc/meta/class-theme-meta.php:226 inc/meta/class-theme-meta.php:368
+#: inc/meta/class-theme-meta.php:211 inc/meta/class-theme-meta.php:353
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:41
 msgid "Narrow"
 msgstr "Schmal"
 
 #: inc/customizer/options/404-layout-options.php:72
-#: inc/customizer/options/custom-layout-options.php:730
-#: inc/customizer/options/custom-layout-options.php:1504
+#: inc/customizer/options/custom-layout-options.php:757
+#: inc/customizer/options/custom-layout-options.php:1561
 #: inc/customizer/options/forum-archive-layout-options.php:640
 #: inc/customizer/options/forum-layout-options.php:743
 #: inc/customizer/options/learndash-course-archive-layout-options.php:483
@@ -5156,31 +5457,31 @@ msgstr "Schmal"
 #: inc/customizer/options/tec-event-layout-options.php:544
 #: inc/customizer/options/topic-layout-options.php:723
 #: inc/customizer/options/tutor-course-archive-layout-options.php:441
-#: inc/meta/class-theme-meta.php:225 inc/meta/class-theme-meta.php:367
+#: inc/meta/class-theme-meta.php:210 inc/meta/class-theme-meta.php:352
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:37
 msgid "Normal"
 msgstr "Normal"
 
-#: inc/customizer/class-theme-customizer.php:669
-#: inc/customizer/class-theme-customizer.php:1370
-#: inc/customizer/class-theme-customizer.php:1375
-#: inc/customizer/options/custom-layout-options.php:710
-#: inc/customizer/options/custom-layout-options.php:717
-#: inc/customizer/options/custom-layout-options.php:723
-#: inc/customizer/options/footer-bottom-options.php:143
-#: inc/customizer/options/footer-middle-options.php:127
-#: inc/customizer/options/footer-top-options.php:127
+#: inc/customizer/class-theme-customizer.php:648
+#: inc/customizer/class-theme-customizer.php:1349
+#: inc/customizer/class-theme-customizer.php:1354
+#: inc/customizer/options/custom-layout-options.php:737
+#: inc/customizer/options/custom-layout-options.php:744
+#: inc/customizer/options/custom-layout-options.php:750
+#: inc/customizer/options/footer-bottom-options.php:144
+#: inc/customizer/options/footer-middle-options.php:128
+#: inc/customizer/options/footer-top-options.php:128
 #: inc/customizer/options/header-bottom-options.php:37
 #: inc/customizer/options/header-main-options.php:37
 #: inc/customizer/options/header-popup-options.php:53
 #: inc/customizer/options/header-top-options.php:37
-#: inc/meta/class-theme-meta.php:220 inc/meta/class-theme-meta.php:362
+#: inc/meta/class-theme-meta.php:205 inc/meta/class-theme-meta.php:347
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:320
 msgid "Layout"
 msgstr "Layout"
 
 #: inc/customizer/options/404-layout-options.php:162
-#: inc/customizer/options/custom-layout-options.php:826
+#: inc/customizer/options/custom-layout-options.php:853
 #: inc/customizer/options/forum-archive-layout-options.php:719
 #: inc/customizer/options/forum-layout-options.php:827
 #: inc/customizer/options/learndash-course-layout-options.php:575
@@ -5199,9 +5500,9 @@ msgstr "Layout"
 #: inc/customizer/options/tec-event-layout-options.php:628
 #: inc/customizer/options/topic-layout-options.php:807
 #: inc/customizer/options/tutor-course-layout-options.php:521
-#: inc/meta/class-theme-meta.php:202 inc/meta/class-theme-meta.php:276
-#: inc/meta/class-theme-meta.php:321 inc/meta/class-theme-meta.php:344
-#: inc/meta/class-theme-meta.php:419 assets/js/admin/customizer.js:2
+#: inc/meta/class-theme-meta.php:187 inc/meta/class-theme-meta.php:261
+#: inc/meta/class-theme-meta.php:306 inc/meta/class-theme-meta.php:329
+#: inc/meta/class-theme-meta.php:404 assets/js/admin/customizer.js:2
 #: assets/js/admin/meta.js:1
 #: inc/customizer/react/src/boxshadow/boxshadow-component.js:392
 #: inc/customizer/react/src/boxshadow/boxshadow-component.js:598
@@ -5233,7 +5534,7 @@ msgid "Pages:"
 msgstr "Seiten:"
 
 #: inc/customizer/options/404-layout-options.php:159
-#: inc/customizer/options/custom-layout-options.php:823
+#: inc/customizer/options/custom-layout-options.php:850
 #: inc/customizer/options/forum-archive-layout-options.php:716
 #: inc/customizer/options/forum-layout-options.php:824
 #: inc/customizer/options/learndash-course-layout-options.php:572
@@ -5252,9 +5553,9 @@ msgstr "Seiten:"
 #: inc/customizer/options/tec-event-layout-options.php:625
 #: inc/customizer/options/topic-layout-options.php:804
 #: inc/customizer/options/tutor-course-layout-options.php:518
-#: inc/meta/class-theme-meta.php:201 inc/meta/class-theme-meta.php:275
-#: inc/meta/class-theme-meta.php:320 inc/meta/class-theme-meta.php:343
-#: inc/meta/class-theme-meta.php:418 assets/js/admin/meta.js:1
+#: inc/meta/class-theme-meta.php:186 inc/meta/class-theme-meta.php:260
+#: inc/meta/class-theme-meta.php:305 inc/meta/class-theme-meta.php:328
+#: inc/meta/class-theme-meta.php:403 assets/js/admin/meta.js:1
 #: inc/meta/react/src/layout.js:80 inc/meta/react/src/layout.js:102
 #: inc/meta/react/src/layout.js:119 inc/meta/react/src/layout.js:144
 msgid "Enable"
@@ -5263,11 +5564,11 @@ msgstr "Aktivieren"
 #: inc/customizer/options/general-breadcrumb-options.php:24
 #: inc/customizer/options/header-search-options.php:146
 #: inc/customizer/options/header-trigger-options.php:107
-#: inc/meta/class-theme-meta.php:200 inc/meta/class-theme-meta.php:224
-#: inc/meta/class-theme-meta.php:250 inc/meta/class-theme-meta.php:274
-#: inc/meta/class-theme-meta.php:319 inc/meta/class-theme-meta.php:342
-#: inc/meta/class-theme-meta.php:366 inc/meta/class-theme-meta.php:393
-#: inc/meta/class-theme-meta.php:417 inc/meta/class-theme-meta.php:669
+#: inc/meta/class-theme-meta.php:185 inc/meta/class-theme-meta.php:209
+#: inc/meta/class-theme-meta.php:235 inc/meta/class-theme-meta.php:259
+#: inc/meta/class-theme-meta.php:304 inc/meta/class-theme-meta.php:327
+#: inc/meta/class-theme-meta.php:351 inc/meta/class-theme-meta.php:378
+#: inc/meta/class-theme-meta.php:402 inc/meta/class-theme-meta.php:656
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:33
 #: inc/meta/react/src/layout.js:77 inc/meta/react/src/layout.js:88
 #: inc/meta/react/src/layout.js:99 inc/meta/react/src/layout.js:116
@@ -5283,16 +5584,16 @@ msgstr "Schlagworte:"
 msgid "Similar Posts"
 msgstr "Ähnliche Beiträge"
 
-#: inc/components/icons/component.php:871
-#: inc/components/scripts/component.php:109
+#: fse/patterns/post-navigation.php:26 inc/components/icons/component.php:871
+#: inc/components/scripts/component.php:106
 #: template-parts/content/entry_related.php:36
 #: template-parts/content/single-entry.php:58
 msgid "Next"
 msgstr "Weiter"
 
-#: inc/components/icons/component.php:863
+#: fse/patterns/post-navigation.php:19 inc/components/icons/component.php:863
 #: inc/components/icons/component.php:887
-#: inc/components/scripts/component.php:110
+#: inc/components/scripts/component.php:107
 #: template-parts/content/entry_related.php:36
 #: template-parts/content/single-entry.php:57
 msgid "Previous"
@@ -5316,7 +5617,7 @@ msgstr "Ein Kommentar"
 msgid "Search Results for: %s"
 msgstr "Suchergebnisse für: %s"
 
-#: template-parts/archive-title/title.php:13
+#: fse/patterns/404.php:27 template-parts/archive-title/title.php:13
 #: template-parts/content/page_header.php:14
 msgid "Oops! That page can&rsquo;t be found."
 msgstr "Ups! Diese Seite konnte leider nicht gefunden werden."
@@ -5347,7 +5648,7 @@ msgstr " / "
 
 #: inc/components/icons/component.php:560
 #: inc/components/icons/component.php:568
-#: inc/customizer/class-theme-customizer.php:729
+#: inc/customizer/class-theme-customizer.php:708
 #: template-parts/content/entry_loop_meta.php:319
 #: template-parts/content/entry_meta.php:291 template-parts/title/meta.php:292
 msgid "Comments"
@@ -5382,7 +5683,7 @@ msgstr "Veröffentlicht in"
 msgid "Updated on"
 msgstr "Aktualisiert am"
 
-#: template-parts/content/entry_loop_meta.php:55
+#: fse/patterns/entry-meta.php:16 template-parts/content/entry_loop_meta.php:55
 #: template-parts/content/entry_meta.php:27 template-parts/title/meta.php:27
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/sorter/item-component.js:117
@@ -5398,7 +5699,7 @@ msgstr "Themenstatus:"
 msgid "Topic Type:"
 msgstr "Thementyp:"
 
-#: bbpress/form-topic.php:130
+#: bbpress/form-topic.php:128
 msgid "Forum:"
 msgstr "Forum:"
 
@@ -5406,11 +5707,13 @@ msgstr "Forum:"
 msgid "In reply to:"
 msgstr "In Antwort auf:"
 
-#: bbpress/loop-single-topic.php:84 template-parts/content/entry_related.php:36
+#: bbpress/loop-single-topic.php:101 fse/patterns/post-navigation.php:12
+#: fse/patterns/post-navigation.php:33
+#: template-parts/content/entry_related.php:36
 msgid "Posts"
 msgstr "Beiträge"
 
-#: bbpress/loop-single-topic.php:83 inc/components/bbpress/component.php:156
+#: bbpress/loop-single-topic.php:100 inc/components/bbpress/component.php:151
 msgid "Replies"
 msgstr "Antworten"
 
@@ -5468,12 +5771,14 @@ msgid "Margin"
 msgstr "Außenabstand"
 
 #. translators: %s is link to Kadence WP.
+#: fse/patterns/footer-contact.php:114 fse/patterns/footer-dark.php:46
+#: fse/patterns/footer-simple.php:43 fse/patterns/footer.php:85
 #: inc/template-functions/footer-functions.php:75
 msgid "- WordPress Theme by %s"
 msgstr "- WordPress Theme von %s"
 
-#: inc/customizer/options/custom-layout-options.php:913
-#: inc/customizer/options/custom-layout-options.php:1717
+#: inc/customizer/options/custom-layout-options.php:940
+#: inc/customizer/options/custom-layout-options.php:1792
 #: inc/customizer/options/learndash-course-layout-options.php:614
 #: inc/customizer/options/learndash-essays-layout-options.php:614
 #: inc/customizer/options/learndash-groups-layout-options.php:614
@@ -5498,7 +5803,7 @@ msgid "Above Container Min Height"
 msgstr "Oberer Container Minimalhöhe"
 
 #: inc/customizer/options/custom-layout-options.php:108
-#: inc/customizer/options/custom-layout-options.php:1076
+#: inc/customizer/options/custom-layout-options.php:1103
 #: inc/customizer/options/forum-archive-layout-options.php:93
 #: inc/customizer/options/forum-layout-options.php:93
 #: inc/customizer/options/learndash-course-archive-layout-options.php:92
@@ -5546,7 +5851,7 @@ msgstr "Archiv-Raster Boxed Schatten"
 msgid "Archive Grid Boxed Spacing"
 msgstr "Archiv-Raster Boxed Abstand"
 
-#: inc/customizer/options/custom-layout-options.php:1369
+#: inc/customizer/options/custom-layout-options.php:1420
 #: inc/customizer/options/forum-archive-layout-options.php:511
 #: inc/customizer/options/learndash-course-archive-layout-options.php:354
 #: inc/customizer/options/lifter-course-archive-layout-options.php:347
@@ -5564,10 +5869,10 @@ msgid "Automatically Add Paragraphs"
 msgstr "Automatisch Absätze hinzufügen"
 
 #: inc/customizer/options/custom-layout-options.php:155
-#: inc/customizer/options/custom-layout-options.php:1123
-#: inc/customizer/options/footer-bottom-options.php:99
-#: inc/customizer/options/footer-middle-options.php:77
-#: inc/customizer/options/footer-top-options.php:77
+#: inc/customizer/options/custom-layout-options.php:1150
+#: inc/customizer/options/footer-bottom-options.php:100
+#: inc/customizer/options/footer-middle-options.php:78
+#: inc/customizer/options/footer-top-options.php:78
 #: inc/customizer/options/forum-archive-layout-options.php:140
 #: inc/customizer/options/forum-layout-options.php:140
 #: inc/customizer/options/header-bottom-options.php:73
@@ -5629,10 +5934,10 @@ msgid "Border Colors"
 msgstr "Rahmenfarben"
 
 #: inc/customizer/options/custom-layout-options.php:150
-#: inc/customizer/options/custom-layout-options.php:1118
-#: inc/customizer/options/footer-bottom-options.php:94
-#: inc/customizer/options/footer-middle-options.php:72
-#: inc/customizer/options/footer-top-options.php:72
+#: inc/customizer/options/custom-layout-options.php:1145
+#: inc/customizer/options/footer-bottom-options.php:95
+#: inc/customizer/options/footer-middle-options.php:73
+#: inc/customizer/options/footer-top-options.php:73
 #: inc/customizer/options/forum-archive-layout-options.php:135
 #: inc/customizer/options/forum-layout-options.php:135
 #: inc/customizer/options/header-bottom-options.php:68
@@ -5667,10 +5972,10 @@ msgid "Background & Content Fullwidth"
 msgstr "Hintergrund & Inhalt volle Breite"
 
 #: inc/customizer/options/custom-layout-options.php:145
-#: inc/customizer/options/custom-layout-options.php:1113
-#: inc/customizer/options/footer-bottom-options.php:89
-#: inc/customizer/options/footer-middle-options.php:67
-#: inc/customizer/options/footer-top-options.php:67
+#: inc/customizer/options/custom-layout-options.php:1140
+#: inc/customizer/options/footer-bottom-options.php:90
+#: inc/customizer/options/footer-middle-options.php:68
+#: inc/customizer/options/footer-top-options.php:68
 #: inc/customizer/options/forum-archive-layout-options.php:130
 #: inc/customizer/options/forum-layout-options.php:130
 #: inc/customizer/options/header-bottom-options.php:63
@@ -5704,7 +6009,7 @@ msgstr "Hintergrund & Inhalt volle Breite"
 msgid "Background Fullwidth, Content Contained"
 msgstr "Hintergrund volle Breite, Inhalt als Container"
 
-#: inc/customizer/options/custom-layout-options.php:916
+#: inc/customizer/options/custom-layout-options.php:943
 #: inc/customizer/options/learndash-course-layout-options.php:617
 #: inc/customizer/options/learndash-essays-layout-options.php:617
 #: inc/customizer/options/learndash-groups-layout-options.php:617
@@ -5733,23 +6038,23 @@ msgstr "Hinter"
 msgid "Border Radius"
 msgstr "Eckenradius"
 
-#: inc/customizer/options/footer-builder-options.php:112
+#: inc/customizer/options/footer-builder-options.php:113
 msgid "Bottom - 1"
 msgstr "Unten - 1"
 
-#: inc/customizer/options/footer-builder-options.php:113
+#: inc/customizer/options/footer-builder-options.php:114
 msgid "Bottom - 2"
 msgstr "Unten - 2"
 
-#: inc/customizer/options/footer-builder-options.php:114
+#: inc/customizer/options/footer-builder-options.php:115
 msgid "Bottom - 3"
 msgstr "Unten - 23"
 
-#: inc/customizer/options/footer-builder-options.php:115
+#: inc/customizer/options/footer-builder-options.php:116
 msgid "Bottom - 4"
 msgstr "Unten - 4"
 
-#: inc/customizer/options/footer-builder-options.php:116
+#: inc/customizer/options/footer-builder-options.php:117
 msgid "Bottom - 5"
 msgstr "Unten - 5"
 
@@ -5763,8 +6068,8 @@ msgstr "Unten - Mitte Links"
 msgid "Bottom - Right Center"
 msgstr "Unten - Mitte Rechts"
 
-#: inc/customizer/options/custom-layout-options.php:433
-#: inc/customizer/options/custom-layout-options.php:1332
+#: inc/customizer/options/custom-layout-options.php:445
+#: inc/customizer/options/custom-layout-options.php:1380
 #: inc/customizer/options/forum-archive-layout-options.php:477
 #: inc/customizer/options/forum-layout-options.php:490
 #: inc/customizer/options/learndash-course-archive-layout-options.php:320
@@ -5811,14 +6116,14 @@ msgstr "Warenkorb Padding"
 msgid "Cart Total Background"
 msgstr "Warenkorb Summe Hintergrund"
 
-#: inc/customizer/options/footer-bottom-options.php:205
-#: inc/customizer/options/footer-middle-options.php:199
-#: inc/customizer/options/footer-top-options.php:199
+#: inc/customizer/options/footer-bottom-options.php:206
+#: inc/customizer/options/footer-middle-options.php:200
+#: inc/customizer/options/footer-top-options.php:200
 msgid "Column Direction"
 msgstr "Spalten Richtung"
 
 #: inc/customizer/options/custom-layout-options.php:195
-#: inc/customizer/options/custom-layout-options.php:1167
+#: inc/customizer/options/custom-layout-options.php:1197
 #: inc/customizer/options/forum-archive-layout-options.php:180
 #: inc/customizer/options/forum-layout-options.php:180
 #: inc/customizer/options/learndash-course-archive-layout-options.php:179
@@ -5847,7 +6152,7 @@ msgid "Center Align Title"
 msgstr "Titel mittig ausrichten"
 
 #: inc/customizer/options/custom-layout-options.php:210
-#: inc/customizer/options/custom-layout-options.php:1182
+#: inc/customizer/options/custom-layout-options.php:1212
 #: inc/customizer/options/forum-archive-layout-options.php:195
 #: inc/customizer/options/learndash-course-archive-layout-options.php:194
 #: inc/customizer/options/lifter-course-archive-layout-options.php:194
@@ -5865,7 +6170,7 @@ msgid "Content Top and Bottom Spacing"
 msgstr "Inhalt Oben/Unten Abstand"
 
 #: inc/customizer/options/404-layout-options.php:139
-#: inc/customizer/options/custom-layout-options.php:803
+#: inc/customizer/options/custom-layout-options.php:830
 #: inc/customizer/options/forum-archive-layout-options.php:702
 #: inc/customizer/options/forum-layout-options.php:810
 #: inc/customizer/options/learndash-course-layout-options.php:558
@@ -5880,7 +6185,7 @@ msgstr "Inhalt Oben/Unten Abstand"
 #: inc/customizer/options/tec-event-layout-options.php:611
 #: inc/customizer/options/topic-layout-options.php:790
 #: inc/customizer/options/tutor-course-layout-options.php:504
-#: inc/meta/class-theme-meta.php:270 inc/meta/class-theme-meta.php:413
+#: inc/meta/class-theme-meta.php:255 inc/meta/class-theme-meta.php:398
 msgid "Content Vertical Padding"
 msgstr "Inhalt vertikaler Innenabstand"
 
@@ -5888,11 +6193,11 @@ msgstr "Inhalt vertikaler Innenabstand"
 msgid "Course Grid Entry Title Font"
 msgstr "Kursraster Eintrag Titel Schrift"
 
-#: bbpress/form-topic.php:49
+#: bbpress/form-topic.php:48
 msgid "Create New Topic"
 msgstr "Neues Thema erstellen"
 
-#: bbpress/form-topic.php:43
+#: bbpress/form-topic.php:42
 msgid "Create New Topic in:"
 msgstr "Neues Thema erstellen in:"
 
@@ -5963,8 +6268,8 @@ msgstr "Extra Titelbereich"
 msgid "Follow %1$s on %2$s"
 msgstr "Folge %1$s auf %2$s"
 
-#: inc/customizer/class-theme-customizer.php:984
-#: inc/customizer/options/footer-builder-options.php:57
+#: inc/customizer/class-theme-customizer.php:963
+#: inc/customizer/options/footer-builder-options.php:58
 msgid "Footer Navigation"
 msgstr "Footer Navigation"
 
@@ -5985,8 +6290,8 @@ msgstr "Forum Inhalt Hintergrund"
 msgid "Forum Default Sidebar"
 msgstr "Forum Standard-Seitenleiste"
 
-#: inc/customizer/class-theme-customizer.php:1220
-#: inc/customizer/class-theme-customizer.php:1225
+#: inc/customizer/class-theme-customizer.php:1199
+#: inc/customizer/class-theme-customizer.php:1204
 #: inc/customizer/options/forum-layout-options.php:723
 #: inc/customizer/options/forum-layout-options.php:730
 #: inc/customizer/options/forum-layout-options.php:736
@@ -6017,7 +6322,7 @@ msgstr "Google Bewertungen"
 msgid "HTML Colors"
 msgstr "HTML Farben"
 
-#: inc/dashboard/class-theme-dashboard.php:340 assets/js/admin/dashboard.js:1
+#: inc/dashboard/class-theme-dashboard.php:342 assets/js/admin/dashboard.js:13
 #: inc/dashboard/react/src/sidebar.js:24
 msgid "Have a question, we are happy to help! Get in touch with our support team."
 msgstr "Du hast eine Frage, wir helfen dir gerne weiter! Nehme Kontakt mit unserem Support-Team auf."
@@ -6027,19 +6332,19 @@ msgstr "Du hast eine Frage, wir helfen dir gerne weiter! Nehme Kontakt mit unser
 msgid "Item Category Colors"
 msgstr "Artikelkategorie Farben"
 
-#: inc/customizer/options/custom-layout-options.php:1693
+#: inc/customizer/options/custom-layout-options.php:1768
 #: inc/customizer/options/post-archive-layout-options.php:576
 #: inc/customizer/options/search-layout-options.php:488
 msgid "Item Image Placement"
 msgstr "Artikel Bild Platzierung"
 
-#: inc/customizer/options/custom-layout-options.php:1755
+#: inc/customizer/options/custom-layout-options.php:1833
 #: inc/customizer/options/post-archive-layout-options.php:784
 #: inc/customizer/options/search-layout-options.php:658
 msgid "Item Meta Colors"
 msgstr "Artikel Meta Farben"
 
-#: inc/customizer/options/custom-layout-options.php:1792
+#: inc/customizer/options/custom-layout-options.php:1873
 #: inc/customizer/options/post-archive-layout-options.php:818
 #: inc/customizer/options/search-layout-options.php:692
 msgid "Item Meta Font"
@@ -6049,12 +6354,12 @@ msgstr "Element Meta Schrift"
 msgid "Items Vertical Spacing"
 msgstr "Vertikaler Elementabstand"
 
-#: inc/dashboard/class-theme-dashboard.php:320 assets/js/admin/dashboard.js:1
+#: inc/dashboard/class-theme-dashboard.php:322 assets/js/admin/dashboard.js:13
 #: inc/dashboard/react/src/sidebar.js:16
 msgid "Join our Facebook Group"
 msgstr "Werde Mitglied unserer Facebook-Gruppe"
 
-#: inc/dashboard/class-theme-dashboard.php:319 assets/js/admin/dashboard.js:1
+#: inc/dashboard/class-theme-dashboard.php:321 assets/js/admin/dashboard.js:13
 #: inc/dashboard/react/src/sidebar.js:15
 msgid "Join our community of fellow kadence users creating effective websites! Share your site, ask a question and help others."
 msgstr "Werde ein Teil unserer Community von Kadence-Nutzern, die effiziente Websites erstellen! Teile deine Seite, stelle eine Frage und hilf anderen."
@@ -6075,7 +6380,7 @@ msgid "Kadence requires at least WordPress version %1$s. You are running version
 msgstr "Kadence benötigt mindestens die WordPress-Version %1$s. Du verwendest Version %2$s. Bitte aktualisiere und versuche es erneut."
 
 #: inc/customizer/options/custom-layout-options.php:191
-#: inc/customizer/options/custom-layout-options.php:1163
+#: inc/customizer/options/custom-layout-options.php:1193
 #: inc/customizer/options/forum-archive-layout-options.php:176
 #: inc/customizer/options/forum-layout-options.php:176
 #: inc/customizer/options/learndash-course-archive-layout-options.php:175
@@ -6103,12 +6408,12 @@ msgstr "Kadence benötigt mindestens die WordPress-Version %1$s. Du verwendest V
 msgid "Left Align Title"
 msgstr "Titel links ausrichten"
 
-#: inc/customizer/options/footer-bottom-options.php:188
-#: inc/customizer/options/footer-bottom-options.php:227
-#: inc/customizer/options/footer-middle-options.php:182
-#: inc/customizer/options/footer-middle-options.php:221
-#: inc/customizer/options/footer-top-options.php:182
-#: inc/customizer/options/footer-top-options.php:221
+#: inc/customizer/options/footer-bottom-options.php:189
+#: inc/customizer/options/footer-bottom-options.php:228
+#: inc/customizer/options/footer-middle-options.php:183
+#: inc/customizer/options/footer-middle-options.php:222
+#: inc/customizer/options/footer-top-options.php:183
+#: inc/customizer/options/footer-top-options.php:222
 msgid "Left to Right"
 msgstr "Von Links nach Rechts"
 
@@ -6147,23 +6452,23 @@ msgstr "Main - Mitte Links"
 msgid "Main - Right Center"
 msgstr "Main - Mitte Rechts"
 
-#: inc/customizer/options/footer-builder-options.php:105
+#: inc/customizer/options/footer-builder-options.php:106
 msgid "Middle - 1"
 msgstr "Mitte - 1"
 
-#: inc/customizer/options/footer-builder-options.php:106
+#: inc/customizer/options/footer-builder-options.php:107
 msgid "Middle - 2"
 msgstr "Mitte - 2"
 
-#: inc/customizer/options/footer-builder-options.php:107
+#: inc/customizer/options/footer-builder-options.php:108
 msgid "Middle - 3"
 msgstr "Mitte - 3"
 
-#: inc/customizer/options/footer-builder-options.php:108
+#: inc/customizer/options/footer-builder-options.php:109
 msgid "Middle - 4"
 msgstr "Mitte - 4"
 
-#: inc/customizer/options/footer-builder-options.php:109
+#: inc/customizer/options/footer-builder-options.php:110
 msgid "Middle - 5"
 msgstr "Mitte - 5"
 
@@ -6200,10 +6505,10 @@ msgstr "Navigation Farben"
 msgid "No"
 msgstr "Kein"
 
-#: inc/customizer/options/footer-bottom-options.php:538
+#: inc/customizer/options/footer-bottom-options.php:539
 #: inc/customizer/options/footer-html-options.php:217
-#: inc/customizer/options/footer-middle-options.php:568
-#: inc/customizer/options/footer-top-options.php:568
+#: inc/customizer/options/footer-middle-options.php:569
+#: inc/customizer/options/footer-top-options.php:569
 #: inc/customizer/options/general-sidebar-options.php:224
 #: inc/customizer/options/header-html-options.php:108
 #: inc/customizer/options/header-mobile-html-options.php:156
@@ -6268,13 +6573,9 @@ msgid "Product Content Background"
 msgstr "Produkt Inhalt Hintergrund"
 
 #. translators: %s: Name of current post. Only visible to screen readers
-#: template-parts/content/entry_summary.php:25
+#: template-parts/content/entry_summary.php:26
 msgid "Read More<span class=\"screen-reader-text\"> \"%s\"</span>"
 msgstr "Mehr lesen<span class=\"screen-reader-text\"> \"%s\"</span>"
-
-#: bbpress/form-reply.php:144
-msgid "Reply Status:"
-msgstr "Antwort Status:"
 
 #: inc/customizer/options/header-popup-options.php:65
 msgid "Reveal as Fullwidth"
@@ -6289,7 +6590,7 @@ msgid "Review Cart"
 msgstr "Warenkorb überprüfen"
 
 #: inc/customizer/options/custom-layout-options.php:199
-#: inc/customizer/options/custom-layout-options.php:1171
+#: inc/customizer/options/custom-layout-options.php:1201
 #: inc/customizer/options/forum-archive-layout-options.php:184
 #: inc/customizer/options/forum-layout-options.php:184
 #: inc/customizer/options/learndash-course-archive-layout-options.php:183
@@ -6317,9 +6618,9 @@ msgstr "Warenkorb überprüfen"
 msgid "Right Align Title"
 msgstr "Titel rechts ausrichten"
 
-#: inc/customizer/options/footer-bottom-options.php:169
-#: inc/customizer/options/footer-middle-options.php:159
-#: inc/customizer/options/footer-top-options.php:159
+#: inc/customizer/options/footer-bottom-options.php:170
+#: inc/customizer/options/footer-middle-options.php:160
+#: inc/customizer/options/footer-top-options.php:160
 msgid "Row Collapse"
 msgstr "Zeile einklappen"
 
@@ -6345,7 +6646,7 @@ msgstr "Nach oben scrollen Icon"
 msgid "Search Bar Width"
 msgstr "Breite der Suchleiste"
 
-#: template-parts/archive-title/hkb-searchbox.php:17
+#: template-parts/archive-title/hkb-searchbox.php:16
 msgid "Search For"
 msgstr "Suche nach"
 
@@ -6411,7 +6712,7 @@ msgstr "Gewicht und Abmessungen in der Registerkarte Zusatzinformationen anzeige
 msgid "Show site name for page title"
 msgstr "Website-Name als Seitentitel anzeigen"
 
-#: inc/meta/class-theme-meta.php:228 inc/meta/class-theme-meta.php:370
+#: inc/meta/class-theme-meta.php:213 inc/meta/class-theme-meta.php:355
 msgid "Sidebar Left"
 msgstr "Seitenleiste links"
 
@@ -6440,7 +6741,7 @@ msgid "Tags:"
 msgstr "Tags:"
 
 #. translators: 1: classname/type of the variable, 2: interface name
-#: inc/class-theme.php:119
+#: inc/class-theme.php:132
 msgid "The theme component %1$s does not implement the %2$s interface."
 msgstr "Die Theme-Komponente %1$s implementiert nicht die Schnittstelle %2$s."
 
@@ -6461,7 +6762,7 @@ msgstr "Hintergrund des Titels über Inhalt"
 msgid "Title Above Content Overlay Color"
 msgstr "Overlay-Farbe des Titels über Inhalt"
 
-#: inc/customizer/options/custom-layout-options.php:1270
+#: inc/customizer/options/custom-layout-options.php:1312
 #: inc/customizer/options/forum-archive-layout-options.php:257
 #: inc/customizer/options/learndash-course-archive-layout-options.php:263
 #: inc/customizer/options/lifter-course-archive-layout-options.php:256
@@ -6473,8 +6774,8 @@ msgstr "Overlay-Farbe des Titels über Inhalt"
 msgid "Title Color"
 msgstr "Titel Farbe"
 
-#: inc/customizer/options/custom-layout-options.php:271
-#: inc/customizer/options/custom-layout-options.php:1243
+#: inc/customizer/options/custom-layout-options.php:274
+#: inc/customizer/options/custom-layout-options.php:1276
 #: inc/customizer/options/forum-archive-layout-options.php:245
 #: inc/customizer/options/forum-layout-options.php:245
 #: inc/customizer/options/learndash-course-archive-layout-options.php:244
@@ -6498,23 +6799,23 @@ msgstr "Titel Farbe"
 msgid "Title Elements"
 msgstr "Titel Elemente"
 
-#: inc/customizer/options/footer-builder-options.php:98
+#: inc/customizer/options/footer-builder-options.php:99
 msgid "Top - 1"
 msgstr "Top - 1"
 
-#: inc/customizer/options/footer-builder-options.php:99
+#: inc/customizer/options/footer-builder-options.php:100
 msgid "Top - 2"
 msgstr "Top - 2"
 
-#: inc/customizer/options/footer-builder-options.php:100
+#: inc/customizer/options/footer-builder-options.php:101
 msgid "Top - 3"
 msgstr "Top - 3"
 
-#: inc/customizer/options/footer-builder-options.php:101
+#: inc/customizer/options/footer-builder-options.php:102
 msgid "Top - 4"
 msgstr "Top - 4"
 
-#: inc/customizer/options/footer-builder-options.php:102
+#: inc/customizer/options/footer-builder-options.php:103
 msgid "Top - 5"
 msgstr "Top - 5"
 
@@ -6528,7 +6829,7 @@ msgstr "Top - Mitte Links"
 msgid "Top - Right Center"
 msgstr "Top - Mitte Rechts"
 
-#: bbpress/form-topic.php:117
+#: bbpress/form-topic.php:115
 msgid "Topic Tags:"
 msgstr "Thema Tags:"
 
@@ -6552,7 +6853,7 @@ msgstr "Markenfarben verwenden?"
 msgid "Use Custom Quantity Plus and Minus"
 msgstr "Benutzerdefinierte Menge verwenden Plus und Minus"
 
-#: inc/customizer/options/custom-layout-options.php:597
+#: inc/customizer/options/custom-layout-options.php:621
 #: inc/customizer/options/forum-layout-options.php:626
 #: inc/customizer/options/learndash-course-layout-options.php:374
 #: inc/customizer/options/learndash-essays-layout-options.php:374
@@ -6570,16 +6871,16 @@ msgstr "Benutzerdefinierte Menge verwenden Plus und Minus"
 msgid "Use Featured Image for Background?"
 msgstr "Beitragsbild als Hintergrund verwenden?"
 
-#: inc/dashboard/class-theme-dashboard.php:318 assets/js/admin/dashboard.js:1
+#: inc/dashboard/class-theme-dashboard.php:320 assets/js/admin/dashboard.js:13
 #: inc/dashboard/react/src/sidebar.js:14
 msgid "Web Creators Community"
 msgstr "Web Creators Community"
 
-#: inc/customizer/options/footer-builder-options.php:85
+#: inc/customizer/options/footer-builder-options.php:86
 msgid "Widget 5"
 msgstr "Widget 5"
 
-#: inc/customizer/options/footer-builder-options.php:89
+#: inc/customizer/options/footer-builder-options.php:90
 msgid "Widget 6"
 msgstr "Widget 6"
 
@@ -6598,15 +6899,11 @@ msgstr "Ja - Obere Zeile & Hauptzeile"
 msgid "Yes - Whole Header"
 msgstr "Ja - Vollständiger Header"
 
-#: bbpress/form-topic.php:253
-msgid "You cannot create new topics."
-msgstr "Du kannst keine neuen Themen erstellen."
-
-#: bbpress/form-topic.php:106
+#: bbpress/form-topic.php:104
 msgid "You may use these %s tags and attributes:"
 msgstr "Du kannst diese %s-Tags und -Attribute verwenden:"
 
-#: bbpress/loop-single-topic.php:75
+#: bbpress/loop-single-topic.php:92
 msgid "in: %1$s"
 msgstr "in: %1$s"
 
@@ -6619,7 +6916,7 @@ msgid "In group forum:"
 msgstr "Im Gruppenforum:"
 
 #. translators: %s: slug
-#: inc/class-theme.php:234
+#: inc/class-theme.php:266
 msgid "No theme component with the slug %s exists."
 msgstr "Es existiert keine Theme-Komponente mit der Titelform %s."
 
@@ -6627,18 +6924,13 @@ msgstr "Es existiert keine Theme-Komponente mit der Titelform %s."
 msgid "Title Above Content"
 msgstr "Titel über dem Inhalt"
 
-#: inc/dashboard/class-theme-dashboard.php:282
+#: inc/dashboard/class-theme-dashboard.php:284
 msgid "Config Kadence Modules"
 msgstr "Kadence-Module Konfigurieren"
 
-#: inc/meta/class-theme-meta.php:229 inc/meta/class-theme-meta.php:371
+#: inc/meta/class-theme-meta.php:214 inc/meta/class-theme-meta.php:356
 msgid "Sidebar Right"
 msgstr "Seitenleiste rechts"
-
-#: inc/customizer/options/header-sticky-options.php:510
-#: inc/customizer/options/transparent-header-options.php:418
-msgid "Navigation Items Background"
-msgstr "Navigationselemente Hintergrund"
 
 #: inc/customizer/options/footer-navigation-options.php:343
 #: inc/customizer/options/header-cart-options.php:215
@@ -6656,13 +6948,18 @@ msgstr "Navigationselemente Hintergrund"
 msgid "Initial Background"
 msgstr "Initialer Hintergrund"
 
+#: inc/customizer/options/header-sticky-options.php:510
+#: inc/customizer/options/transparent-header-options.php:418
+msgid "Navigation Items Background"
+msgstr "Navigationselemente Hintergrund"
+
 #: inc/customizer/options/header-dropdown-options.php:256
 msgid "Fade Up"
 msgstr "Nach oben überblenden"
 
-#: inc/customizer/options/footer-bottom-options.php:572
-#: inc/customizer/options/footer-middle-options.php:608
-#: inc/customizer/options/footer-top-options.php:608
+#: inc/customizer/options/footer-bottom-options.php:573
+#: inc/customizer/options/footer-middle-options.php:609
+#: inc/customizer/options/footer-top-options.php:609
 msgid "Column Border"
 msgstr "Spalten Rand"
 
@@ -6672,7 +6969,7 @@ msgstr "Spalten Rand"
 msgid "On Hover"
 msgstr "Bei Mauszeigerkontakt"
 
-#: inc/customizer/class-theme-customizer.php:934
+#: inc/customizer/class-theme-customizer.php:913
 #: inc/customizer/options/footer-builder-options.php:25
 msgid "Footer Builder"
 msgstr "Footer-Builder"
@@ -6682,7 +6979,7 @@ msgstr "Footer-Builder"
 msgid "Item Divider"
 msgstr "Element-Trenner"
 
-#: bbpress/form-reply.php:228
+#: bbpress/form-reply.php:230
 msgid "You cannot reply to this topic."
 msgstr "Du kannst auf dieses Thema nicht antworten."
 
@@ -6691,12 +6988,20 @@ msgstr "Du kannst auf dieses Thema nicht antworten."
 msgid "Cart Click Action"
 msgstr "Warenkorb Klick-Aktion"
 
-#: inc/customizer/options/custom-layout-options.php:395
-#: inc/customizer/options/custom-layout-options.php:461
-#: inc/customizer/options/custom-layout-options.php:524
-#: inc/customizer/options/custom-layout-options.php:1323
-#: inc/customizer/options/custom-layout-options.php:1360
-#: inc/customizer/options/custom-layout-options.php:1783
+#: inc/customizer/custom-controls/class-kadence-control-import-export.php:58
+msgid "Click the button to reset all theme settings."
+msgstr "Klicke auf den Button, um alle Theme-Einstellungen zurückzusetzen."
+
+#: inc/customizer/options/header-popup-options.php:390
+msgid "Close Toggle Colors"
+msgstr "Farben-Umschalter schliessen"
+
+#: inc/customizer/options/custom-layout-options.php:404
+#: inc/customizer/options/custom-layout-options.php:476
+#: inc/customizer/options/custom-layout-options.php:542
+#: inc/customizer/options/custom-layout-options.php:1371
+#: inc/customizer/options/custom-layout-options.php:1411
+#: inc/customizer/options/custom-layout-options.php:1864
 #: inc/customizer/options/forum-archive-layout-options.php:502
 #: inc/customizer/options/forum-layout-options.php:515
 #: inc/customizer/options/forum-layout-options.php:567
@@ -6736,15 +7041,7 @@ msgstr "Warenkorb Klick-Aktion"
 msgid "Link Hover Color"
 msgstr "Linkfarbe bei Mauszeigerkontakt"
 
-#: inc/customizer/custom-controls/class-kadence-control-import-export.php:58
-msgid "Click the button to reset all theme settings."
-msgstr "Klicke auf den Button, um alle Theme-Einstellungen zurückzusetzen."
-
-#: inc/customizer/options/header-popup-options.php:390
-msgid "Close Toggle Colors"
-msgstr "Farben-Umschalter schliessen"
-
-#: inc/customizer/class-theme-customizer.php:824
+#: inc/customizer/class-theme-customizer.php:803
 #: inc/customizer/options/header-builder-options.php:198
 msgid "Mobile Navigation"
 msgstr "Mobilgerät Navigation"
@@ -6826,7 +7123,7 @@ msgstr "Schrift des Website-Titels"
 msgid "Filled"
 msgstr "Ausgefüllt"
 
-#: inc/components/style_guide/component.php:214
+#: inc/components/style_guide/component.php:216
 #: inc/customizer/options/footer-social-options.php:212
 #: inc/customizer/options/general-scroll-to-top-options.php:316
 #: inc/customizer/options/header-button-options.php:130
@@ -6836,8 +7133,8 @@ msgstr "Ausgefüllt"
 msgid "Outline"
 msgstr "Umriss"
 
-#: inc/components/options/component.php:1417
-#: inc/components/options/component.php:1722
+#: inc/components/options/component.php:1420
+#: inc/components/options/component.php:1725
 #: inc/customizer/options/header-builder-options.php:92
 #: inc/customizer/options/header-builder-options.php:210
 #: inc/customizer/options/product-archive-layout-options.php:713
@@ -6875,11 +7172,11 @@ msgstr "E-Mail"
 msgid "Latin Extended"
 msgstr "Latein, erweitert"
 
-#: bbpress/form-reply.php:229
+#: bbpress/form-reply.php:231
 msgid "You must be logged in to reply to this topic."
 msgstr "Du musst angemeldet sein, um auf dieses Thema antworten zu können."
 
-#: bbpress/form-topic.php:254
+#: bbpress/form-topic.php:256
 msgid "You must be logged in to create new topics."
 msgstr "Du musst angemeldet sein, um neue Themen zu erstellen."
 
@@ -6895,14 +7192,14 @@ msgstr "Seitlicher Versatz"
 msgid "Bottom Offset"
 msgstr "Unterer Versatz"
 
-#: inc/customizer/options/footer-bottom-options.php:471
-#: inc/customizer/options/footer-middle-options.php:489
-#: inc/customizer/options/footer-top-options.php:489
+#: inc/customizer/options/footer-bottom-options.php:472
+#: inc/customizer/options/footer-middle-options.php:490
+#: inc/customizer/options/footer-top-options.php:490
 #: inc/customizer/options/general-sidebar-options.php:185
 msgid "Widget Content"
 msgstr "Widget-Inhalt"
 
-#: bbpress/form-topic.php:133
+#: bbpress/form-topic.php:132
 msgid "&mdash; No forum &mdash;"
 msgstr "&ndash; Kein Forum &ndash;"
 
@@ -6911,16 +7208,20 @@ msgid "Chinese Simplified"
 msgstr "Chinesisch, vereinfacht"
 
 #: bbpress/form-reply-search.php:18 bbpress/form-search.php:18
-#: bbpress/form-topic-search.php:18
+#: bbpress/form-topic-search.php:18 fse/patterns/404.php:15
+#: fse/patterns/no-results.php:15 fse/patterns/search-no-results.php:15
 msgid "Search ..."
 msgstr "Suchen …"
 
 #: bbpress/form-reply-search.php:20 bbpress/form-search.php:21
-#: bbpress/form-topic-search.php:20 inc/components/icons/component.php:131
-#: inc/components/icons/component.php:139
+#: bbpress/form-topic-search.php:20 fse/patterns/404.php:11
+#: fse/patterns/404.php:16 fse/patterns/no-results.php:11
+#: fse/patterns/no-results.php:16 fse/patterns/search-no-results.php:11
+#: fse/patterns/search-no-results.php:16 inc/components/icons/component.php:130
+#: inc/components/icons/component.php:138
 #: inc/customizer/options/header-builder-options.php:88
 #: inc/template-functions/header-functions.php:1104
-#: template-parts/archive-title/hkb-searchbox.php:23
+#: template-parts/archive-title/hkb-searchbox.php:22
 #: assets/js/admin/customizer.js:2
 #: inc/customizer/react/src/typography/typography-component.js:917
 msgid "Search"
@@ -6952,11 +7253,11 @@ msgstr "Mich bei weiteren Antworten per E-Mail benachrichtigen"
 msgid "IMDB"
 msgstr "IMDb"
 
-#: inc/customizer/options/custom-layout-options.php:1441
-#: inc/customizer/options/footer-bottom-options.php:588
-#: inc/customizer/options/footer-middle-options.php:630
+#: inc/customizer/options/custom-layout-options.php:1498
+#: inc/customizer/options/footer-bottom-options.php:589
+#: inc/customizer/options/footer-middle-options.php:631
 #: inc/customizer/options/footer-social-options.php:387
-#: inc/customizer/options/footer-top-options.php:630
+#: inc/customizer/options/footer-top-options.php:631
 #: inc/customizer/options/forum-archive-layout-options.php:382
 #: inc/customizer/options/forum-archive-layout-options.php:577
 #: inc/customizer/options/forum-layout-options.php:395
@@ -7001,14 +7302,22 @@ msgstr "IMDb"
 msgid "Border"
 msgstr "Rand"
 
-#: inc/customizer/options/footer-bottom-options.php:518
+#: template-parts/content/entry_loop_meta.php:74
+#: template-parts/content/entry_meta.php:46 template-parts/title/meta.php:46
+#: assets/js/admin/customizer.js:2
+#: inc/customizer/react/src/sorter/item-component.js:164
+#: inc/customizer/react/src/sorter/setting-item-component.js:623
+msgid "Posted on"
+msgstr "Veröffentlicht am"
+
+#: inc/customizer/options/footer-bottom-options.php:519
 #: inc/customizer/options/footer-html-options.php:200
-#: inc/customizer/options/footer-middle-options.php:548
+#: inc/customizer/options/footer-middle-options.php:549
 #: inc/customizer/options/footer-navigation-options.php:296
 #: inc/customizer/options/footer-social-options.php:303
 #: inc/customizer/options/footer-social-options.php:344
 #: inc/customizer/options/footer-social-options.php:378
-#: inc/customizer/options/footer-top-options.php:548
+#: inc/customizer/options/footer-top-options.php:549
 #: inc/customizer/options/general-button-options.php:43
 #: inc/customizer/options/general-button-options.php:77
 #: inc/customizer/options/general-button-options.php:112
@@ -7067,20 +7376,6 @@ msgstr "Rand"
 msgid "Hover Color"
 msgstr "Farbe bei Mauszeigerkontakt"
 
-#: template-parts/content/entry_loop_meta.php:74
-#: template-parts/content/entry_meta.php:46 template-parts/title/meta.php:46
-#: assets/js/admin/customizer.js:2
-#: inc/customizer/react/src/sorter/item-component.js:164
-#: inc/customizer/react/src/sorter/setting-item-component.js:623
-msgid "Posted on"
-msgstr "Veröffentlicht am"
-
-#: inc/customizer/class-theme-customizer.php:919
-#: inc/customizer/class-theme-customizer.php:924
-#: inc/customizer/options/header-builder-options.php:298
-msgid "Sticky Header"
-msgstr "Oben gehaltener Header"
-
 #: inc/customizer/options/footer-navigation-options.php:347
 #: inc/customizer/options/header-cart-options.php:219
 #: inc/customizer/options/header-cart-options.php:301
@@ -7097,6 +7392,12 @@ msgstr "Oben gehaltener Header"
 msgid "Hover Background"
 msgstr "Hintergrund bei Mauszeigerkontakt"
 
+#: inc/customizer/class-theme-customizer.php:898
+#: inc/customizer/class-theme-customizer.php:903
+#: inc/customizer/options/header-builder-options.php:298
+msgid "Sticky Header"
+msgstr "Oben gehaltener Header"
+
 #: inc/customizer/options/header-sticky-options.php:624
 #: inc/customizer/options/header-sticky-options.php:702
 #: inc/customizer/options/transparent-header-options.php:532
@@ -7105,9 +7406,9 @@ msgid "Border Hover"
 msgstr "Rand bei Mauszeigerkontakt"
 
 #: inc/customizer/options/404-layout-options.php:128
-#: inc/customizer/options/custom-layout-options.php:792
-#: inc/customizer/options/custom-layout-options.php:1561
-#: inc/customizer/options/custom-layout-options.php:1563
+#: inc/customizer/options/custom-layout-options.php:819
+#: inc/customizer/options/custom-layout-options.php:1618
+#: inc/customizer/options/custom-layout-options.php:1620
 #: inc/customizer/options/forum-archive-layout-options.php:691
 #: inc/customizer/options/forum-layout-options.php:799
 #: inc/customizer/options/learndash-course-archive-layout-options.php:528
@@ -7135,7 +7436,7 @@ msgstr "Rand bei Mauszeigerkontakt"
 #: inc/customizer/options/tec-event-layout-options.php:600
 #: inc/customizer/options/topic-layout-options.php:779
 #: inc/customizer/options/tutor-course-layout-options.php:493
-#: inc/meta/class-theme-meta.php:252 inc/meta/class-theme-meta.php:395
+#: inc/meta/class-theme-meta.php:237 inc/meta/class-theme-meta.php:380
 #: assets/js/admin/meta.js:1 inc/meta/react/src/layout.js:94
 msgid "Unboxed"
 msgstr "Ohne Box"
@@ -7182,87 +7483,33 @@ msgstr "Über den Elementen"
 msgid "Main - Right"
 msgstr "Haupt – Rechts"
 
-#: inc/customizer/options/header-builder-options.php:123
-#: inc/customizer/options/header-builder-options.php:127
-#: inc/customizer/options/header-builder-options.php:244
-#: inc/customizer/options/header-builder-options.php:246
-msgid "Bottom - Left"
-msgstr "Unten – Links"
+#: inc/customizer/options/header-sticky-options.php:262
+msgid "Mobile Sticky"
+msgstr "Auf Mobilgeräten oben gehalten"
 
-#: inc/customizer/options/header-builder-options.php:123
-#: inc/customizer/options/header-builder-options.php:127
-#: inc/customizer/options/header-builder-options.php:244
-#: inc/customizer/options/header-builder-options.php:246
-msgid "Bottom - Right"
-msgstr "Unten – Rechts"
+#: inc/customizer/options/header-sticky-options.php:633
+#: inc/customizer/options/transparent-header-options.php:541
+msgid "Social Colors"
+msgstr "Social-Media-Farben"
 
-#: inc/customizer/class-theme-customizer.php:1137
-#: inc/customizer/class-theme-customizer.php:1142
-#: inc/customizer/class-theme-customizer.php:1268
-#: inc/customizer/class-theme-customizer.php:1273
-#: inc/customizer/options/learndash-lesson-layout-options.php:471
-#: inc/customizer/options/learndash-lesson-layout-options.php:478
-#: inc/customizer/options/learndash-lesson-layout-options.php:484
-#: inc/customizer/options/lifter-lesson-layout-options.php:471
-#: inc/customizer/options/lifter-lesson-layout-options.php:478
-#: inc/customizer/options/lifter-lesson-layout-options.php:484
-msgid "Lesson Layout"
-msgstr "Layout der Lektion"
+#: inc/customizer/options/header-cart-options.php:104
+msgid "Dropdown Cart"
+msgstr "Drop-down-Warenkorb"
 
-#: inc/customizer/options/learndash-lesson-layout-options.php:687
-#: inc/customizer/options/lifter-lesson-layout-options.php:696
-msgid "Lesson Background"
-msgstr "Lektionshintergrund"
-
-#: inc/customizer/options/forum-archive-layout-options.php:314
-#: inc/customizer/options/forum-layout-options.php:327
-#: inc/customizer/options/topic-layout-options.php:327
-msgid "Input Text Colors"
-msgstr "Textfarben der Eingabe"
-
-#: inc/customizer/options/search-layout-options.php:522
-msgid "Search Item Layout"
-msgstr "Layout des Suchergebnisses"
-
-#: inc/customizer/options/custom-layout-options.php:1295
-#: inc/customizer/options/forum-layout-options.php:542
-#: inc/customizer/options/learndash-course-archive-layout-options.php:286
-#: inc/customizer/options/lifter-course-archive-layout-options.php:279
-#: inc/customizer/options/lifter-member-archive-layout-options.php:285
-#: inc/customizer/options/post-archive-layout-options.php:279
-#: inc/customizer/options/product-archive-layout-options.php:297
-msgid "Description Colors"
-msgstr "Farben der Beschreibung"
-
-#: inc/customizer/options/header-sticky-options.php:61
-#: inc/customizer/options/header-sticky-options.php:278
-msgid "Yes - Only Main Row"
-msgstr "Ja – nur Hauptzeile"
-
-#: inc/customizer/options/header-bottom-options.php:144
-#: inc/customizer/options/header-main-options.php:127
-#: inc/customizer/options/header-main-options.php:145
-msgid "Main Row Background"
-msgstr "Hintergrund der Hauptzeile"
-
-#: inc/customizer/options/product-layout-options.php:67
-msgid "Above Content Layout"
-msgstr "Layout über dem Inhalt"
-
-#: inc/customizer/options/custom-layout-options.php:391
-#: inc/customizer/options/custom-layout-options.php:457
-#: inc/customizer/options/custom-layout-options.php:520
-#: inc/customizer/options/custom-layout-options.php:1319
-#: inc/customizer/options/custom-layout-options.php:1356
-#: inc/customizer/options/custom-layout-options.php:1779
-#: inc/customizer/options/footer-bottom-options.php:514
+#: inc/customizer/options/custom-layout-options.php:400
+#: inc/customizer/options/custom-layout-options.php:472
+#: inc/customizer/options/custom-layout-options.php:538
+#: inc/customizer/options/custom-layout-options.php:1367
+#: inc/customizer/options/custom-layout-options.php:1407
+#: inc/customizer/options/custom-layout-options.php:1860
+#: inc/customizer/options/footer-bottom-options.php:515
 #: inc/customizer/options/footer-html-options.php:196
-#: inc/customizer/options/footer-middle-options.php:544
+#: inc/customizer/options/footer-middle-options.php:545
 #: inc/customizer/options/footer-navigation-options.php:292
 #: inc/customizer/options/footer-social-options.php:299
 #: inc/customizer/options/footer-social-options.php:340
 #: inc/customizer/options/footer-social-options.php:374
-#: inc/customizer/options/footer-top-options.php:544
+#: inc/customizer/options/footer-top-options.php:545
 #: inc/customizer/options/forum-archive-layout-options.php:335
 #: inc/customizer/options/forum-archive-layout-options.php:369
 #: inc/customizer/options/forum-archive-layout-options.php:423
@@ -7359,23 +7606,77 @@ msgstr "Layout über dem Inhalt"
 msgid "Initial Color"
 msgstr "Ausgangsfarbe"
 
-#: inc/customizer/options/header-sticky-options.php:262
-msgid "Mobile Sticky"
-msgstr "Auf Mobilgeräten oben gehalten"
-
-#: inc/customizer/options/header-sticky-options.php:633
-#: inc/customizer/options/transparent-header-options.php:541
-msgid "Social Colors"
-msgstr "Social-Media-Farben"
-
-#: inc/customizer/options/header-cart-options.php:104
-msgid "Dropdown Cart"
-msgstr "Drop-down-Warenkorb"
-
 #: inc/customizer/options/header-builder-options.php:118
 #: inc/customizer/options/header-builder-options.php:240
 msgid "Main - Center"
 msgstr "Haupt – Mitte"
+
+#: inc/customizer/options/header-builder-options.php:123
+#: inc/customizer/options/header-builder-options.php:127
+#: inc/customizer/options/header-builder-options.php:244
+#: inc/customizer/options/header-builder-options.php:246
+msgid "Bottom - Left"
+msgstr "Unten – Links"
+
+#: inc/customizer/options/header-builder-options.php:123
+#: inc/customizer/options/header-builder-options.php:127
+#: inc/customizer/options/header-builder-options.php:244
+#: inc/customizer/options/header-builder-options.php:246
+msgid "Bottom - Right"
+msgstr "Unten – Rechts"
+
+#: inc/customizer/class-theme-customizer.php:1116
+#: inc/customizer/class-theme-customizer.php:1121
+#: inc/customizer/class-theme-customizer.php:1247
+#: inc/customizer/class-theme-customizer.php:1252
+#: inc/customizer/options/learndash-lesson-layout-options.php:471
+#: inc/customizer/options/learndash-lesson-layout-options.php:478
+#: inc/customizer/options/learndash-lesson-layout-options.php:484
+#: inc/customizer/options/lifter-lesson-layout-options.php:471
+#: inc/customizer/options/lifter-lesson-layout-options.php:478
+#: inc/customizer/options/lifter-lesson-layout-options.php:484
+msgid "Lesson Layout"
+msgstr "Layout der Lektion"
+
+#: inc/customizer/options/learndash-lesson-layout-options.php:687
+#: inc/customizer/options/lifter-lesson-layout-options.php:696
+msgid "Lesson Background"
+msgstr "Lektionshintergrund"
+
+#: inc/customizer/options/forum-archive-layout-options.php:314
+#: inc/customizer/options/forum-layout-options.php:327
+#: inc/customizer/options/topic-layout-options.php:327
+msgid "Input Text Colors"
+msgstr "Textfarben der Eingabe"
+
+#: inc/customizer/options/search-layout-options.php:522
+msgid "Search Item Layout"
+msgstr "Layout des Suchergebnisses"
+
+#: inc/customizer/options/custom-layout-options.php:1340
+#: inc/customizer/options/forum-layout-options.php:542
+#: inc/customizer/options/learndash-course-archive-layout-options.php:286
+#: inc/customizer/options/lifter-course-archive-layout-options.php:279
+#: inc/customizer/options/lifter-member-archive-layout-options.php:285
+#: inc/customizer/options/post-archive-layout-options.php:279
+#: inc/customizer/options/product-archive-layout-options.php:297
+msgid "Description Colors"
+msgstr "Farben der Beschreibung"
+
+#: inc/customizer/options/header-sticky-options.php:61
+#: inc/customizer/options/header-sticky-options.php:278
+msgid "Yes - Only Main Row"
+msgstr "Ja – nur Hauptzeile"
+
+#: inc/customizer/options/header-bottom-options.php:144
+#: inc/customizer/options/header-main-options.php:127
+#: inc/customizer/options/header-main-options.php:145
+msgid "Main Row Background"
+msgstr "Hintergrund der Hauptzeile"
+
+#: inc/customizer/options/product-layout-options.php:67
+msgid "Above Content Layout"
+msgstr "Layout über dem Inhalt"
 
 #: inc/customizer/options/header-sticky-options.php:73
 #: inc/customizer/options/header-sticky-options.php:290
@@ -7401,9 +7702,9 @@ msgstr "Thai"
 msgid "Bengali"
 msgstr "Bengali"
 
-#: inc/customizer/options/footer-bottom-options.php:332
-#: inc/customizer/options/footer-middle-options.php:326
-#: inc/customizer/options/footer-top-options.php:326
+#: inc/customizer/options/footer-bottom-options.php:333
+#: inc/customizer/options/footer-middle-options.php:327
+#: inc/customizer/options/footer-top-options.php:327
 msgid "Top Spacing"
 msgstr "Oberer Abstand"
 
@@ -7425,7 +7726,7 @@ msgstr "Telugu"
 msgid "Link Color"
 msgstr "Linkfarbe"
 
-#: inc/customizer/options/custom-layout-options.php:893
+#: inc/customizer/options/custom-layout-options.php:920
 #: inc/customizer/options/learndash-course-layout-options.php:594
 #: inc/customizer/options/learndash-essays-layout-options.php:594
 #: inc/customizer/options/learndash-groups-layout-options.php:594
@@ -7439,7 +7740,14 @@ msgstr "Linkfarbe"
 msgid "Show Featured Image?"
 msgstr "Beitragsbild anzeigen?"
 
-#: inc/customizer/options/custom-layout-options.php:928
+#: inc/customizer/options/post-archive-layout-options.php:371
+#: inc/customizer/options/post-layout-options.php:524
+#: inc/customizer/options/post-layout-options.php:548
+#: inc/customizer/options/search-layout-options.php:289
+msgid "Post Title Background"
+msgstr "Hintergrund des Beitragstitels"
+
+#: inc/customizer/options/custom-layout-options.php:955
 #: inc/customizer/options/learndash-course-layout-options.php:629
 #: inc/customizer/options/learndash-essays-layout-options.php:629
 #: inc/customizer/options/learndash-groups-layout-options.php:629
@@ -7452,13 +7760,6 @@ msgstr "Beitragsbild anzeigen?"
 #: inc/customizer/options/post-layout-options.php:863
 msgid "Featured Image Ratio"
 msgstr "Seitenverhältnis des Beitragsbilds"
-
-#: inc/customizer/options/post-archive-layout-options.php:371
-#: inc/customizer/options/post-layout-options.php:524
-#: inc/customizer/options/post-layout-options.php:548
-#: inc/customizer/options/search-layout-options.php:289
-msgid "Post Title Background"
-msgstr "Hintergrund des Beitragstitels"
 
 #: inc/customizer/options/post-layout-options.php:74
 msgid "Post Title Layout"
@@ -7478,14 +7779,18 @@ msgstr "Layout Forumstitel"
 msgid "Search Results Title Layout"
 msgstr "Layout Suchergebnistitel"
 
-#: inc/customizer/options/footer-middle-options.php:584
-#: inc/customizer/options/footer-middle-options.php:602
+#: inc/customizer/options/footer-middle-options.php:585
+#: inc/customizer/options/footer-middle-options.php:603
 msgid "Middle Row Background"
 msgstr "Hintergrund der mittleren Zeile"
 
+#: inc/customizer/options/product-layout-options.php:82
+msgid "Hides this area"
+msgstr "Diesen Bereich nicht anzeigen"
+
 #: inc/customizer/options/404-layout-options.php:178
-#: inc/customizer/options/custom-layout-options.php:842
-#: inc/customizer/options/custom-layout-options.php:1821
+#: inc/customizer/options/custom-layout-options.php:869
+#: inc/customizer/options/custom-layout-options.php:1905
 #: inc/customizer/options/forum-archive-layout-options.php:735
 #: inc/customizer/options/forum-layout-options.php:844
 #: inc/customizer/options/general-colors-options.php:24
@@ -7515,9 +7820,9 @@ msgid "Site Background"
 msgstr "Website-Hintergrund"
 
 #: inc/customizer/options/404-layout-options.php:196
-#: inc/customizer/options/custom-layout-options.php:867
-#: inc/customizer/options/custom-layout-options.php:879
-#: inc/customizer/options/custom-layout-options.php:1839
+#: inc/customizer/options/custom-layout-options.php:894
+#: inc/customizer/options/custom-layout-options.php:906
+#: inc/customizer/options/custom-layout-options.php:1923
 #: inc/customizer/options/forum-archive-layout-options.php:753
 #: inc/customizer/options/forum-layout-options.php:863
 #: inc/customizer/options/general-colors-options.php:42
@@ -7545,10 +7850,6 @@ msgstr "Website-Hintergrund"
 #: inc/customizer/options/tutor-course-layout-options.php:753
 msgid "Content Background"
 msgstr "Inhaltshintergrund"
-
-#: inc/customizer/options/product-layout-options.php:82
-msgid "Hides this area"
-msgstr "Diesen Bereich nicht anzeigen"
 
 #: inc/customizer/options/forum-layout-options.php:576
 msgid "Description Font"
@@ -7610,7 +7911,7 @@ msgstr "Ein anderes Logo für den transparenten Header verwenden?"
 msgid "Transparent Header Background"
 msgstr "Hintergrund für den transparenten Header"
 
-#: inc/customizer/options/footer-builder-options.php:172
+#: inc/customizer/options/footer-builder-options.php:173
 msgid "Keep footer on bottom of screen"
 msgstr "Footer am unteren Rand des Browser-Fensters halten"
 
@@ -7623,8 +7924,8 @@ msgstr "Fenstergröße für den Wechsel zum Mobilgerät-Header"
 msgid "Header Background"
 msgstr "Hintergrund des Headers"
 
-#: inc/customizer/options/footer-builder-options.php:146
-#: inc/customizer/options/footer-builder-options.php:164
+#: inc/customizer/options/footer-builder-options.php:147
+#: inc/customizer/options/footer-builder-options.php:165
 msgid "Footer Background"
 msgstr "Hintergrund des Footers"
 
@@ -7747,7 +8048,7 @@ msgstr "Du kannst folgende <abbr title=\"HyperText Markup Language\">HTML</abbr>
 msgid "Continue reading<span class=\"screen-reader-text\"> \"%s\"</span>"
 msgstr "<span class=\"screen-reader-text\">„%s“ </span>weiterlesen"
 
-#: inc/class-theme.php:178 inc/class-theme.php:188
+#: inc/class-theme.php:191 inc/class-theme.php:201
 msgid "Something went wrong."
 msgstr "Ein Fehler ist aufgetreten."
 
@@ -7761,47 +8062,26 @@ msgstr "Inhalt über dem Produkt"
 msgid "Ready to publish your first post? <a href=\"%1$s\">Get started here</a>."
 msgstr "Bereit, deinen ersten Beitrag zu veröffentlichen? <a href=\"%1$s\">Jetzt starten</a>."
 
-#: inc/customizer/options/footer-bottom-options.php:192
-#: inc/customizer/options/footer-middle-options.php:186
-#: inc/customizer/options/footer-top-options.php:186
+#: inc/customizer/options/footer-bottom-options.php:193
+#: inc/customizer/options/footer-middle-options.php:187
+#: inc/customizer/options/footer-top-options.php:187
 msgid "Right to Left"
 msgstr "Rechts nach links"
 
-#: inc/customizer/class-theme-customizer.php:794
+#: inc/customizer/class-theme-customizer.php:773
 #: inc/customizer/options/header-builder-options.php:80
 msgid "Primary Navigation"
 msgstr "Primäre Navigation"
 
-#: inc/customizer/class-theme-customizer.php:799
+#: inc/customizer/class-theme-customizer.php:778
 #: inc/customizer/options/header-builder-options.php:84
 msgid "Secondary Navigation"
 msgstr "Sekundäre Navigation"
 
-#: inc/components/base_support/component.php:510
-#: template-parts/footer/footer-row.php:24
-msgid "Click to edit this element."
-msgstr "Klicken, um dieses Element zu bearbeiten."
-
-#: template-parts/content/entry-attachment.php:123
-msgid "Next:"
-msgstr "Nächster:"
-
-#: bbpress/form-reply.php:159 bbpress/form-topic.php:200
-msgid "Keep a log of this edit:"
-msgstr "Diese Bearbeitung protokollieren:"
-
-#: bbpress/loop-single-topic.php:67
-msgid "Started by: %1$s"
-msgstr "Erstellt von: %1$s"
-
-#: bbpress/form-reply.php:44
-msgid "This topic is marked as closed to new replies, however your posting capabilities still allow you to reply."
-msgstr "Dieses Thema ist für neue Antworten geschlossen, aber deine Veröffentlichungsberechtigungen ermöglichen es dir, dennoch zu antworten."
-
-#: inc/customizer/class-theme-customizer.php:1012
-#: inc/customizer/class-theme-customizer.php:1017
-#: inc/customizer/options/custom-layout-options.php:1484
-#: inc/customizer/options/custom-layout-options.php:1497
+#: inc/customizer/class-theme-customizer.php:991
+#: inc/customizer/class-theme-customizer.php:996
+#: inc/customizer/options/custom-layout-options.php:1541
+#: inc/customizer/options/custom-layout-options.php:1554
 #: inc/customizer/options/forum-archive-layout-options.php:633
 #: inc/customizer/options/learndash-course-archive-layout-options.php:463
 #: inc/customizer/options/learndash-course-archive-layout-options.php:470
@@ -7827,7 +8107,28 @@ msgstr "Dieses Thema ist für neue Antworten geschlossen, aber deine Veröffentl
 msgid "Archive Layout"
 msgstr "Archiv-Layout"
 
-#: bbpress/form-topic.php:66
+#: inc/components/base_support/component.php:503
+#: template-parts/footer/footer-row.php:24
+msgid "Click to edit this element."
+msgstr "Klicken, um dieses Element zu bearbeiten."
+
+#: template-parts/content/entry-attachment.php:123
+msgid "Next:"
+msgstr "Nächster:"
+
+#: bbpress/form-reply.php:159 bbpress/form-topic.php:200
+msgid "Keep a log of this edit:"
+msgstr "Diese Bearbeitung protokollieren:"
+
+#: bbpress/loop-single-topic.php:84
+msgid "Started by: %1$s"
+msgstr "Erstellt von: %1$s"
+
+#: bbpress/form-reply.php:44
+msgid "This topic is marked as closed to new replies, however your posting capabilities still allow you to reply."
+msgstr "Dieses Thema ist für neue Antworten geschlossen, aber deine Veröffentlichungsberechtigungen ermöglichen es dir, dennoch zu antworten."
+
+#: bbpress/form-topic.php:64
 msgid "This forum is marked as closed to new topics, however your posting capabilities still allow you to create a topic."
 msgstr "Dieses Forum ist für neue Themen geschlossen, aber deine Veröffentlichungsberechtigungen ermöglichen es dir, dennoch ein Thema zu erstellen."
 
@@ -7835,15 +8136,15 @@ msgstr "Dieses Forum ist für neue Themen geschlossen, aber deine Veröffentlich
 msgid "Optional reason for editing:"
 msgstr "Optionale Begründung für die Bearbeitung:"
 
-#: template-parts/content/error-404.php:22
+#: fse/patterns/404.php:32 template-parts/content/error-404.php:23
 msgid "It looks like nothing was found at this location. Maybe try a search?"
 msgstr "An dieser Stelle konnte leider nichts gefunden werden. Vielleicht hilft die Suchfunktion."
 
-#: template-parts/content/error.php:42
+#: fse/patterns/no-results.php:25 template-parts/content/error.php:42
 msgid "It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps searching can help."
 msgstr "Das Gesuchte konnte leider nicht gefunden werden. Vielleicht hilft die Suchfunktion."
 
-#: template-parts/content/error.php:36
+#: fse/patterns/search-no-results.php:25 template-parts/content/error.php:36
 msgid "Sorry, but nothing matched your search terms. Please try again with some different keywords."
 msgstr "Es konnte leider nichts Passendes gefunden werden. Bitte versuche es mit anderen Suchbegriffen."
 
@@ -7857,14 +8158,14 @@ msgstr "Farbe des Website-Titels"
 msgid "Search for:"
 msgstr "Suchen nach:"
 
-#: inc/customizer/options/footer-builder-options.php:61
+#: inc/customizer/options/footer-builder-options.php:62
 #: inc/customizer/options/header-builder-options.php:96
 #: inc/customizer/options/header-builder-options.php:214
 msgid "Social"
 msgstr "Soziale Netzwerke"
 
-#: inc/components/breadcrumbs/component.php:172
-#: inc/customizer/class-theme-customizer.php:739
+#: inc/components/breadcrumbs/component.php:162
+#: inc/customizer/class-theme-customizer.php:718
 #: inc/customizer/options/general-typography-options.php:227
 #: inc/customizer/options/product-layout-options.php:78
 msgid "Breadcrumbs"
@@ -7878,17 +8179,25 @@ msgstr "Absenden"
 msgid "The forum &#8216;%s&#8217; is closed to new topics and replies."
 msgstr "Das Forum „%s“ ist für neue Themen und Antworten geschlossen."
 
-#: bbpress/form-reply.php:64 bbpress/form-topic.php:76
+#: bbpress/form-reply.php:64 bbpress/form-topic.php:74
 msgid "Your account has the ability to post unrestricted HTML content."
 msgstr "Mit diesem Konto darfst du uneingeschränkt HTML-Inhalte veröffentlichen."
 
-#: bbpress/form-topic.php:91
+#: bbpress/form-topic.php:89
 msgid "Topic Title (Maximum Length: %d):"
 msgstr "Thementitel (maximale Länge: %d):"
 
 #: bbpress/form-reply.php:207
 msgid "The topic &#8216;%s&#8217; is closed to new replies."
 msgstr "Das Thema „%s“ ist für neue Antworten geschlossen."
+
+#: bbpress/form-topic.php:255
+msgid "You cannot create new topics."
+msgstr "Du bist nicht berechtigt, neue Themen zu erstellen."
+
+#: bbpress/form-reply.php:144
+msgid "Reply Status:"
+msgstr "Antwortstatus:"
 
 #. Theme URI of the theme
 #: style.css

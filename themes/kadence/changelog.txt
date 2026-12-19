@@ -1,3 +1,6 @@
+= 1.6.0.2 | 3rd December 2026
+* Security: Hardened the bbPress topic and reply templates. Props to Luke Eldridge for reporting.
+
 = 1.6.0.1 | 19th November 2026
 * Security: Hardened the Related Posts carousel setup. Props to Santh for reporting.
 

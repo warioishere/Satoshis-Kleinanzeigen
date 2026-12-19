@@ -2,9 +2,9 @@
   'root' => 
   array (
     'name' => 'kadence/kadence',
-    'pretty_version' => '1.6.0.1',
-    'version' => '1.6.0.1',
-    'reference' => 'e11dc958222056f0d24b134dedfddcaa33b45358',
+    'pretty_version' => '1.6.0.2',
+    'version' => '1.6.0.2',
+    'reference' => '03de1e41dda0a98da68db784833ca4faa3961561',
     'type' => 'wordpress-theme',
     'install_path' => __DIR__ . '/../',
     'aliases' => 

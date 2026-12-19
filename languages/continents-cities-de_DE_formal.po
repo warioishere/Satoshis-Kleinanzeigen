@@ -1,15 +1,15 @@
-# Translation of WordPress - 7.1.x - Development - Continents & Cities in German
-# This file is distributed under the same license as the WordPress - 7.1.x - Development - Continents & Cities package.
+# Translation of WordPress - 7.2.x - Development - Continents & Cities in German
+# This file is distributed under the same license as the WordPress - 7.2.x - Development - Continents & Cities package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-09-03 18:56:54+0000\n"
+"PO-Revision-Date: 2026-10-14 20:18:16+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: GlotPress/4.1.0\n"
 "Language: de\n"
-"Project-Id-Version: WordPress - 7.1.x - Development - Continents & Cities\n"
+"Project-Id-Version: WordPress - 7.2.x - Development - Continents & Cities\n"
 
 #: wp-admin/includes/continents-cities.php:451
 msgid "Kyiv"
@@ -87,10 +87,6 @@ msgstr "Santa Isabel"
 msgid "Sitka"
 msgstr "Sitka"
 
-#: wp-admin/includes/continents-cities.php:238
-msgid "Macquarie"
-msgstr "Macquarie"
-
 #: wp-admin/includes/continents-cities.php:265
 msgid "Barnaul"
 msgstr "Barnaul"
@@ -167,6 +163,10 @@ msgstr "Troll-Station"
 msgid "Bahia Banderas"
 msgstr "Bahía Banderas"
 
+#: wp-admin/includes/continents-cities.php:238
+msgid "Macquarie"
+msgstr "Macquarieinsel"
+
 #: wp-admin/includes/continents-cities.php:39
 msgid "Juba"
 msgstr "Juba"
@@ -206,10 +206,6 @@ msgstr "Louisville"
 #: wp-admin/includes/continents-cities.php:154
 msgid "Monticello"
 msgstr "Monticello"
-
-#: wp-admin/includes/continents-cities.php:155
-msgid "Knox IN"
-msgstr "Knox Indiana"
 
 #: wp-admin/includes/continents-cities.php:157
 msgid "La Paz"
@@ -1171,10 +1167,6 @@ msgstr "Fakaofo"
 msgid "Funafuti"
 msgstr "Funafuti"
 
-#: wp-admin/includes/continents-cities.php:517
-msgid "Galapagos"
-msgstr "Galapagos-Inseln"
-
 #: wp-admin/includes/continents-cities.php:518
 msgid "Gambier"
 msgstr "Gambier"
@@ -1611,6 +1603,14 @@ msgstr "St. Barthélemy"
 msgid "Wallis"
 msgstr "Wallis"
 
+#: wp-admin/includes/continents-cities.php:517
+msgid "Galapagos"
+msgstr "Galapagosinseln"
+
+#: wp-admin/includes/continents-cities.php:155
+msgid "Knox IN"
+msgstr "Knox, Indiana"
+
 #: wp-admin/includes/continents-cities.php:42
 msgid "Kigali"
 msgstr "Kigali"
@@ -1655,10 +1655,6 @@ msgstr "Malabo"
 msgid "Lusaka"
 msgstr "Lusaka"
 
-#: wp-admin/includes/continents-cities.php:57
-msgid "Ndjamena"
-msgstr "Ndjamena"
-
 #: wp-admin/includes/continents-cities.php:56
 msgid "Nairobi"
 msgstr "Nairobi"
@@ -1682,10 +1678,6 @@ msgstr "Monrovia"
 #: wp-admin/includes/continents-cities.php:80
 msgid "La Rioja"
 msgstr "La Rioja"
-
-#: wp-admin/includes/continents-cities.php:79
-msgid "Jujuy"
-msgstr "San Salvador de Jujuy"
 
 #: wp-admin/includes/continents-cities.php:76
 msgid "Catamarca"
@@ -2055,10 +2047,6 @@ msgstr "Tell City"
 msgid "Vevay"
 msgstr "Vevay"
 
-#: wp-admin/includes/continents-cities.php:86
-msgid "Tucuman"
-msgstr "San Miguel de Tucumán"
-
 #: wp-admin/includes/continents-cities.php:77
 msgid "ComodRivadavia"
 msgstr "Comodoro Rivadavia"
@@ -2122,3 +2110,15 @@ msgstr "El Aaiún"
 #: wp-admin/includes/continents-cities.php:46
 msgid "Lome"
 msgstr "Lomé"
+
+#: wp-admin/includes/continents-cities.php:57
+msgid "Ndjamena"
+msgstr "N’Djamena"
+
+#: wp-admin/includes/continents-cities.php:86
+msgid "Tucuman"
+msgstr "Tucumán"
+
+#: wp-admin/includes/continents-cities.php:79
+msgid "Jujuy"
+msgstr "Jujuy"

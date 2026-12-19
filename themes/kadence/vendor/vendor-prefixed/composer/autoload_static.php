@@ -4,7 +4,7 @@
 
 namespace Kadence\Composer\Autoload;
 
-class ComposerStaticInit69908d10f3cd9d256e727d8e3043a21d
+class ComposerStaticInit76f40288ede96e3fa07a913f87efb94a
 {
     public static $prefixLengthsPsr4 = array (
         'K' =>
@@ -92,9 +92,9 @@ class ComposerStaticInit69908d10f3cd9d256e727d8e3043a21d
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit69908d10f3cd9d256e727d8e3043a21d::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit69908d10f3cd9d256e727d8e3043a21d::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit69908d10f3cd9d256e727d8e3043a21d::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInit76f40288ede96e3fa07a913f87efb94a::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInit76f40288ede96e3fa07a913f87efb94a::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInit76f40288ede96e3fa07a913f87efb94a::$classMap;
 
         }, null, ClassLoader::class);
     }

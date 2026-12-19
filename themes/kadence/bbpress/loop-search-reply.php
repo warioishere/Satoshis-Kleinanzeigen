@@ -52,7 +52,7 @@ defined( 'ABSPATH' ) || exit;
 		<div class="bbp-meta">
 			<span class="bbp-reply-post-date"><?php bbp_reply_post_date(); ?></span>
 
-			<a href="<?php bbp_reply_url(); ?>" title="<?php bbp_reply_title(); ?>" class="bbp-reply-permalink">#<?php bbp_reply_id(); ?></a>
+			<a href="<?php bbp_reply_url(); ?>" title="<?php echo esc_attr( bbp_get_reply_title() ); ?>" class="bbp-reply-permalink">#<?php bbp_reply_id(); ?></a>
 
 		</div><!-- .bbp-meta -->
 		</div>

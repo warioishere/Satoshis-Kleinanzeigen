@@ -61,7 +61,7 @@ defined( 'ABSPATH' ) || exit;
 			<div class="bbp-meta">
 				<span class="bbp-reply-post-date"><?php bbp_topic_post_date( bbp_get_topic_id() ); ?></span>
 
-				<a href="<?php bbp_topic_permalink(); ?>" title="<?php bbp_topic_title(); ?>" class="bbp-reply-permalink">#<?php bbp_topic_id(); ?></a>
+				<a href="<?php bbp_topic_permalink(); ?>" title="<?php echo esc_attr( bbp_get_topic_title() ); ?>" class="bbp-reply-permalink">#<?php bbp_topic_id(); ?></a>
 
 			</div><!-- .bbp-meta -->
 		</div>

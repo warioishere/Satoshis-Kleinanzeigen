@@ -2,7 +2,7 @@
 # This file is distributed under the same license as the Plugins - WP Fastest Cache &#8211; WordPress Cache Plugin - Stable (latest release) package.
 msgid ""
 msgstr ""
-"PO-Revision-Date: 2026-09-07 03:31:42+0000\n"
+"PO-Revision-Date: 2026-12-10 18:48:59+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -31,10 +31,6 @@ msgstr "Sitemaps"
 msgid "Choose a Method"
 msgstr "Wählen Sie eine Methode"
 
-#: templates/preload.php:86
-msgid "Content Types"
-msgstr "Inhaltstypen"
-
 #: templates/preload.php:374 templates/preload.php:457
 #: templates/preload.php:474
 msgid "At least one sitemap must be added"
@@ -60,28 +56,28 @@ msgstr "Sie können festlegen, welche Sitemaps für das Preloading verwendet wer
 msgid "You can specify the contents to be used for preloading and you can sort them as well."
 msgstr "Sie können die Inhalte für das Preloading festlegen und auch sortieren."
 
-#: inc/admin.php:1491 inc/admin.php:1498
+#: templates/preload.php:86
+msgid "Content Types"
+msgstr "Inhaltsarten"
+
+#: inc/admin.php:1578 inc/admin.php:1585
 msgid "Delay Js"
 msgstr "JS verzögern"
 
-#: inc/admin.php:1492 inc/admin.php:1499
+#: inc/admin.php:1579 inc/admin.php:1586
 msgid "Some js sources will not be loaded until scrolling or moving the mouse"
 msgstr "Einige JS-Quellen werden erst geladen, wenn gescrollt oder die Maus bewegt wird"
 
-#: inc/admin.php:1108
+#: inc/admin.php:1160
 msgid "WP Fastest Cache Options"
 msgstr "WP-Fastest-Cache-Optionen"
-
-#: inc/admin.php:1988 templates/exclude.php:114
-msgid "has Yandex Click ID Parameters"
-msgstr "hat Yandex-Click-ID-Parameter"
 
 #. Author URI of the plugin
 #: wpFastestCache.php
 msgid "https://www.wpfastestcache.com/"
 msgstr "https://www.wpfastestcache.com/"
 
-#: inc/admin.php:1783
+#: inc/admin.php:1870
 msgid "Clearing Specific Pages"
 msgstr "Bestimmte Seiten löschen"
 
@@ -101,15 +97,15 @@ msgstr "Werkzeugleisten-Einstellungen"
 msgid "Clear Cache of All Sites"
 msgstr "Cache aller Websites leeren"
 
-#: wpFastestCache.php:468
+#: wpFastestCache.php:512
 msgid "<a href=\"%s\">Settings</a>"
 msgstr "<a href=\"%s\">Einstellungen</a>"
 
-#: inc/admin.php:1117 inc/admin.php:1628 inc/column.php:15
+#: inc/admin.php:1177 inc/admin.php:1715 inc/column.php:16
 msgid "Clear Cache"
 msgstr "Cache leeren"
 
-#: inc/admin.php:1404 inc/admin.php:1410 inc/admin.php:1417
+#: inc/admin.php:1491 inc/admin.php:1497 inc/admin.php:1504
 msgid "Eliminate render-blocking JavaScript resources"
 msgstr "Beseitigt JavaScript-Ressourcen, die das Rendering blockieren"
 
@@ -117,51 +113,51 @@ msgstr "Beseitigt JavaScript-Ressourcen, die das Rendering blockieren"
 msgid "Server Time"
 msgstr "Server-Zeit"
 
-#: inc/admin.php:2080
+#: inc/admin.php:2169
 msgid "Exclude JS"
 msgstr "JS ausschließen"
 
-#: inc/admin.php:2060
+#: inc/admin.php:2149
 msgid "Exclude CSS"
 msgstr "CSS ausschließen"
 
-#: inc/admin.php:2042
+#: inc/admin.php:2131
 msgid "Exclude Cookies"
 msgstr "Cookies ausschließen"
 
-#: inc/admin.php:2117
+#: inc/admin.php:2206
 msgid "CDN Settings"
 msgstr "CDN-Einstellungen"
 
-#: inc/admin.php:2228
+#: inc/admin.php:2317
 msgid "Database Cleanup"
 msgstr "Datenbank aufräumen"
 
-#: inc/admin.php:2006
+#: inc/admin.php:2095
 msgid "Exclude Pages"
 msgstr "Seiten ausschließen"
 
-#: inc/admin.php:1403 inc/admin.php:1409 inc/admin.php:1416
+#: inc/admin.php:1490 inc/admin.php:1496 inc/admin.php:1503
 msgid "Render Blocking Js"
 msgstr "Render-Blocking-JS"
 
-#: inc/admin.php:1430 inc/admin.php:1436 inc/admin.php:1443
+#: inc/admin.php:1517 inc/admin.php:1523 inc/admin.php:1530
 msgid "Load Google Fonts asynchronously"
 msgstr "Google Fonts asynchron laden"
 
-#: inc/admin.php:1581 inc/admin.php:2255 inc/admin.php:2504
+#: inc/admin.php:1668 inc/admin.php:2344 inc/admin.php:2605
 msgid "Only available in Premium version"
 msgstr "Nur verfügbar in der Premium-Version"
 
-#: inc/admin.php:1394
+#: inc/admin.php:1481
 msgid "Disable Emojis"
 msgstr "Emojis deaktivieren"
 
-#: inc/admin.php:1235 inc/admin.php:1261
+#: inc/admin.php:1322 inc/admin.php:1348
 msgid "Mobile Theme"
 msgstr "Theme für Mobilgeräte"
 
-#: inc/admin.php:1284
+#: inc/admin.php:1371
 msgid "Minify HTML"
 msgstr "HTML minimieren"
 
@@ -169,7 +165,7 @@ msgstr "HTML minimieren"
 msgid "Homepage"
 msgstr "Homepage"
 
-#: inc/admin.php:1191
+#: inc/admin.php:1278
 msgid "Preload"
 msgstr "Vorladen"
 
@@ -197,42 +193,42 @@ msgstr "Individuelle Taxonomien"
 msgid "Custom Post Types"
 msgstr "Individuelle Inhaltstypen"
 
-#: inc/admin.php:1681 inc/admin.php:1983 templates/exclude.php:107
+#: inc/admin.php:1768 inc/admin.php:2070 templates/exclude.php:107
 #: templates/timeout.php:98
 msgid "Is Equal To"
 msgstr "Ist gleich"
 
-#: inc/admin.php:1680 inc/admin.php:1982 templates/exclude.php:106
+#: inc/admin.php:1767 inc/admin.php:2069 templates/exclude.php:106
 #: templates/timeout.php:99
 msgid "Contains"
 msgstr "Beinhaltet"
 
-#: inc/admin.php:1679 inc/admin.php:1981 templates/exclude.php:105
+#: inc/admin.php:1766 inc/admin.php:2068 templates/exclude.php:105
 #: templates/timeout.php:97
 msgid "Starts With"
 msgstr "Beginnt mit"
 
-#: inc/admin.php:1980 templates/exclude.php:101 templates/preload.php:122
+#: inc/admin.php:2067 templates/exclude.php:101 templates/preload.php:122
 msgid "Attachments"
 msgstr "Anhänge"
 
-#: inc/admin.php:1979 templates/exclude.php:99 templates/preload.php:114
+#: inc/admin.php:2066 templates/exclude.php:99 templates/preload.php:114
 msgid "Pages"
 msgstr "Seiten"
 
-#: inc/admin.php:1978 templates/exclude.php:98 templates/preload.php:106
+#: inc/admin.php:2065 templates/exclude.php:98 templates/preload.php:106
 msgid "Posts"
 msgstr "Beiträge"
 
-#: inc/admin.php:1976 templates/exclude.php:97 templates/preload.php:118
+#: inc/admin.php:2063 templates/exclude.php:97 templates/preload.php:118
 msgid "Tags"
 msgstr "Schlagwörter"
 
-#: inc/admin.php:1975 templates/exclude.php:96 templates/preload.php:110
+#: inc/admin.php:2062 templates/exclude.php:96 templates/preload.php:110
 msgid "Categories"
 msgstr "Kategorien"
 
-#: inc/admin.php:1678 inc/admin.php:1974 templates/exclude.php:95
+#: inc/admin.php:1765 inc/admin.php:2061 templates/exclude.php:95
 #: templates/timeout.php:96
 msgid "Home Page"
 msgstr "Homepage"
@@ -249,116 +245,116 @@ msgstr "Seiten-Ausschluss-Assistent"
 msgid "OK"
 msgstr "OK"
 
-#: inc/admin.php:1840
+#: inc/admin.php:1927
 msgid "Optimize Image Tool"
 msgstr "Werkzeug zur Bildoptimierung"
 
-#: inc/admin.php:1715 inc/admin.php:1787 inc/admin.php:2010 inc/admin.php:2027
-#: inc/admin.php:2046 inc/admin.php:2064 inc/admin.php:2084
+#: inc/admin.php:1802 inc/admin.php:1874 inc/admin.php:2099 inc/admin.php:2116
+#: inc/admin.php:2135 inc/admin.php:2153 inc/admin.php:2173
 msgid "Add New Rule"
 msgstr "Neue Regel hinzufügen"
 
-#: inc/admin.php:1641 inc/admin.php:1655 inc/admin.php:1656
+#: inc/admin.php:1728 inc/admin.php:1742 inc/admin.php:1743
 msgid "Target folder"
 msgstr "Zielverzeichnis"
 
-#: inc/admin.php:1640
+#: inc/admin.php:1727
 msgid "You can delete all cache files"
 msgstr "Sie können alle Cache-Dateien löschen"
 
-#: inc/admin.php:1588
+#: inc/admin.php:1675
 msgid "Cache Statistics"
 msgstr "Cache-Statistiken"
 
-#: inc/admin.php:1376
+#: inc/admin.php:1463
 msgid "Gzip"
 msgstr "Gzip"
 
-#: inc/admin.php:1357 inc/admin.php:1364 inc/admin.php:1370
+#: inc/admin.php:1444 inc/admin.php:1451 inc/admin.php:1457
 msgid "Combine Js Plus"
 msgstr "JS minimieren Plus"
 
-#: inc/admin.php:1351 inc/admin.php:1359 inc/admin.php:1365 inc/admin.php:1371
+#: inc/admin.php:1438 inc/admin.php:1446 inc/admin.php:1452 inc/admin.php:1458
 msgid "Reduce HTTP requests through combined js files"
 msgstr "HTTP-Anfragen durch kombinierte JS-Dateien reduzieren"
 
-#: inc/admin.php:1350
+#: inc/admin.php:1437
 msgid "Combine Js"
 msgstr "JS kombinieren"
 
-#: inc/admin.php:1334 inc/admin.php:1339 inc/admin.php:1345
+#: inc/admin.php:1421 inc/admin.php:1426 inc/admin.php:1432
 msgid "You can decrease the size of js files"
 msgstr "Sie können die Größe von JS-Dateien reduzieren"
 
-#: inc/admin.php:1333 inc/admin.php:1338 inc/admin.php:1344
+#: inc/admin.php:1420 inc/admin.php:1425 inc/admin.php:1431
 msgid "Minify Js"
 msgstr "JS minimieren"
 
-#: inc/admin.php:1388
+#: inc/admin.php:1475
 msgid "Browser Caching"
 msgstr "Browser-Caching"
 
-#: inc/admin.php:1325
+#: inc/admin.php:1412
 msgid "Combine Css"
 msgstr "CSS kombinieren"
 
-#: inc/admin.php:1314 inc/admin.php:1319
+#: inc/admin.php:1401 inc/admin.php:1406
 msgid "More powerful minify css"
 msgstr "Stärkeres Minimieren von CSS"
 
-#: inc/admin.php:1313 inc/admin.php:1318
+#: inc/admin.php:1400 inc/admin.php:1405
 msgid "Minify Css Plus"
 msgstr "CSS minimieren Plus"
 
-#: inc/admin.php:1305
+#: inc/admin.php:1392
 msgid "You can decrease the size of css files"
 msgstr "Sie können die Größe von CSS-Dateien verringern"
 
-#: inc/admin.php:1304
+#: inc/admin.php:1391
 msgid "Minify Css"
 msgstr "CSS minimieren"
 
-#: inc/admin.php:1292 inc/admin.php:1297
+#: inc/admin.php:1379 inc/admin.php:1384
 msgid "More powerful minify html"
 msgstr "Stärkeres Minimieren von HTML"
 
-#: inc/admin.php:1291 inc/admin.php:1296
+#: inc/admin.php:1378 inc/admin.php:1383
 msgid "Minify HTML Plus"
 msgstr "HTML minimieren Plus"
 
-#: inc/admin.php:1229
+#: inc/admin.php:1316
 msgid "Mobile"
 msgstr "Mobilgeräte"
 
-#: inc/admin.php:1224
+#: inc/admin.php:1311
 msgid "Logged-in Users"
 msgstr "Angemeldete Benutzer"
 
-#: inc/admin.php:1162 inc/admin.php:1168 inc/admin.php:1175 inc/admin.php:1182
+#: inc/admin.php:1249 inc/admin.php:1255 inc/admin.php:1262 inc/admin.php:1269
 msgid "Widget Cache"
 msgstr "Widget-Cache"
 
-#: inc/admin.php:1153
+#: inc/admin.php:1240
 msgid "Enable"
 msgstr "Aktivieren"
 
-#: inc/admin.php:1152
+#: inc/admin.php:1239
 msgid "Cache System"
 msgstr "Cache-System"
 
-#: inc/admin.php:1124
+#: inc/admin.php:1184
 msgid "Exclude"
 msgstr "Ausschließen"
 
-#: inc/admin.php:1118
+#: inc/admin.php:1178
 msgid "Image Optimization"
 msgstr "Bildoptimierung"
 
-#: inc/admin.php:1116
+#: inc/admin.php:1176
 msgid "Settings"
 msgstr "Einstellungen"
 
-#: inc/admin.php:504 inc/admin.php:507
+#: inc/admin.php:488 inc/admin.php:491
 msgid "Options have been saved"
 msgstr "Optionen wurden gespeichert"
 
@@ -370,7 +366,7 @@ msgstr "Neustart nach Abschluss"
 msgid "pages per minute"
 msgstr "Seiten pro Minute"
 
-#: inc/admin-toolbar.php:60 inc/admin-toolbar.php:96 inc/admin.php:1636
+#: inc/admin-toolbar.php:60 inc/admin-toolbar.php:96 inc/admin.php:1723
 #: templates/newpost.php:51 templates/updatepost.php:49
 msgid "Clear All Cache"
 msgstr "Alle Caches löschen"
@@ -383,7 +379,7 @@ msgstr "Bitte aktualisieren"
 msgid "Lazy Load Settings"
 msgstr "Einstellungen für Verzögertes Laden"
 
-#: inc/admin.php:1987 templates/exclude.php:113
+#: inc/admin.php:2074 templates/exclude.php:113
 msgid "has Google Analytics Parameters"
 msgstr "hat Google-Analytics-Parameter"
 
@@ -395,19 +391,19 @@ msgstr "Cache-Zeitüberschreitungsassistent"
 msgid "Choose One"
 msgstr "Wählen Sie eins"
 
-#: inc/admin.php:1654
+#: inc/admin.php:1741
 msgid "All cache files will be removed as well"
 msgstr "Auch alle Cache-Dateien werden dabei gelöscht"
 
-#: inc/admin.php:1653
+#: inc/admin.php:1740
 msgid "If you modify any css file, you have to delete minified css files"
 msgstr "Falls Sie eine CSS-Datei verändern, müssen Sie die minimierten CSS-Dateien löschen"
 
-#: inc/admin.php:1989 templates/exclude.php:115
+#: inc/admin.php:2078 templates/exclude.php:117
 msgid "has Woocommerce Items in Cart"
 msgstr "hat Woocommerce-Elemente im Warenkorb"
 
-#: inc/admin.php:1670
+#: inc/admin.php:1757
 msgid "Timeout Rules"
 msgstr "Zeitüberschreitungsregeln"
 
@@ -431,35 +427,35 @@ msgstr "Cache von Beitrags-Kategorien leeren"
 msgid "Clear Cache of Home page"
 msgstr "Cache von Homepage leeren"
 
-#: inc/admin.php:1268 templates/newpost.php:18
+#: inc/admin.php:1355 templates/newpost.php:18
 msgid "New Post"
 msgstr "Neuer Beitrag"
 
-#: inc/admin.php:1275 templates/updatepost.php:18
+#: inc/admin.php:1362 templates/updatepost.php:18
 msgid "Update Post"
 msgstr "Aktualisierter Beitrag"
 
-#: inc/admin.php:1269
+#: inc/admin.php:1356
 msgid "Clear cache files when a post or page is published"
 msgstr "Cache leeren, wenn ein Beitrag oder eine Seite veröffentlicht wird"
 
-#: inc/admin.php:1192
+#: inc/admin.php:1279
 msgid "Create the cache of all the site automatically"
 msgstr "Den Cache für die gesamte Website automatisch erstellen"
 
-#: inc/admin.php:1276
+#: inc/admin.php:1363
 msgid "Clear cache files when a post or page is updated"
 msgstr "Cache leeren, wenn ein Beitrag oder eine Seite aktualisiert wird"
 
-#: inc/admin.php:1285
+#: inc/admin.php:1372
 msgid "You can decrease the size of page"
 msgstr "Sie können die Seitengröße verringern"
 
-#: inc/admin.php:1395
+#: inc/admin.php:1482
 msgid "You can remove the emoji inline css and wp-emoji-release.min.js"
 msgstr "Sie können das Inline-CSS für Emojis und wp-emoji-release.min.js entfernen"
 
-#: inc/admin.php:1459 inc/admin.php:1481
+#: inc/admin.php:1546 inc/admin.php:1568
 msgid "Load images and iframes when they enter the browsers viewport"
 msgstr "Bilder und iFrames laden, wenn diese in den Darstellungsbereich des Browsers gelangen"
 
@@ -471,39 +467,39 @@ msgstr "Was soll geschehen, nachdem ein neuer Beitrag veröffentlicht wurde?"
 msgid "What do you want to happen after update a post or a page?"
 msgstr "Was soll geschehen, nachdem ein Beitrag oder eine Seite aktualisiert wurde?"
 
-#: inc/admin.php:1230
+#: inc/admin.php:1317
 msgid "Don't show the cached version for desktop to mobile devices"
 msgstr "Die zwischengespeicherte Version für den Desktop nicht auf Mobilgeräten anzeigen"
 
-#: inc/admin.php:1225
+#: inc/admin.php:1312
 msgid "Don't show the cached version for logged-in users"
 msgstr "Die zwischengespeicherte Version nicht für angemeldete Benutzer anzeigen"
 
-#: inc/admin.php:1163 inc/admin.php:1169 inc/admin.php:1176 inc/admin.php:1183
+#: inc/admin.php:1250 inc/admin.php:1256 inc/admin.php:1263 inc/admin.php:1270
 msgid "Reduce the number of SQL queries"
 msgstr "Die Anzahl an SQL-Anfragen reduzieren"
 
-#: inc/admin.php:1236 inc/admin.php:1262
+#: inc/admin.php:1323 inc/admin.php:1349
 msgid "Create cache for mobile theme"
 msgstr "Cache für Theme für Mobilgeräte erstellen"
 
-#: inc/admin.php:1326
+#: inc/admin.php:1413
 msgid "Reduce HTTP requests through combined css files"
 msgstr "HTTP-Anfragen durch kombinierte CSS-Dateien reduzieren"
 
-#: inc/admin.php:1377
+#: inc/admin.php:1464
 msgid "Reduce the size of files sent from your server"
 msgstr "Die Größe der Dateien, die von deinem Server ausgeliefert werden, reduzieren"
 
-#: inc/admin.php:1389
+#: inc/admin.php:1476
 msgid "Reduce page load times for repeat visitors"
 msgstr "Die Seitenladezeiten für wiederkehrende Besucher reduzieren"
 
-#: inc/admin.php:2023
+#: inc/admin.php:2112
 msgid "Exclude User-Agents"
 msgstr "User Agents ausschließen"
 
-#: inc/admin-toolbar.php:104 inc/admin.php:1649
+#: inc/admin-toolbar.php:104 inc/admin.php:1736
 msgid "Clear Cache and Minified CSS/JS"
 msgstr "Cache und minimiertes CSS/JS leeren"
 
@@ -511,35 +507,35 @@ msgstr "Cache und minimiertes CSS/JS leeren"
 msgid "Success"
 msgstr "Erfolgreich"
 
-#: inc/admin.php:1677 templates/timeout.php:95
+#: inc/admin.php:1764 templates/timeout.php:95
 msgid "All"
 msgstr "Alle"
 
-#: inc/admin.php:1977 templates/exclude.php:100
+#: inc/admin.php:2064 templates/exclude.php:100
 msgid "Archives"
 msgstr "Archiv"
 
-#: inc/admin.php:1429 inc/admin.php:1435 inc/admin.php:1442
+#: inc/admin.php:1516 inc/admin.php:1522 inc/admin.php:1529
 msgid "Google Fonts"
-msgstr "Google Fonts"
+msgstr "Google Fonts"
 
-#: wpFastestCache.php:2518
+#: wpFastestCache.php:2561
 msgid "Once Every 15 Days"
 msgstr "Einmal alle 15 Tage"
 
-#: wpFastestCache.php:2506
+#: wpFastestCache.php:2549
 msgid "Once Every 7 Days"
 msgstr "Einmal alle 7 Tage"
 
-#: wpFastestCache.php:2500
+#: wpFastestCache.php:2543
 msgid "Once Every 3 Days"
 msgstr "Einmal alle 3 Tage"
 
-#: wpFastestCache.php:2440
+#: wpFastestCache.php:2483
 msgid "Once Every 2 Hours"
 msgstr "Einmal alle 2 Stunden"
 
-#: wpFastestCache.php:2512
+#: wpFastestCache.php:2555
 msgid "Once Every 10 Days"
 msgstr "Einmal alle 10 Tage"
 
@@ -553,27 +549,27 @@ msgstr "Emre Vona"
 msgid "http://wordpress.org/plugins/wp-fastest-cache/"
 msgstr "http://de.wordpress.org/plugins/wp-fastest-cache/"
 
-#: wpFastestCache.php:2530
+#: wpFastestCache.php:2573
 msgid "Once a Year"
 msgstr "Einmal pro Jahr"
 
-#: wpFastestCache.php:2434
+#: wpFastestCache.php:2477
 msgid "Once an Hour"
 msgstr "Einmal pro Stunde"
 
-#: wpFastestCache.php:2410
+#: wpFastestCache.php:2453
 msgid "Once Every 1 Minute"
 msgstr "Einmal pro Minute"
 
-#: wpFastestCache.php:2422
+#: wpFastestCache.php:2465
 msgid "Once Every 15 Minutes"
 msgstr "Einmal alle 15 Minuten"
 
-#: wpFastestCache.php:2416
+#: wpFastestCache.php:2459
 msgid "Once Every 5 Minutes"
 msgstr "Einmal alle 5 Minuten"
 
-#: wpFastestCache.php:2464
+#: wpFastestCache.php:2507
 msgid "Once Every 6 Hours"
 msgstr "Einmal alle 6 Stunden"
 
@@ -582,47 +578,48 @@ msgstr "Einmal alle 6 Stunden"
 msgid "The simplest and fastest WP Cache system"
 msgstr "Das einfachste und schnellste Cache-System für WordPress"
 
-#: wpFastestCache.php:2428
+#: wpFastestCache.php:2471
 msgid "Twice an Hour"
 msgstr "Zweimal pro Stunde"
 
 #. Plugin Name of the plugin
-#: wpFastestCache.php
+#: wpFastestCache.php inc/security.php:1042 inc/security.php:1059
+#: inc/security.php:1252
 msgid "WP Fastest Cache"
 msgstr "WP Fastest Cache"
 
-#: wpFastestCache.php:2488
+#: wpFastestCache.php:2531
 msgid "Once Every 10 Hours"
 msgstr "Einmal alle 10 Stunden"
 
-#: wpFastestCache.php:2482
+#: wpFastestCache.php:2525
 msgid "Once Every 9 Hours"
 msgstr "Einmal alle 9 Stunden"
 
-#: wpFastestCache.php:2476
+#: wpFastestCache.php:2519
 msgid "Once Every 8 Hours"
 msgstr "Einmal alle 8 Stunden"
 
-#: wpFastestCache.php:2470
+#: wpFastestCache.php:2513
 msgid "Once Every 7 Hours"
 msgstr "Einmal alle 7 Stunden"
 
-#: wpFastestCache.php:2458
+#: wpFastestCache.php:2501
 msgid "Once Every 5 Hours"
 msgstr "Einmal alle 5 Stunden"
 
-#: wpFastestCache.php:2452
+#: wpFastestCache.php:2495
 msgid "Once Every 4 Hours"
 msgstr "Einmal alle 4 Stunden"
 
-#: wpFastestCache.php:2446
+#: wpFastestCache.php:2489
 msgid "Once Every 3 Hours"
 msgstr "Einmal alle 3 Stunden"
 
-#: wpFastestCache.php:2524
+#: wpFastestCache.php:2567
 msgid "Once a Month"
 msgstr "Monatlich"
 
-#: wpFastestCache.php:2494
+#: wpFastestCache.php:2537
 msgid "Once a Day"
 msgstr "Täglich"
