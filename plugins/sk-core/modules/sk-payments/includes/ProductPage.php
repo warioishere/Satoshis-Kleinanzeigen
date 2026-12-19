@@ -396,11 +396,10 @@ class ProductPage {
         $request->set_param( 'product_id', $product_id );
         $request->set_param( 'chat_id', (int) $chat_id );
 
-        $response = rest_do_request( $request );
+        $response = ( new REST\LightningController() )->create_invoice( $request );
 
-        if ( $response->is_error() ) {
-            $error = $response->as_error();
-            wp_send_json_error( [ 'message' => $error->get_error_message() ] );
+        if ( is_wp_error( $response ) ) {
+            wp_send_json_error( [ 'message' => $response->get_error_message() ] );
         }
 
         $data = $response->get_data();

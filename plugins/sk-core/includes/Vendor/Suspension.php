@@ -98,7 +98,8 @@ final class Suspension {
         $product_ids = get_posts( [
             'author'         => $user_id,
             'post_type'      => 'product',
-            'post_status'    => 'publish',
+            // Scheduled ones too, cron would publish them past the guard.
+            'post_status'    => [ 'publish', 'future' ],
             'posts_per_page' => -1,
             'fields'         => 'ids',
         ] );
@@ -143,6 +144,10 @@ final class Suspension {
         $drafted  = (array) get_user_meta( $user_id, self::META_DRAFTED, true );
         $restored = 0;
 
+        // First: SuspensionGuard turns anything saved while this is set into a
+        // draft again.
+        delete_user_meta( $user_id, self::META_SOURCES );
+
         foreach ( $drafted as $product_id ) {
             $product_id = (int) $product_id;
 
@@ -159,7 +164,6 @@ final class Suspension {
             }
         }
 
-        delete_user_meta( $user_id, self::META_SOURCES );
         delete_user_meta( $user_id, self::META_DRAFTED );
 
         return $restored;

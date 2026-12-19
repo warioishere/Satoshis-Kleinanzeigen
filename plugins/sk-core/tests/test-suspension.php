@@ -24,7 +24,7 @@ function is_wp_error( $t ) { return false; }
 function get_posts( array $args ) {
 	$out = [];
 	foreach ( $GLOBALS['posts'] as $id => $p ) {
-		if ( $p['author'] === (int) $args['author'] && $p['status'] === $args['post_status'] ) {
+		if ( $p['author'] === (int) $args['author'] && in_array( $p['status'], (array) $args['post_status'], true ) ) {
 			$out[] = $id;
 		}
 	}

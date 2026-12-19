@@ -33,6 +33,13 @@ class UAC_Account_Merger {
             return new WP_Error( 'invalid_user', 'Eines der Konten existiert nicht.' );
         }
 
+        // The suspension sits on the account; merging it away would lift it.
+        foreach ( array( $current_user_id, $standalone_id ) as $id ) {
+            if ( \SK\Core\Vendor\Suspension::is_suspended( $id ) ) {
+                return new WP_Error( 'suspended', 'Eines der Konten ist gesperrt. Zusammenführen geht erst, wenn die Sperre aufgehoben ist.' );
+            }
+        }
+
         // Detect survivor (whoever has more products)
         $survivor_id = $this->pick_survivor( $current_user_id, $standalone_id );
         $absorbed_id = ( $survivor_id === $current_user_id ) ? $standalone_id : $current_user_id;
