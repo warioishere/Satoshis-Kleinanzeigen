@@ -26,6 +26,23 @@ class SuspensionGuard {
 
         // New listings start as drafts for suspended vendors.
         add_filter( 'sk_get_default_product_status', [ $this, 'filter_default_status' ], 5, 2 );
+
+        // The one that cannot be walked around: the hooks above explain the
+        // draft to the vendor, this one holds for every way a listing is saved.
+        add_filter( 'wp_insert_post_data', [ $this, 'hold_draft' ], 99 );
+    }
+
+    /**
+     * @param array $data Slashed post data about to be stored.
+     */
+    public function hold_draft( $data ) {
+        if ( 'product' === ( $data['post_type'] ?? '' )
+            && in_array( $data['post_status'] ?? '', [ 'publish', 'pending', 'future', 'private' ], true )
+            && Suspension::is_suspended( (int) ( $data['post_author'] ?? 0 ) ) ) {
+            $data['post_status'] = 'draft';
+        }
+
+        return $data;
     }
 
     /**

@@ -326,10 +326,11 @@ function skStoreToast(message, type) {
             $.post(skpAjax, $.extend({ action: action, nonce: skpNonce }, dataFn()), function(res) {
                 $b.prop('disabled', false);
                 if (res.success) {
-                    $r.html('<span class="skp-test-ok">' + (res.data.message || 'OK') + '</span>');
+                    $r.empty().append($('<span class="skp-test-ok"></span>').text(res.data.message || 'OK'));
                 } else {
                     var msg = (res.data && res.data.message) ? res.data.message : 'Fehler';
-                    $r.html('<span class="skp-test-err">' + msg + '</span>');
+                    // Text: the message can come from the wallet's own server.
+                    $r.empty().append($('<span class="skp-test-err"></span>').text(msg));
                     if (typeof onError === 'function') onError(msg);
                 }
             }).fail(function() {

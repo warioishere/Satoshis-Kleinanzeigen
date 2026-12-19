@@ -25,30 +25,9 @@ class LightningController extends WP_REST_Controller {
     const PROOF_LIMIT = 100;
 
     public function register_routes() {
-        register_rest_route( $this->namespace, '/' . $this->rest_base . '/invoice', [
-            [
-                'methods'             => WP_REST_Server::CREATABLE,
-                'callback'            => [ $this, 'create_invoice' ],
-                'permission_callback' => [ $this, 'check_logged_in' ],
-                'args'                => [
-                    'vendor_id'   => [ 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ],
-                    'amount_sats' => [ 'required' => true, 'type' => 'integer', 'sanitize_callback' => 'absint' ],
-                    'product_id'  => [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 0 ],
-                    'chat_id'     => [ 'type' => 'integer', 'sanitize_callback' => 'absint', 'default' => 0 ],
-                ],
-            ],
-        ] );
-
-        register_rest_route( $this->namespace, '/' . $this->rest_base . '/confirm', [
-            [
-                'methods'             => WP_REST_Server::CREATABLE,
-                'callback'            => [ $this, 'confirm_payment' ],
-                'permission_callback' => [ $this, 'check_logged_in' ],
-                'args'                => [
-                    'payment_hash' => [ 'required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ],
-                ],
-            ],
-        ] );
+        // create_invoice() and confirm_payment() are deliberately not routes.
+        // Amount, chat and buyer come from whoever calls them, so only our own
+        // handlers may, which take all three from the listing or the chat.
 
         register_rest_route( $this->namespace, '/' . $this->rest_base . '/check-payment', [
             [
@@ -199,6 +178,21 @@ class LightningController extends WP_REST_Controller {
         // at somebody else's old listing must not be possible.
         if ( $product_id && (int) get_post_field( 'post_author', $product_id ) !== (int) $vendor_id ) {
             return new WP_Error( 'invalid_product', 'Produkt gehört nicht zu diesem Anbieter.', [ 'status' => 400 ] );
+        }
+
+        // Confirmation cards go into this chat, so it has to be the one between
+        // these two. A Nostr chat has no buyer account, there the vendor counts.
+        if ( $chat_id ) {
+            $participants = [
+                (int) get_post_meta( $chat_id, '_dvc_participant_1', true ),
+                (int) get_post_meta( $chat_id, '_dvc_participant_2', true ),
+            ];
+            $bridge       = '1' === get_post_meta( $chat_id, '_dvc_nostr_bridge', true );
+
+            if ( ! in_array( (int) $vendor_id, $participants, true )
+                || ( ! $bridge && ( (int) $buyer_id === (int) $vendor_id || ! in_array( (int) $buyer_id, $participants, true ) ) ) ) {
+                return new WP_Error( 'invalid_chat', 'Dieser Chat gehört nicht zu dieser Zahlung.', [ 'status' => 400 ] );
+            }
         }
 
         if ( ! self::invoice_rate_allows( $current_user ) ) {
