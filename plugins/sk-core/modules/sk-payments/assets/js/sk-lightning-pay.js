@@ -166,9 +166,22 @@
         return '<i class="fas fa-hourglass-half"></i> Bezahlt? Der Anbieter bestätigt den Eingang.';
     }
 
+    // Nothing to pay with any more: no code, no address, no waiting.
+    function renderExpired($msg, data) {
+        $msg.find('.dvc-message-text').html(
+            '<div class="skl-invoice"><div class="skl-inv-header">Rechnung abgelaufen — ' + escHtml(formatSats(intVal(data.amount_sats))) + ' Sats</div>' +
+            '<div style="text-align:center;padding:8px;font-size:13px;color:#5a6a7e;">Bitte nicht mehr bezahlen. Schon bezahlt? Dann melde dich hier im Chat, der Anbieter kann die Zahlung unter Käufe/Verkäufe bestätigen.</div></div>'
+        );
+    }
+
     function renderInvoice($msg, data) {
         var paymentHash = hexId(data.payment_hash);
         if (!paymentHash) return;
+
+        if (data.status === 'expired') {
+            renderExpired($msg, data);
+            return;
+        }
 
         var amountSats = intVal(data.amount_sats);
         var satsFormatted = formatSats(amountSats);
@@ -278,6 +291,11 @@
     function renderOnchainPayment($msg, data) {
         var paymentHash = hexId(data.payment_hash);
         if (!paymentHash) return;
+
+        if (data.status === 'expired') {
+            renderExpired($msg, data);
+            return;
+        }
 
         var amountSats = intVal(data.amount_sats);
         var satsFormatted = formatSats(amountSats);
@@ -522,7 +540,7 @@
             attempts++;
             if (attempts > maxAttempts) {
                 stopPaymentPolling(paymentHash);
-                updatePaymentStatus(paymentHash, 'Zeitüberschreitung — Anbieter kann manuell bestätigen.', false);
+                updatePaymentStatus(paymentHash, 'Wir prüfen im Hintergrund weiter. Du musst hier nicht warten.', false);
                 return;
             }
 

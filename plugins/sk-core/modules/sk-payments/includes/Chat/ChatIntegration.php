@@ -10,6 +10,9 @@ defined( 'ABSPATH' ) || exit;
 
 class ChatIntegration {
 
+    /** How long after the payment a buyer can report a problem. */
+    const REPORT_DAYS = 14;
+
     public function __construct() {
         // The button is rendered by ProductPage — this only handles chat-specific AJAX + assets.
         add_action( 'wp_ajax_sk_create_purchase_request', [ $this, 'ajax_create_purchase_request' ] );
@@ -158,13 +161,15 @@ class ChatIntegration {
 
         // One open invoice per conversation. A second one would only stack
         // cards the buyer has to tell apart, and the seller can always issue a
-        // new one once this one is paid or has expired.
+        // new one once this one is paid or has expired. An instant purchase the
+        // buyer only opened does not count: they may have come to haggle.
         global $wpdb;
         $open = $wpdb->get_var( $wpdb->prepare(
             "SELECT payment_hash FROM {$wpdb->prefix}sk_lightning_payments
              WHERE vendor_id = %d AND buyer_id = %d AND product_id = %d
                AND context = 'chat' AND status = 'pending'
                AND created_at > %s
+               AND ( metadata IS NULL OR metadata NOT LIKE '%%delivery_note%%' )
              LIMIT 1",
             $vendor_id,
             $buyer_id,
@@ -397,9 +402,9 @@ class ChatIntegration {
                 wp_send_json_error( [ 'message' => $blocked ] );
             }
         } else {
-            $confirmed = strtotime( $payment->confirmed_at );
-            if ( time() - $confirmed > 7 * DAY_IN_SECONDS ) {
-                wp_send_json_error( [ 'message' => 'Die 7-Tage-Frist für Problemmeldungen ist abgelaufen.' ] );
+            $confirmed = sk_to_utc_timestamp( $payment->confirmed_at );
+            if ( time() - $confirmed > self::REPORT_DAYS * DAY_IN_SECONDS ) {
+                wp_send_json_error( [ 'message' => sprintf( 'Die Frist von %d Tagen für Problemmeldungen ist abgelaufen.', self::REPORT_DAYS ) ] );
             }
         }
 
@@ -421,6 +426,26 @@ class ChatIntegration {
 
         // The escrow module freezes the multisig at the API on this.
         do_action( 'sk_payment_disputed', (string) $payment_hash );
+
+        // Escrow disputes have their own notices.
+        if ( ( $payment->context ?? '' ) !== 'escrow' ) {
+            if ( (int) $payment->chat_id ) {
+                $this->add_chat_message(
+                    (int) $payment->chat_id,
+                    (int) $payment->buyer_id,
+                    "Ich habe zu dieser Bestellung ein Problem gemeldet:\n\n" . PaymentCard::strip_markers( $reason )
+                );
+            }
+
+            wp_mail(
+                get_option( 'admin_email' ),
+                '[SK] Problem gemeldet: ' . number_format_i18n( (int) $payment->amount_sats ) . ' Sats',
+                "Ein Käufer hat ein Problem gemeldet. Bis du entscheidest, ruht die Verkaufsgebühr.\n\n"
+                    . 'Inserat: ' . ( $payment->product_id ? get_the_title( (int) $payment->product_id ) : '—' ) . "\n"
+                    . "Grund: {$reason}\n\n"
+                    . admin_url( 'admin.php?page=sk-payments&status=disputed' )
+            );
+        }
 
         wp_send_json_success( [ 'message' => 'Problem wurde gemeldet. Ein Admin wird es prüfen.' ] );
     }

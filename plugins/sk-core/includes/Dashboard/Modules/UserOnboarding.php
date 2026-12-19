@@ -2,6 +2,7 @@
 
 namespace SK\Core\Dashboard\Modules;
 
+use SK\Core\Vendor\Mailbox;
 use SK\Core\Wallet\Banner;
 use SK\Core\Wallet\Settings;
 
@@ -555,23 +556,12 @@ class UserOnboarding {
 
 		// Only for accounts without a mailbox. Changing a real address asks
 		// for the password, and that happens in the settings.
-		if ( ! empty( $_POST['email'] ) && ! Settings::has_mailbox( $user_id ) ) {
-			if ( ! is_email( $email ) || \SK\Core\Emails\Manager::is_placeholder_email( $email ) ) {
-				wp_send_json_error( [ 'message' => __( 'Diese E-Mail-Adresse ist ungültig.', 'sk-core' ) ] );
-			}
-
-			$result = email_exists( $email )
-				? new \WP_Error( 'email_taken', __( 'Diese E-Mail-Adresse gehört schon zu einem anderen Konto.', 'sk-core' ) )
-				: wp_update_user( [ 'ID' => $user_id, 'user_email' => $email ] );
+		if ( ! empty( $_POST['email'] ) && ! Settings::has_mailbox( $user_id ) && Mailbox::pending( $user_id ) !== $email ) {
+			$result = Mailbox::request( $user_id, $email );
 
 			if ( is_wp_error( $result ) ) {
 				wp_send_json_error( [ 'message' => $result->get_error_message() ] );
 			}
-
-			$settings                  = get_user_meta( $user_id, 'sk_profile_settings', true );
-			$settings                  = is_array( $settings ) ? $settings : [];
-			$settings['setting_email'] = $email;
-			update_user_meta( $user_id, 'sk_profile_settings', $settings );
 		}
 
 		// Not sanitize_text_field(): it drops %XX sequences, and an NWC string
@@ -589,6 +579,7 @@ class UserOnboarding {
 		wp_send_json_success( [
 			'wallet'  => Settings::can_receive( $user_id ),
 			'mailbox' => Settings::has_mailbox( $user_id ),
+			'pending' => Mailbox::pending( $user_id ),
 		] );
 	}
 

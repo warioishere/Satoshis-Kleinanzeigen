@@ -39,6 +39,11 @@ class Client {
             return new \WP_Error( 'nwc_invalid', 'Kein Relay im NWC-String.' );
         }
 
+        // The server dials this address: never an internal one.
+        if ( ! is_string( $relay_url ) || ! \SK\Core\Nostr\Relays::is_public_url( $relay_url ) ) {
+            return new \WP_Error( 'nwc_invalid', 'Das Relay im NWC-String ist nicht erreichbar oder nicht erlaubt (wss:// nötig).' );
+        }
+
         if ( empty( $secret ) || strlen( $secret ) !== 64 ) {
             return new \WP_Error( 'nwc_invalid', 'Ungültiger Secret-Key im NWC-String.' );
         }
@@ -105,8 +110,10 @@ class Client {
         }
 
         $result  = $response['result'] ?? [];
+        // "state" is optional in NIP-47; older wallets only send settled_at.
         $settled = ( $result['state'] ?? '' ) === 'settled'
-                   || ( $result['settled'] ?? false ) === true;
+                   || ( $result['settled'] ?? false ) === true
+                   || ( ! isset( $result['state'] ) && ! empty( $result['settled_at'] ) );
 
         // NWC reports amounts in millisats.
         $amount_msats = isset( $result['amount'] ) ? (int) $result['amount'] : 0;
@@ -126,7 +133,11 @@ class Client {
             return $response;
         }
 
-        return $response['result'] ?? [];
+        if ( ! empty( $response['error'] ) || ! is_array( $response['result'] ?? null ) ) {
+            return new \WP_Error( 'nwc_error', $response['error']['message'] ?? 'Die Wallet hat die Verbindung abgelehnt.' );
+        }
+
+        return $response['result'];
     }
 
     /**
@@ -201,7 +212,7 @@ class Client {
 
         // The wallet's relay, through the shared breaker; the answer must be
         // signed by the wallet itself.
-        $result = \SK\Core\Nostr\Relays::fetch( $this->relay_url, [ $filter ], [ 'timeout' => $timeout, 'max' => 1 ] );
+        $result = \SK\Core\Nostr\Relays::fetch( $this->relay_url, [ $filter ], [ 'timeout' => $timeout, 'max' => 1, 'live' => true ] );
 
         foreach ( $result['events'] as $response_event ) {
             if ( empty( $response_event['content'] ) || strtolower( (string) ( $response_event['pubkey'] ?? '' ) ) !== strtolower( $this->wallet_pubkey ) ) {

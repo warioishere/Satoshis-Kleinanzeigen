@@ -59,7 +59,15 @@ final class Banner {
                 <?php if ( \SK\Modules\Payments\Commission\Generator::is_enabled() ) : ?>
                     <p><?php esc_html_e( 'Neue Inserate kannst du erst danach veröffentlichen. Deine bestehenden bleiben online.', 'sk-core' ); ?></p>
                 <?php endif; ?>
-                <?php if ( ! $mailbox ) : ?>
+                <?php if ( ! $mailbox && \SK\Core\Vendor\Mailbox::pending( $user_id ) !== '' ) : ?>
+                    <strong><i class="fas fa-envelope"></i> <?php esc_html_e( 'Bestätige deine E-Mail-Adresse', 'sk-core' ); ?></strong>
+                    <p>
+                        <?php
+                        /* translators: %s: e-mail address */
+                        printf( esc_html__( 'Wir haben einen Link an %s geschickt. Nichts bekommen? Schau im Spam-Ordner nach oder trag die Adresse nochmal ein.', 'sk-core' ), esc_html( \SK\Core\Vendor\Mailbox::pending( $user_id ) ) );
+                        ?>
+                    </p>
+                <?php elseif ( ! $mailbox ) : ?>
                     <strong><i class="fas fa-envelope"></i> <?php esc_html_e( 'Hinterlege eine E-Mail-Adresse', 'sk-core' ); ?></strong>
                     <p><?php esc_html_e( 'Sonst erfährst du nichts von Bestellungen und Nachrichten. Sie wird nur öffentlich angezeigt, wenn du das einstellst.', 'sk-core' ); ?></p>
                 <?php endif; ?>

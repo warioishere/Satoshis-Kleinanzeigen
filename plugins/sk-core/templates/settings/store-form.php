@@ -415,7 +415,8 @@ $store_slug = $current_user_obj ? $current_user_obj->user_nicename : '';
                        value="<?php echo esc_attr( $oc_btc_address ); ?>"
                        placeholder="bc1q... oder 1... oder 3..." />
                 <p class="description">
-                    Statische Bitcoin-Adresse. Achtung: Alle Käufer sehen dieselbe Adresse (kein Privacy-Vorteil).
+                    Für den Sofortkauf genügt eine feste Adresse nicht: Auf ihr lässt sich nicht zuordnen,
+                    welcher Käufer bezahlt hat. Hinterlege dafür unten einen xpub.
                 </p>
                 <button type="button" class="sk-btn sk-btn-default skp-test-btn" id="skp-test-btcaddr" disabled>
                     <i class="fas fa-check-circle"></i> Adresse prüfen

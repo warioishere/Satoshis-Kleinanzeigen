@@ -23,7 +23,7 @@ use SK\Modules\Donations\Donations;
 
     <?php if ( ! $compact ) : ?>
         <p class="sk-donate__intro">
-            <?php esc_html_e( 'Satoshis Kleinanzeigen wird ehrenamtlich betrieben — keine Investoren, keine Verkaufsgebühren, kein KYC. Server und Wartung kosten trotzdem.', 'sk-core' ); ?>
+            <?php esc_html_e( 'Hinter Satoshis Kleinanzeigen stehen keine Investoren. Server und Wartung kosten trotzdem.', 'sk-core' ); ?>
         </p>
     <?php endif; ?>
 

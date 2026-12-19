@@ -16,6 +16,7 @@ class CommonServiceProvider extends BaseServiceProvider {
 		\SK\Core\Vendor\SuspensionGuard::class,
 		\SK\Core\Vendor\ProfileGuard::class,
 		\SK\Core\Vendor\RestGuard::class,
+		\SK\Core\Vendor\Mailbox::class,
 		\SK\Core\CacheInvalidate::class,
 		\SK\Core\Privacy::class,
 		\SK\Core\Exceptions\Handler::class,

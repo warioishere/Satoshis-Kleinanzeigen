@@ -210,7 +210,15 @@ final class BuyNow {
             return new \WP_Error( 'sk_buynow_gateway', 'BTCPay Gateway nicht gefunden.' );
         }
 
-        $result = $gateways['btcpaygf_default']->process_payment( $order->get_id() );
+        // Throws when the server is unreachable or not configured. The order is
+        // left as it is then: an invoice made earlier may still be payable.
+        try {
+            $result = $gateways['btcpaygf_default']->process_payment( $order->get_id() );
+        } catch ( \Throwable $e ) {
+            error_log( '[SK BuyNow] order ' . $order->get_id() . ': ' . $e->getMessage() );
+
+            return new \WP_Error( 'sk_buynow_unreachable', 'Der Zahlungsserver antwortet nicht. Bitte versuche es später nochmal.' );
+        }
 
         if ( empty( $result['invoiceId'] ) ) {
             $order->update_status( 'cancelled', 'BTCPay invoice creation failed.' );

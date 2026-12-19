@@ -237,11 +237,11 @@ class ChatBridge {
         $product_title = $product_id ? get_the_title( $product_id ) : '';
 
         // Create Lightning invoice via sk-payments.
-        $bolt11      = '';
-        $btc_address = '';
+        // Lightning only: an address sent along has no payment row behind it,
+        // so a sale paid there would never be noticed.
+        $bolt11 = '';
 
         if ( self::payments_available() ) {
-            // Lightning.
             if ( \SK\Core\Wallet\Settings::has_lightning( $vendor_id ) ) {
                 $request = new \WP_REST_Request( 'POST', '/sk/v1/lightning/invoice' );
                 $request->set_param( 'vendor_id', $vendor_id );
@@ -257,15 +257,10 @@ class ChatBridge {
                     $bolt11 = $data['payment_request'] ?? '';
                 }
             }
-
-            // Onchain.
-            if ( \SK\Core\Wallet\Settings::has_onchain( $vendor_id ) ) {
-                $btc_address = \SK\Core\Wallet\Settings::get_next_onchain_address( $vendor_id );
-            }
         }
 
-        if ( empty( $bolt11 ) && empty( $btc_address ) ) {
-            wp_send_json_error( [ 'message' => 'Keine Zahlungsmethode konfiguriert.' ] );
+        if ( empty( $bolt11 ) ) {
+            wp_send_json_error( [ 'message' => 'Es konnte keine Lightning-Rechnung erstellt werden. Prüfe deine Wallet in der Shop Info.' ] );
         }
 
         // One text for chat and Nostr. Adding it to the chat mirrors it to the
@@ -277,21 +272,15 @@ class ChatBridge {
         if ( $product_title ) {
             $chat_msg .= " für {$product_title}";
         }
-        if ( $bolt11 ) {
-            $chat_msg .= "\n\nLightning Invoice:\n{$bolt11}";
-        }
-        if ( $btc_address ) {
-            $btc_amount = number_format( $amount_sats / 100000000, 8, '.', '' );
-            $chat_msg .= "\n\nBitcoin Adresse:\n{$btc_address}\nBetrag: {$btc_amount} BTC";
-        }
+        $chat_msg .= "\n\nLightning Invoice:\n{$bolt11}";
 
         self::add_message( $chat_id, $vendor_id, $chat_msg, '' );
 
         wp_send_json_success( [
             'message'     => 'Invoice erstellt und an Nostr User gesendet.',
             'amount_sats' => $amount_sats,
-            'has_ln'      => ! empty( $bolt11 ),
-            'has_onchain' => ! empty( $btc_address ),
+            'has_ln'      => true,
+            'has_onchain' => false,
         ] );
     }
 

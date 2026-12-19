@@ -19,6 +19,7 @@ final class Checkout {
     const OPTION_PRODUCT = 'sk_commission_product_id';
     const ORDER_VENDOR   = '_sk_fee_vendor_id';
     const ORDER_IDS      = '_sk_fee_ids';
+    const ORDER_DONE     = '_sk_fee_booked';
 
     const FIELD = 'sk_pay_fees';
     const NONCE = 'sk_pay_fees_nonce';
@@ -31,9 +32,38 @@ final class Checkout {
         add_action( 'woocommerce_payment_complete', [ __CLASS__, 'on_paid' ], 20 );
         add_action( 'woocommerce_order_status_processing', [ __CLASS__, 'on_paid' ], 20 );
         add_action( 'woocommerce_order_status_completed', [ __CLASS__, 'on_paid' ], 20 );
+        add_action( 'woocommerce_order_status_failed', [ __CLASS__, 'on_failed' ], 20 );
+
+        // The vendor gets our own notice; six more mails say nothing new.
+        foreach ( [ 'new_order', 'cancelled_order', 'failed_order', 'customer_on_hold_order', 'customer_processing_order', 'customer_completed_order', 'customer_failed_order', 'customer_invoice', 'sk_vendor_new_order', 'sk_vendor_completed_order' ] as $mail ) {
+            add_filter( 'woocommerce_email_enabled_' . $mail, [ __CLASS__, 'mute_mail' ], 99, 2 );
+        }
+    }
+
+    public static function mute_mail( $enabled, $order = null ) {
+        return $order instanceof \WC_Order && $order->get_meta( self::ORDER_VENDOR ) ? false : $enabled;
+    }
+
+    /**
+     * Is a payment of this vendor on its way, seen but not yet confirmed?
+     */
+    public static function in_flight( int $vendor_id ): bool {
+        return (bool) wc_get_orders( [
+            'limit'      => 1,
+            'return'     => 'ids',
+            'status'     => [ 'on-hold' ],
+            'meta_key'   => self::ORDER_VENDOR,
+            'meta_value' => $vendor_id,
+        ] );
     }
 
     public static function render_button( int $sats ): void {
+        // A second button would lead to a second payment.
+        if ( self::in_flight( get_current_user_id() ) ) {
+            echo '<p class="skp-fee-waiting"><i class="fas fa-spinner fa-spin"></i> '
+                . esc_html__( 'Deine Zahlung ist unterwegs. Sobald sie bestätigt ist, geht es automatisch weiter.', 'sk-core' ) . '</p>';
+            return;
+        }
         ?>
         <form method="post" action="<?php echo esc_url( home_url( '/' ) ); ?>" class="skp-fee-pay">
             <?php wp_nonce_field( self::FIELD, self::NONCE ); ?>
@@ -79,7 +109,7 @@ final class Checkout {
     private static function invoice_url( int $vendor_id ) {
         $open = Generator::unpaid( $vendor_id );
 
-        if ( ! $open['ids'] ) {
+        if ( ! $open['ids'] || self::in_flight( $vendor_id ) ) {
             return new \WP_Error( 'sk_fee_none', __( 'Es ist nichts offen.', 'sk-core' ) );
         }
 
@@ -95,9 +125,38 @@ final class Checkout {
 
         $payment = BuyNow::pay_order( $order );
 
-        return is_wp_error( $payment )
-            ? $payment
-            : $payment['btcpayUrl'] . '/i/' . rawurlencode( $payment['invoiceId'] );
+        if ( is_wp_error( $payment ) ) {
+            // A locked vendor who cannot pay has no other way out.
+            if ( Lockout::is_locked( $vendor_id ) && sk_rate_limit( 'fee-pay-alert', 1, 6 * HOUR_IN_SECONDS ) ) {
+                self::tell_admin( $order, 'Ein gesperrter Anbieter kann seine Gebühr nicht bezahlen: ' . $payment->get_error_message() );
+            }
+
+            return $payment;
+        }
+
+        return $payment['btcpayUrl'] . '/i/' . rawurlencode( $payment['invoiceId'] );
+    }
+
+    private static function tell_admin( \WC_Order $order, string $message ): void {
+        $order->add_order_note( $message );
+
+        wp_mail(
+            get_option( 'admin_email' ),
+            '[SK] Verkaufsgebühr: Bestellung ' . $order->get_id() . ' ansehen',
+            $message . "\n\n" . $order->get_edit_order_url()
+        );
+    }
+
+    /**
+     * Expired after a partial payment: what arrived belongs to the vendor and
+     * cannot be seen anywhere but in BTCPay.
+     */
+    public static function on_failed( $order_id ): void {
+        $order = wc_get_order( $order_id );
+
+        if ( $order instanceof \WC_Order && $order->get_meta( self::ORDER_VENDOR ) ) {
+            self::tell_admin( $order, 'Die Gebührenrechnung ist abgelaufen, vermutlich nach einer Teilzahlung. Bitte in BTCPay prüfen und den Rest erlassen oder den Betrag erstatten.' );
+        }
     }
 
     /**
@@ -165,17 +224,44 @@ final class Checkout {
             return;
         }
 
-        $vendor_id = (int) $order->get_meta( self::ORDER_VENDOR );
-
-        if ( ! $vendor_id ) {
+        // Three hooks fire for one order, and reconcile() comes by later.
+        if ( ! $order->get_meta( self::ORDER_VENDOR ) || $order->get_meta( self::ORDER_DONE ) ) {
             return;
         }
 
-        // Closing is bound to the open state, a second hook closes nothing.
-        $closed = Generator::close( $vendor_id, explode( ',', (string) $order->get_meta( self::ORDER_IDS ) ), 'paid' );
+        $order->update_meta_data( self::ORDER_DONE, 1 );
+        $order->save();
+
+        $ids    = array_filter( explode( ',', (string) $order->get_meta( self::ORDER_IDS ) ) );
+        $closed = Generator::close( $ids, 'paid' );
 
         if ( $closed ) {
             $order->add_order_note( sprintf( '%d Verkaufsgebühr(en) beglichen.', $closed ) );
+        }
+
+        if ( $closed < count( $ids ) ) {
+            self::tell_admin( $order, sprintf( 'Bezahlt, aber %d von %d Gebühren waren schon beglichen oder erlassen. Der Anbieter hat zu viel bezahlt.', count( $ids ) - $closed, count( $ids ) ) );
+        }
+    }
+
+    /**
+     * Book fee orders whose payment nobody here noticed.
+     *
+     * The webhook may arrive while payments are switched off, or die halfway.
+     */
+    public static function reconcile(): void {
+        $orders = wc_get_orders( [
+            'limit'        => 50,
+            'status'       => [ 'processing', 'completed' ],
+            'date_created' => '>' . ( time() - 60 * DAY_IN_SECONDS ),
+            'meta_query'   => [
+                [ 'key' => self::ORDER_VENDOR, 'compare' => 'EXISTS' ],
+                [ 'key' => self::ORDER_DONE, 'compare' => 'NOT EXISTS' ],
+            ],
+        ] );
+
+        foreach ( $orders as $order ) {
+            self::on_paid( $order->get_id() );
         }
     }
 

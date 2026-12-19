@@ -83,7 +83,7 @@ defined( 'ABSPATH' ) || exit;
                 <i class="fab fa-bitcoin"></i>
                 <span>
                     <strong><?php esc_html_e( 'Direkt an deine Wallet', 'sk-core' ); ?></strong>
-                    <?php esc_html_e( 'Der Käufer zahlt per Lightning oder Onchain direkt an dich. Kein Treuhänder, keine Zwischenstation, keine Verkaufsgebühr — hinterlege dazu eine Lightning-Adresse, NWC oder einen xpub. Das gilt für alle Anbieter, auch ohne Paket.', 'sk-core' ); ?>
+                    <?php esc_html_e( 'Der Käufer zahlt per Lightning oder Onchain direkt an dich. Kein Treuhänder, keine Zwischenstation — hinterlege dazu eine Lightning-Adresse, NWC oder einen xpub. Das gilt für alle Anbieter, auch ohne Paket.', 'sk-core' ); ?>
                 </span>
             </li>
         </ul>

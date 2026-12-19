@@ -28,6 +28,7 @@ final class Module {
         }
 
         Activator::create_tables();
+        Commission\Generator::create_table();
     }
 
     private function define_constants() {

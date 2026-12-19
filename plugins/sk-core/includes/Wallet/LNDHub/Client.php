@@ -151,12 +151,8 @@ class Client {
             }
         }
 
-        return [
-            'settled'      => false,
-            'preimage'     => null,
-            'payment_hash' => $payment_hash,
-            'amount_sats'  => 0,
-        ];
+        // Not "unpaid": this wallet does not know the invoice at all.
+        return new \WP_Error( 'lndhub_unknown_invoice', 'Rechnung in dieser Wallet nicht gefunden.' );
     }
 
     public function get_info() {

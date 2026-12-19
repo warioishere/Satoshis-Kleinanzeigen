@@ -19,6 +19,8 @@ class ProductPage {
     public function __construct() {
         add_action( 'woocommerce_single_product_summary', [ $this, 'render_button' ], 30 );
         add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_assets' ] );
+        // 8: before the sale mail, which says so.
+        add_action( 'sk_payment_confirmed', [ __CLASS__, 'retire_sold' ], 8 );
 
         // Onchain AJAX handlers.
         add_action( 'wp_ajax_skp_create_onchain_payment', [ $this, 'ajax_create_onchain_payment' ] );
@@ -212,7 +214,39 @@ class ProductPage {
      * still be ordered via its ID and would show up with its title in the chat.
      */
     public static function is_purchasable( int $product_id ): bool {
-        return get_post_status( $product_id ) === 'publish';
+        if ( get_post_status( $product_id ) !== 'publish' ) {
+            return false;
+        }
+
+        // A seller no mail reaches would not learn of the order, nor of the
+        // fee it costs them. Chat still works.
+        return ! Commission\Generator::is_enabled()
+            || Settings::has_mailbox( (int) get_post_field( 'post_author', $product_id ) );
+    }
+
+    /**
+     * Take a sold listing offline.
+     *
+     * A private seller usually has the thing once. Left online it would be
+     * bought again, paid into their wallet, and have to be sent back. Shops
+     * and listings with variants sell from stock and are left alone.
+     */
+    public static function retire_sold( $payment_hash ): void {
+        global $wpdb;
+
+        $payment = $wpdb->get_row( $wpdb->prepare(
+            "SELECT vendor_id, product_id, context FROM {$wpdb->prefix}sk_lightning_payments WHERE payment_hash = %s",
+            (string) $payment_hash
+        ) );
+
+        if ( ! $payment || ! $payment->product_id
+            || Notify::is_shop_pack( (int) $payment->vendor_id )
+            || Variant::all( (int) $payment->product_id )
+            || get_post_status( (int) $payment->product_id ) !== 'publish' ) {
+            return;
+        }
+
+        wp_update_post( [ 'ID' => (int) $payment->product_id, 'post_status' => 'draft' ] );
     }
 
     /**
@@ -450,6 +484,7 @@ class ProductPage {
             'nonce'     => wp_create_nonce( 'sk_lightning_nonce' ),
             'restNonce' => wp_create_nonce( 'wp_rest' ),
             'userId'    => get_current_user_id(),
+            'purchasesUrl' => add_query_arg( 'tab', 'purchases', sk_get_navigation_url( 'lightning-transactions' ) ),
         ] );
     }
 
@@ -529,16 +564,23 @@ class ProductPage {
                 "SELECT payment_hash, verify_url FROM {$table}
                  WHERE buyer_id = %d AND product_id = %d AND vendor_id = %d
                    AND amount_sats = %d AND context = 'onchain' AND status = 'pending'
+                   AND created_at > %s
                  ORDER BY id DESC LIMIT 1",
                 $buyer_id,
                 $product_id,
                 $vendor_id,
-                $price_sats
+                $price_sats,
+                // Not one that is about to expire under the buyer's payment.
+                wp_date( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS )
             )
         );
 
         if ( $open && ! empty( $open->verify_url ) ) {
-            $address      = (string) $open->verify_url;
+            // Address or variant may have been corrected on the second try.
+            self::store_order_details( (string) $open->payment_hash, $note, self::variant_name( $product_id, $variant_key ) );
+            self::remember_note( $buyer_id, $note );
+
+            $address     = (string) $open->verify_url;
             $payment_hash = (string) $open->payment_hash;
             $btc_amount   = number_format( $price_sats / 100000000, 8, '.', '' );
             $bip21        = 'bitcoin:' . $address . '?amount=' . $btc_amount;

@@ -37,6 +37,7 @@ class Generator {
 
         add_action( 'admin_menu', [ $this, 'add_admin_page' ], 21 );
         add_action( 'admin_post_sk_commission_waive', [ __CLASS__, 'handle_waive' ] );
+        add_action( 'sk_after_saving_settings', [ Enforcement::class, 'lift_if_off' ] );
 
         self::track_since();
     }
@@ -63,15 +64,22 @@ class Generator {
 
     /** Percentage for this vendor: lower with a paid package. */
     public static function get_rate( int $vendor_id = 0 ): float {
-        if ( $vendor_id && FreePack::has_paid_pack( $vendor_id ) ) {
-            return (float) sk_get_option( 'sk_commission_rate_abo', 'sk_lightning', '2.5' );
-        }
+        $rate = $vendor_id && FreePack::has_paid_pack( $vendor_id )
+            ? self::number( 'sk_commission_rate_abo', 2.5 )
+            : self::number( 'sk_commission_rate', 5 );
 
-        return (float) sk_get_option( 'sk_commission_rate', 'sk_lightning', '5' );
+        return min( 20.0, $rate );
     }
 
     public static function get_cap(): int {
-        return (int) sk_get_option( 'sk_commission_max', 'sk_lightning', '250000' );
+        return (int) self::number( 'sk_commission_max', 250000 );
+    }
+
+    /** A setting left empty or saved as nonsense means the default, not 0. */
+    private static function number( string $name, float $default ): float {
+        $value = str_replace( ',', '.', trim( (string) sk_get_option( $name, 'sk_lightning', $default ) ) );
+
+        return is_numeric( $value ) && $value >= 0 ? (float) $value : $default;
     }
 
     /**
@@ -115,7 +123,7 @@ class Generator {
         }
 
         // payment_hash is unique, a second confirmation changes nothing.
-        $wpdb->query( $wpdb->prepare(
+        $stored = $wpdb->query( $wpdb->prepare(
             'INSERT IGNORE INTO ' . self::table() . "
              ( payment_id, payment_hash, vendor_id, original_amount_sats, commission_rate, commission_sats, status, created_at )
              VALUES ( %d, %s, %d, %d, %f, %d, 'pending', %s )",
@@ -127,6 +135,10 @@ class Generator {
             $fee,
             current_time( 'mysql' )
         ) );
+
+        if ( false === $stored ) {
+            error_log( '[SK Payments] no fee booked for payment ' . $payment->id . ': ' . $wpdb->last_error );
+        }
     }
 
     /**
@@ -194,13 +206,13 @@ class Generator {
     }
 
     /**
-     * Close fees of one vendor.
+     * Close fees, whoever they belong to by now.
      *
      * @param int[]  $ids
      * @param string $status 'paid' or 'waived'.
      * @return int Rows that were still open.
      */
-    public static function close( int $vendor_id, array $ids, string $status ): int {
+    public static function close( array $ids, string $status ): int {
         $ids = array_filter( array_map( 'intval', $ids ) );
 
         if ( ! $ids ) {
@@ -209,28 +221,47 @@ class Generator {
 
         global $wpdb;
 
+        $in      = implode( ',', $ids );
+        $vendors = $wpdb->get_col( 'SELECT DISTINCT vendor_id FROM ' . self::table() . " WHERE id IN ( {$in} )" );
+
         $closed = (int) $wpdb->query( $wpdb->prepare(
             'UPDATE ' . self::table() . " SET status = %s, paid_at = %s
-             WHERE vendor_id = %d AND status IN ( 'pending', 'invoiced' )
-             AND id IN ( " . implode( ',', $ids ) . ' )',
+             WHERE status IN ( 'pending', 'invoiced' ) AND id IN ( {$in} )",
             $status,
-            current_time( 'mysql' ),
-            $vendor_id
+            current_time( 'mysql' )
         ) );
 
-        Enforcement::review( $vendor_id );
+        foreach ( $vendors as $vendor_id ) {
+            // The reminders were about this fee; another one starts afresh.
+            Enforcement::restart( (int) $vendor_id );
+            Enforcement::review( (int) $vendor_id );
+        }
 
         return $closed;
     }
 
+    /**
+     * An account was deleted: its sales and fees go to the one it was merged
+     * into, or the fees are written off.
+     */
     public static function reassign( $user_id, $reassign = null ): void {
+        global $wpdb;
+
+        $user_id = (int) $user_id;
+
         if ( ! $reassign ) {
+            $wpdb->query( $wpdb->prepare(
+                'UPDATE ' . self::table() . " SET status = 'waived' WHERE vendor_id = %d AND status IN ( 'pending', 'invoiced' )",
+                $user_id
+            ) );
             return;
         }
 
-        global $wpdb;
+        $wpdb->update( self::table(), [ 'vendor_id' => (int) $reassign ], [ 'vendor_id' => $user_id ] );
 
-        $wpdb->update( self::table(), [ 'vendor_id' => (int) $reassign ], [ 'vendor_id' => (int) $user_id ] );
+        foreach ( [ 'vendor_id', 'buyer_id' ] as $column ) {
+            $wpdb->update( $wpdb->prefix . 'sk_lightning_payments', [ $column => (int) $reassign ], [ $column => $user_id ] );
+        }
     }
 
     public function add_admin_page() {
@@ -261,11 +292,7 @@ class Generator {
 
         check_admin_referer( 'sk_commission_waive_' . $id );
 
-        global $wpdb;
-
-        $vendor_id = (int) $wpdb->get_var( $wpdb->prepare( 'SELECT vendor_id FROM ' . self::table() . ' WHERE id = %d', $id ) );
-
-        self::close( $vendor_id, [ $id ], 'waived' );
+        self::close( [ $id ], 'waived' );
 
         wp_safe_redirect( admin_url( 'admin.php?page=sk-commissions' ) );
         exit;

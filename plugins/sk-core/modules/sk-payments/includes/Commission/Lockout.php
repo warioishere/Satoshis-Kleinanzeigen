@@ -33,7 +33,8 @@ final class Lockout {
     public static function gate_page(): void {
         $user_id = get_current_user_id();
 
-        if ( ! self::is_locked( $user_id ) ) {
+        // What the lock is based on, and how to reach us, stays readable.
+        if ( ! self::is_locked( $user_id ) || is_page( [ 'nutzungsbedingungen', 'impressum-datenschutz', 'faq' ] ) ) {
             return;
         }
 
@@ -71,7 +72,8 @@ final class Lockout {
     }
 
     public static function gate_rest( $result, $server, $request ) {
-        if ( 0 !== strpos( $request->get_route(), '/sk/' ) || ! self::is_locked( get_current_user_id() ) ) {
+        // Every route, not only ours: core and WooCommerce can write too.
+        if ( ! self::is_locked( get_current_user_id() ) ) {
             return $result;
         }
 

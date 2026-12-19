@@ -198,6 +198,11 @@
 
     var lightningPollTimer = null;
 
+    // Where the purchase lives from now on.
+    function afterPayment() {
+        return '<div style="margin-top:6px;">Den Erhalt bestätigst du unter <a href="' + escAttr(SKP.purchasesUrl) + '" style="color:#f7931a;">Käufe</a>. Stimmt etwas nicht, kannst du es dort 14 Tage lang melden.</div>';
+    }
+
     function stopLightningPolling() {
         if (lightningPollTimer) {
             clearInterval(lightningPollTimer);
@@ -213,7 +218,7 @@
             attempts++;
             if (attempts > 120) {
                 stopLightningPolling();
-                $('#skp-lightning-status').html('<span style="color:#5a6a7e;">Invoice abgelaufen — im Chat neu anfragen.</span>');
+                $('#skp-lightning-status').html('<span style="color:#5a6a7e;">Schon bezahlt? Wir prüfen im Hintergrund weiter, du kannst das Fenster schliessen.</span>');
                 return;
             }
 
@@ -225,7 +230,7 @@
                 success: function (res) {
                     if (res && (res.settled || res.paid || res.status === 'confirmed')) {
                         stopLightningPolling();
-                        $('#skp-lightning-status').html('<span style="color:#5cb85c;font-weight:600;">Zahlung eingegangen!</span>');
+                        $('#skp-lightning-status').html('<span style="color:#5cb85c;font-weight:600;">Zahlung eingegangen!</span>' + afterPayment());
                         return;
                     }
 
@@ -338,7 +343,7 @@
             attempts++;
             if (attempts > maxAttempts) {
                 stopOnchainPolling();
-                $('#skp-onchain-status').html('<span style="color:#5a6a7e;">Timeout — Anbieter kann manuell bestätigen.</span>');
+                $('#skp-onchain-status').html('<span style="color:#5a6a7e;">Schon bezahlt? Wir prüfen im Hintergrund weiter, du kannst das Fenster schliessen.</span>');
                 return;
             }
 
@@ -354,7 +359,7 @@
                         if (res.txid) {
                             msg += ' <a href="https://mempool.space/tx/' + res.txid + '" target="_blank" rel="noopener" style="color:#f7931a;font-size:11px;">TX ansehen</a>';
                         }
-                        msg += '</span>';
+                        msg += '</span>' + afterPayment();
                         $('#skp-onchain-status').html(msg);
                     } else if (res.in_mempool) {
                         var memMsg = '<span style="color:#f7931a;">TX im Mempool erkannt';

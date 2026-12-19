@@ -16,7 +16,7 @@ $presets = Donations::presets( 'modal' );
         <div class="sk-donate-modal-icon"><i class="fas fa-heart"></i></div>
         <h3><?php esc_html_e( 'Erfolgreich verkauft?', 'sk-core' ); ?></h3>
         <p>
-            <?php esc_html_e( 'Dann hat die Plattform ihren Zweck erfüllt. Sie läuft ehrenamtlich und ohne Verkaufsgebühren — eine Spende hält sie am Leben.', 'sk-core' ); ?>
+            <?php esc_html_e( 'Dann hat die Plattform ihren Zweck erfüllt. Eine Spende hilft, sie am Leben zu halten.', 'sk-core' ); ?>
         </p>
 
         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">

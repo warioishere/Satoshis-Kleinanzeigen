@@ -44,7 +44,7 @@ $last  = 0;
 $steps = [];
 
 for ( $now = $due; $now < $due + 40 * DAY_IN_SECONDS; $now += 6 * HOUR_IN_SECONDS ) {
-	$step = Enforcement::next_step( $sent, $last, 3, $now );
+	$step = Enforcement::next_step( $last, $sent >= 3, $now );
 
 	if ( 'wait' === $step ) {
 		continue;
@@ -62,7 +62,9 @@ for ( $now = $due; $now < $due + 40 * DAY_IN_SECONDS; $now += 6 * HOUR_IN_SECOND
 }
 
 check( 'day 7, 14, 21 reminded, day 28 locked', implode( ' ', $steps ), 'remind@7 remind@14 remind@21 lock@28' );
-check( 'no lock a day after the last reminder', Enforcement::next_step( 3, $due, 3, $due + DAY_IN_SECONDS ), 'wait' );
+check( 'no lock a day after the last reminder', Enforcement::next_step( $due, true, $due + DAY_IN_SECONDS ), 'wait' );
+check( 'no lock without a final reminder', Enforcement::next_step( $due, false, $due + 8 * DAY_IN_SECONDS ), 'remind' );
+check( 'after a long pause it starts over', Enforcement::next_step( $due, true, $due + 60 * DAY_IN_SECONDS ), 'remind' );
 
 echo $fails ? "{$fails} checks FAILED\n" : "all checks passed\n";
 exit( $fails ? 1 : 0 );

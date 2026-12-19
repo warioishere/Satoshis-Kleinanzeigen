@@ -2,6 +2,7 @@
 
 namespace SK\Core\Dashboard;
 
+use SK\Core\Dashboard\Modules\VendorChat;
 use SK\Core\Wallet\Settings;
 
 defined( 'ABSPATH' ) || exit;
@@ -17,6 +18,9 @@ final class ChatMail {
 
 	const HOOK  = 'sk_chat_mail';
 	const DELAY = 10 * MINUTE_IN_SECONDS;
+
+	/** On top of at most one an hour. */
+	const MAX_PER_DAY = 6;
 
 	/** User meta: [ chat_id => last message id a mail was sent for ]. */
 	const META = '_sk_chat_mailed';
@@ -59,12 +63,28 @@ final class ChatMail {
 			return;
 		}
 
+		$other = (int) get_post_meta( $chat_id, '_dvc_participant_1', true );
+		$other = $other === $recipient ? (int) get_post_meta( $chat_id, '_dvc_participant_2', true ) : $other;
+
+		// Blocked in the ten minutes since.
+		if ( VendorChat::is_blocked_between( $recipient, $other ) ) {
+			return;
+		}
+
 		$mailed = get_user_meta( $recipient, self::META, true );
 		$mailed = is_array( $mailed ) ? $mailed : [];
 		$read   = ChatMessages::read_markers( $recipient )[ $chat_id ] ?? 0;
 
 		// Already told, and the chat has not been opened since.
 		if ( ( $mailed[ $chat_id ] ?? 0 ) > $read ) {
+			return;
+		}
+
+		// New chats cost a stranger nothing, so the cap is per recipient. What
+		// is held back is asked again in an hour, if still unread by then.
+		if ( ! sk_rate_limit( 'chat-mail-hour:' . $recipient, 1, HOUR_IN_SECONDS )
+			|| ! sk_rate_limit( 'chat-mail:' . $recipient, self::MAX_PER_DAY, DAY_IN_SECONDS ) ) {
+			wp_schedule_single_event( time() + HOUR_IN_SECONDS, self::HOOK, [ $chat_id, $recipient ] );
 			return;
 		}
 
@@ -77,19 +97,20 @@ final class ChatMail {
 
 		update_user_meta( $recipient, self::META, $mailed );
 
-		$title = html_entity_decode( get_the_title( $chat_id ), ENT_QUOTES, 'UTF-8' );
+		$total = max( $unread, ChatMessages::unread_total( $recipient ) );
 
+		// No names and no titles: others choose them, and they would travel
+		// in a mail that comes from us.
 		wp_mail(
 			$user->user_email,
 			__( 'Neue Nachricht auf Satoshis Kleinanzeigen', 'sk-core' ),
 			implode( "\n", [
-				sprintf( __( 'Hallo %s,', 'sk-core' ), $user->display_name ),
+				__( 'Hallo,', 'sk-core' ),
 				'',
 				sprintf(
-					/* translators: 1: number of messages, 2: chat title */
-					_n( 'du hast %1$d ungelesene Nachricht: %2$s', 'du hast %1$d ungelesene Nachrichten: %2$s', $unread, 'sk-core' ),
-					$unread,
-					$title
+					/* translators: %d: number of messages */
+					_n( 'du hast %d ungelesene Nachricht auf Satoshis Kleinanzeigen:', 'du hast %d ungelesene Nachrichten auf Satoshis Kleinanzeigen:', $total, 'sk-core' ),
+					$total
 				),
 				'',
 				add_query_arg( 'chat_id', $chat_id, sk_get_navigation_url( 'vendor-chat' ) ),

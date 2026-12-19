@@ -213,7 +213,7 @@ do_action( 'sk_dashboard_wrap_start' );
 
                     <?php if ( ! empty( $com_open['count'] ) ) : ?>
                         <div class="skp-fee-summary">
-                            <p>Offen: <strong><?php echo esc_html( number_format_i18n( $com_open['sats'] ) ); ?> Sats</strong>. Fällig ist eine Gebühr <?php echo (int) \SK\Modules\Payments\Commission\Generator::DUE_DAYS; ?> Tage nach dem Verkauf. Mit einer Zahlung begleichst du alles auf einmal.</p>
+                            <p>Offen: <strong><?php echo esc_html( number_format_i18n( $com_open['sats'] ) ); ?> Sats</strong>. Fällig ist eine Gebühr <?php echo (int) \SK\Modules\Payments\Commission\Generator::DUE_DAYS; ?> Tage nach dem Verkauf. Mit einer Zahlung begleichst du alles auf einmal. Hast du einen Verkauf rückgängig gemacht, schreib uns an <a href="mailto:info@satoshiskleinanzeigen.space">info@satoshiskleinanzeigen.space</a>, dann erlassen wir die Gebühr.</p>
                             <?php \SK\Modules\Payments\Commission\Checkout::render_button( $com_open['sats'] ); ?>
                         </div>
                     <?php endif; ?>
@@ -530,7 +530,7 @@ do_action( 'sk_dashboard_wrap_start' );
                                     </div>
 
                                     <div class="sk-review-card__actions">
-                                        <?php if ( $tab === 'sales' && $p->status === 'pending' && ! $is_escrow ) : ?>
+                                        <?php if ( $tab === 'sales' && in_array( $p->status, [ 'pending', 'expired' ], true ) && ! $is_escrow ) : ?>
                                             <a href="#" class="sk-review-action approve skl-vendor-confirm-dashboard"
                                                data-payment-hash="<?php echo esc_attr( $p->payment_hash ); ?>">
                                                 <i class="fas fa-check"></i> Zahlung bestätigen

@@ -20,6 +20,13 @@ class Enforcement {
 
     const META_COUNT = 'sk_commission_reminders_sent';
     const META_LAST  = 'sk_commission_last_reminder';
+    const META_FINAL = 'sk_commission_final_reminder';
+
+    /** Below this nobody is reminded or locked; the sum stays open. */
+    const MIN_SATS = 1000;
+
+    /** After a pause this long the reminders start over. */
+    const STALE_DAYS = 14;
 
     public static function is_enabled(): bool {
         return Generator::is_enabled() && sk_get_option( 'sk_commission_enforcement', 'sk_lightning', 'off' ) === 'on';
@@ -33,7 +40,10 @@ class Enforcement {
      * Called from cron.
      */
     public static function process(): void {
+        Checkout::reconcile();
+
         if ( ! self::is_enabled() ) {
+            self::lift_if_off();
             return;
         }
 
@@ -42,60 +52,106 @@ class Enforcement {
         }
 
         // A reported or refunded sale stops counting without any payment.
-        $suspended = get_users( [
+        foreach ( self::locked_vendors() as $vendor_id ) {
+            self::review( $vendor_id );
+        }
+    }
+
+    /** @return int[] */
+    private static function locked_vendors(): array {
+        $ids = get_users( [
             'meta_key'     => Suspension::META_SOURCES,
             'meta_compare' => 'EXISTS',
             'fields'       => 'ID',
         ] );
 
-        foreach ( $suspended as $vendor_id ) {
-            self::review( (int) $vendor_id );
+        return array_filter(
+            array_map( 'intval', $ids ),
+            static fn( $id ) => Suspension::is_suspended_by( $id, Suspension::SOURCE_COMMISSION )
+        );
+    }
+
+    /**
+     * Switched off, the lock must not keep anybody's listings offline: the
+     * page to pay on is gone with it.
+     */
+    public static function lift_if_off(): void {
+        if ( self::is_enabled() ) {
+            return;
+        }
+
+        foreach ( self::locked_vendors() as $vendor_id ) {
+            self::restart( $vendor_id );
+            Suspension::unsuspend( $vendor_id, Suspension::SOURCE_COMMISSION );
+            PageCache::bump_user( $vendor_id );
+        }
+    }
+
+    /** Forget the reminders sent so far. */
+    public static function restart( int $vendor_id ): void {
+        foreach ( [ self::META_COUNT, self::META_LAST, self::META_FINAL ] as $key ) {
+            delete_user_meta( $vendor_id, $key );
         }
     }
 
     /**
      * What to do next for a vendor with fees that are due.
      *
-     * @param int $sent     Reminders already sent.
-     * @param int $last     Timestamp of the last one, 0 for none.
-     * @param int $max      Reminders before the lock.
-     * @param int $now
+     * The lock follows a final reminder and nothing else: not a counter that
+     * reached a number, which a changed setting or a long pause can fake.
+     *
+     * @param int  $last  Timestamp of the last reminder, 0 for none.
+     * @param bool $final Was that one announced as the last?
      * @return string 'wait', 'remind' or 'lock'.
      */
-    public static function next_step( int $sent, int $last, int $max, int $now ): string {
+    public static function next_step( int $last, bool $final, int $now ): string {
+        $since = $now - $last;
+
         // An hour of slack: cron never runs on the second, and without it
         // every reminder would slip by a run.
-        if ( $last && $now - $last < 7 * DAY_IN_SECONDS - HOUR_IN_SECONDS ) {
+        if ( $last && $since < 7 * DAY_IN_SECONDS - HOUR_IN_SECONDS ) {
             return 'wait';
         }
 
-        return $sent >= $max ? 'lock' : 'remind';
+        return $final && $since < self::STALE_DAYS * DAY_IN_SECONDS ? 'lock' : 'remind';
     }
 
     private static function process_vendor( int $vendor_id ): void {
-        if ( user_can( $vendor_id, 'manage_options' ) || Suspension::is_suspended_by( $vendor_id, Suspension::SOURCE_COMMISSION ) ) {
+        if ( ! get_userdata( $vendor_id )
+            || user_can( $vendor_id, 'manage_options' )
+            || Suspension::is_suspended_by( $vendor_id, Suspension::SOURCE_COMMISSION ) ) {
             return;
         }
 
         $due = Generator::unpaid( $vendor_id, true );
 
         if ( ! $due['count'] ) {
+            self::restart( $vendor_id );
             return;
         }
 
-        $sent = (int) get_user_meta( $vendor_id, self::META_COUNT, true );
-        $last = sk_to_utc_timestamp( (string) get_user_meta( $vendor_id, self::META_LAST, true ) );
-        $step = self::next_step( $sent, $last, self::max_reminders(), time() );
+        // Small sums add up first, and a payment on its way is a payment.
+        if ( $due['sats'] < self::MIN_SATS || Checkout::in_flight( $vendor_id ) ) {
+            return;
+        }
+
+        $last  = sk_to_utc_timestamp( (string) get_user_meta( $vendor_id, self::META_LAST, true ) );
+        $stale = time() - $last >= self::STALE_DAYS * DAY_IN_SECONDS;
+        $sent  = $stale ? 0 : (int) get_user_meta( $vendor_id, self::META_COUNT, true );
+        $step  = self::next_step( $last, (bool) get_user_meta( $vendor_id, self::META_FINAL, true ), time() );
 
         if ( 'lock' === $step ) {
             self::suspend_vendor( $vendor_id, $due );
         } elseif ( 'remind' === $step ) {
-            // Counted first: a mail server that hangs must not make the next
+            $final = $sent + 1 >= self::max_reminders();
+
+            // Noted first: a mail server that hangs must not make the next
             // run send the same reminder again.
             update_user_meta( $vendor_id, self::META_COUNT, $sent + 1 );
             update_user_meta( $vendor_id, self::META_LAST, current_time( 'mysql' ) );
+            update_user_meta( $vendor_id, self::META_FINAL, (int) $final );
 
-            self::remind( $vendor_id, $due, $sent + 1 >= self::max_reminders() );
+            self::remind( $vendor_id, $due, $final );
         }
     }
 
@@ -176,8 +232,7 @@ class Enforcement {
             return;
         }
 
-        delete_user_meta( $vendor_id, self::META_COUNT );
-        delete_user_meta( $vendor_id, self::META_LAST );
+        self::restart( $vendor_id );
 
         if ( ! Suspension::is_suspended_by( $vendor_id, Suspension::SOURCE_COMMISSION ) ) {
             return;
@@ -274,6 +329,7 @@ class Enforcement {
     private static function admin_id(): int {
         $admin = get_user_by( 'email', get_option( 'admin_email' ) );
 
-        return $admin ? (int) $admin->ID : 1;
+        // The address alone is no proof of being the operator.
+        return $admin && user_can( $admin, 'manage_options' ) ? (int) $admin->ID : 1;
     }
 }

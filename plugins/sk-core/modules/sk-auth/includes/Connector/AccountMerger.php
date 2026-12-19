@@ -38,6 +38,13 @@ class UAC_Account_Merger {
             if ( \SK\Core\Vendor\Suspension::is_suspended( $id ) ) {
                 return new WP_Error( 'suspended', 'Eines der Konten ist gesperrt. Zusammenführen geht erst, wenn die Sperre aufgehoben ist.' );
             }
+
+            // Fees would move along, but their deadlines would start over.
+            if ( sk_module_active( 'sk_payments' )
+                && \SK\Modules\Payments\Commission\Generator::is_enabled()
+                && \SK\Modules\Payments\Commission\Generator::unpaid( $id )['count'] ) {
+                return new WP_Error( 'open_fees', 'Auf einem der Konten ist noch eine Verkaufsgebühr offen. Bezahle sie zuerst, danach kannst du die Konten zusammenführen.' );
+            }
         }
 
         // Detect survivor (whoever has more products)

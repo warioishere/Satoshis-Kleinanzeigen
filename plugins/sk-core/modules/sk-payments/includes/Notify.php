@@ -226,6 +226,7 @@ final class Notify {
                 : '',
             'verkaeufe' => sk_get_navigation_url( 'lightning-transactions' ),
             'gebuehr'   => Commission\Generator::fee_for( (string) $payment->payment_hash ),
+            'offline'   => $product_id && get_post_status( $product_id ) === 'draft',
         ];
     }
 

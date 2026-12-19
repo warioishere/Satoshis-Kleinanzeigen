@@ -436,9 +436,9 @@ class Settings {
             $email_raw = isset( $_POST['setting_email'] ) ? wp_unslash( $_POST['setting_email'] ) : '';
             $email_san = $email_raw !== '' ? sanitize_email( $email_raw ) : '';
             if ( $email_raw !== '' && $email_san !== '' && is_email( $email_san ) ) {
-                $exists = email_exists( $email_san );
-                if ( ! $exists || (int) $exists === (int) $store_id ) {
-                    if ( $user instanceof \WP_User && $email_san !== $current_email ) {
+                // An address in use elsewhere is not reported here, see Mailbox.
+                if ( $user instanceof \WP_User ) {
+                    if ( $email_san !== $current_email ) {
                         // Changing the address is the first half of a takeover via
                         // password reset, so it needs the account password. Accounts
                         // that log in by key only have no password to confirm.
@@ -459,7 +459,20 @@ class Settings {
                             // Keep the stored address untouched.
                             $email_san = $current_email;
                         } else {
-                            wp_update_user( [ 'ID' => $store_id, 'user_email' => $email_san ] );
+                            $requested = \SK\Core\Vendor\Mailbox::request( (int) $store_id, $email_san );
+
+                            if ( function_exists( 'sk_add_notice' ) ) {
+                                sk_add_notice(
+                                    is_wp_error( $requested )
+                                        ? $requested->get_error_message()
+                                        /* translators: %s: e-mail address */
+                                        : sprintf( __( 'Wir haben dir einen Link an %s geschickt. Die neue Adresse gilt, sobald du ihn öffnest.', 'sk-core' ), esc_html( $email_san ) ),
+                                    is_wp_error( $requested ) ? 'error' : 'success'
+                                );
+                            }
+
+                            // Applied by the link, not by this form.
+                            $email_san = $current_email;
                         }
                     }
 

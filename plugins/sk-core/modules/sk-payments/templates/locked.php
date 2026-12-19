@@ -29,6 +29,15 @@ get_header();
             <p class="sk-alert sk-alert-danger"><?php esc_html_e( 'Die Rechnung konnte gerade nicht erstellt werden. Bitte versuche es in einer Minute nochmal.', 'sk-core' ); ?></p>
         <?php endif; ?>
         <?php Checkout::render_button( $open['sats'] ); ?>
+        <p>
+            <?php
+            printf(
+                /* translators: %s: mail link */
+                esc_html__( 'War ein Verkauf rückgängig gemacht oder stimmt etwas nicht? Schreib uns an %s.', 'sk-core' ),
+                '<a href="mailto:info@satoshiskleinanzeigen.space">info@satoshiskleinanzeigen.space</a>'
+            );
+            ?>
+        </p>
         <p class="skp-locked__links">
             <a href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php esc_html_e( 'Schon bezahlt? Seite neu laden', 'sk-core' ); ?></a>
             · <a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>"><?php esc_html_e( 'Abmelden', 'sk-core' ); ?></a>

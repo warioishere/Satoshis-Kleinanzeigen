@@ -202,57 +202,36 @@ class LightningController extends WP_REST_Controller {
         $bolt11      = '';
         $verify_url  = '';
         $payment_hash = '';
-        $via_nwc     = false;
+        $product_title = $product_id ? get_the_title( $product_id ) : '';
+        $description   = $product_title ? "Zahlung für: {$product_title}" : 'Lightning-Zahlung';
 
-        $nwc_client = StoreSettings::get_nwc_client( $vendor_id );
-
-        if ( $nwc_client ) {
-            $product_title = $product_id ? get_the_title( $product_id ) : '';
-            $description   = $product_title ? "Zahlung für: {$product_title}" : 'Lightning-Zahlung';
-
-            $nwc_result = $nwc_client->make_invoice( $amount_sats, $description );
-            if ( is_wp_error( $nwc_result ) ) {
-                $nwc_client = null;
-            } else {
-                $bolt11       = $nwc_result['pr'];
-                $payment_hash = $nwc_result['payment_hash'];
-                $via_nwc      = true;
-
-                if ( empty( $payment_hash ) ) {
-                    $payment_hash = Bolt11Parser::get_payment_hash( $bolt11 );
-                    if ( is_wp_error( $payment_hash ) ) {
-                        return new WP_Error( 'hash_failed', $payment_hash->get_error_message(), [ 'status' => 500 ] );
-                    }
-                }
+        foreach ( [ StoreSettings::get_nwc_client( $vendor_id ), StoreSettings::get_lndhub_client( $vendor_id ) ] as $client ) {
+            if ( ! $client ) {
+                continue;
             }
-        }
 
-        if ( ! $via_nwc ) {
-            $lndhub_client = StoreSettings::get_lndhub_client( $vendor_id );
-
-            if ( $lndhub_client ) {
-                $product_title = $product_id ? get_the_title( $product_id ) : '';
-                $description   = $product_title ? "Zahlung für: {$product_title}" : 'Lightning-Zahlung';
-
-                $lndhub_result = $lndhub_client->make_invoice( $amount_sats, $description );
-                if ( ! is_wp_error( $lndhub_result ) ) {
-                    $bolt11       = $lndhub_result['pr'];
-                    $payment_hash = $lndhub_result['payment_hash'];
-
-                    if ( empty( $payment_hash ) ) {
-                        $payment_hash = Bolt11Parser::get_payment_hash( $bolt11 );
-                        if ( is_wp_error( $payment_hash ) ) {
-                            return new WP_Error( 'hash_failed', $payment_hash->get_error_message(), [ 'status' => 500 ] );
-                        }
-                    }
-                }
+            $made = $client->make_invoice( $amount_sats, $description );
+            if ( is_wp_error( $made ) ) {
+                continue;
             }
+
+            // The hash comes out of the invoice itself, never from what the
+            // wallet claims it is. And a wallet that creates invoices but does
+            // not answer for them must not get a buyer's money.
+            $hash = Bolt11Parser::get_payment_hash( $made['pr'] );
+            if ( is_wp_error( $hash ) || is_wp_error( $client->lookup_invoice( $hash ) ) ) {
+                continue;
+            }
+
+            $bolt11       = $made['pr'];
+            $payment_hash = $hash;
+            break;
         }
 
         if ( empty( $bolt11 ) ) {
             $address = StoreSettings::get_lightning_address( $vendor_id );
             if ( empty( $address ) ) {
-                return new WP_Error( 'no_lightning', 'Anbieter hat weder NWC noch Lightning-Adresse.', [ 'status' => 404 ] );
+                return new WP_Error( 'no_lightning', 'Die Wallet des Anbieters antwortet gerade nicht. Bitte versuche es später nochmal oder schreib ihm im Chat.', [ 'status' => 404 ] );
             }
 
             $lnurl_data = Resolver::resolve( $address );
@@ -290,6 +269,11 @@ class LightningController extends WP_REST_Controller {
             if ( $verify_url && strpos( $verify_url, '{payment_hash}' ) !== false ) {
                 $verify_url = str_replace( '{payment_hash}', $payment_hash, $verify_url );
             }
+
+            // Without it nobody could ever tell whether the buyer paid.
+            if ( ! $verify_url ) {
+                return new WP_Error( 'not_provable', 'Die Wallet des Anbieters kann Zahlungen nicht nachweisen.', [ 'status' => 502 ] );
+            }
         }
 
         // The invoice must ask for exactly the amount we requested. A hostile or
@@ -323,7 +307,7 @@ class LightningController extends WP_REST_Controller {
         $qr_data_uri = QrImage::bolt11( $bolt11 );
 
         $table = $wpdb->prefix . 'sk_lightning_payments';
-        $wpdb->insert( $table, [
+        $stored = $wpdb->insert( $table, [
             'vendor_id'       => $vendor_id,
             'buyer_id'        => $buyer_id,
             'product_id'      => $product_id ?: null,
@@ -341,14 +325,18 @@ class LightningController extends WP_REST_Controller {
             '%d', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%f', '%s', '%s',
         ] );
 
+        // An invoice we have no row for would be paid without anybody knowing.
+        if ( ! $stored ) {
+            return new WP_Error( 'not_stored', 'Die Rechnung konnte nicht gespeichert werden. Bitte versuche es nochmal.', [ 'status' => 500 ] );
+        }
+
         return new WP_REST_Response( [
             'payment_request' => $bolt11,
             'payment_hash'    => $payment_hash,
             'qr_data_uri'     => $qr_data_uri,
             'deeplink'        => 'lightning:' . $bolt11,
             'amount_sats'     => $amount_sats,
-            'has_verify'      => $via_nwc || ! empty( $verify_url ),
-            'via_nwc'         => $via_nwc,
+            'has_verify'      => true,
             'expires_at'      => gmdate( 'Y-m-d\TH:i:s\Z', time() + 600 ),
         ], 200 );
     }
@@ -380,7 +368,7 @@ class LightningController extends WP_REST_Controller {
         $updated = $wpdb->query( $wpdb->prepare(
             "UPDATE {$table} SET status = 'confirmed', confirmed_at = %s, reputation_at = %s,
              confirmed_via = 'vendor'
-             WHERE payment_hash = %s AND status = 'pending'",
+             WHERE payment_hash = %s AND status IN ( 'pending', 'expired' )",
             $now,
             $rep_at,
             $payment_hash
@@ -439,91 +427,63 @@ class LightningController extends WP_REST_Controller {
             ], 200 );
         }
 
-        $nwc_client = StoreSettings::get_nwc_client( (int) $payment->vendor_id );
-        if ( $nwc_client ) {
-            $nwc_result = $nwc_client->lookup_invoice( $payment_hash );
-            if ( ! is_wp_error( $nwc_result ) && ! empty( $nwc_result['settled'] ) ) {
-                return $this->settle_payment( $payment, $nwc_result['preimage'] ?? null, 'nwc' );
-            }
-            if ( ! is_wp_error( $nwc_result ) ) {
-                return new WP_REST_Response( [
-                    'status'     => 'pending',
-                    'settled'    => false,
-                    'has_verify' => true,
-                    'via'        => 'nwc',
-                ], 200 );
-            }
-        }
-
-        $lndhub_client = StoreSettings::get_lndhub_client( (int) $payment->vendor_id );
-        if ( $lndhub_client ) {
-            $lndhub_result = $lndhub_client->lookup_invoice( $payment_hash );
-            if ( ! is_wp_error( $lndhub_result ) && ! empty( $lndhub_result['settled'] ) ) {
-                return $this->settle_payment( $payment, $lndhub_result['preimage'] ?? null, 'lndhub' );
-            }
-            if ( ! is_wp_error( $lndhub_result ) ) {
-                return new WP_REST_Response( [
-                    'status'     => 'pending',
-                    'settled'    => false,
-                    'has_verify' => true,
-                    'via'        => 'lndhub',
-                ], 200 );
-            }
-        }
-
-        if ( empty( $payment->verify_url ) ) {
-            return new WP_REST_Response( [
-                'status'     => 'pending',
-                'settled'    => false,
-                'has_verify' => false,
-            ], 200 );
-        }
-
-        // verify_url comes from the vendor's LNURL server, so it is treated as
-        // an untrusted URL: wp_safe_remote_get blocks loopback/private targets.
-        $response = wp_safe_remote_get( $payment->verify_url, [
-            'timeout' => 5,
-            'headers' => [ 'Accept' => 'application/json' ],
-        ] );
-
-        if ( is_wp_error( $response ) ) {
-            return new WP_REST_Response( [
-                'status'     => 'pending',
-                'settled'    => false,
-                'has_verify' => true,
-                'verify_error' => $response->get_error_message(),
-            ], 200 );
-        }
-
-        $body = json_decode( wp_remote_retrieve_body( $response ), true );
-
-        $settled = false;
-        $preimage = null;
-
-        if ( ! empty( $body['settled'] ) ) {
-            $settled = true;
-            $preimage = $body['preimage'] ?? null;
-        } elseif ( ! empty( $body['status'] ) && $body['status'] === 'complete' ) {
-            $settled = true;
-            $preimage = $body['preimage'] ?? null;
-        } elseif ( isset( $body['paid'] ) && $body['paid'] === true ) {
-            $settled = true;
-            $preimage = $body['preimage'] ?? null;
-        }
-
-        if ( $settled ) {
-            return $this->settle_payment( $payment, $preimage, 'lud21' );
-        }
-
-        return new WP_REST_Response( [
+        // "unknown": nobody gave a usable answer. That is not the same as
+        // unpaid, and the sweep must not let such a row expire early.
+        $waiting = static fn( bool $unknown, bool $has_verify = true ) => new WP_REST_Response( [
             'status'     => 'pending',
             'settled'    => false,
-            'has_verify' => true,
+            'has_verify' => $has_verify,
+            'unknown'    => $unknown,
         ], 200 );
+
+        // An invoice from a Lightning address is settled by its own verify URL
+        // and nothing else: a wallet connected later does not know it.
+        if ( ! empty( $payment->verify_url ) ) {
+            // The URL comes from the vendor's server: private targets are
+            // blocked, and so is an answer without end.
+            $response = wp_safe_remote_get( $payment->verify_url, [
+                'timeout'             => 5,
+                'limit_response_size' => 64 * KB_IN_BYTES,
+                'headers'             => [ 'Accept' => 'application/json' ],
+            ] );
+
+            $body = is_wp_error( $response ) ? null : json_decode( wp_remote_retrieve_body( $response ), true );
+
+            if ( ! is_array( $body ) || 'ERROR' === ( $body['status'] ?? '' ) ) {
+                return $waiting( true );
+            }
+
+            if ( ! empty( $body['settled'] ) || 'complete' === ( $body['status'] ?? '' ) || true === ( $body['paid'] ?? null ) ) {
+                return $this->settle_payment( $payment, $body['preimage'] ?? null, 'lud21' );
+            }
+
+            return $waiting( false );
+        }
+
+        $clients = StoreSettings::settling_clients( (int) $payment->vendor_id );
+
+        foreach ( $clients as [ $via, $client ] ) {
+            $result = $client->lookup_invoice( $payment_hash );
+
+            if ( is_wp_error( $result ) ) {
+                continue;
+            }
+
+            return ! empty( $result['settled'] )
+                ? $this->settle_payment( $payment, $result['preimage'] ?? null, $via )
+                : $waiting( false );
+        }
+
+        return $waiting( true, (bool) $clients );
     }
 
-    private function settle_payment( object $payment, ?string $preimage, string $via ): WP_REST_Response {
+    /**
+     * @param mixed $preimage As the wallet's server sent it.
+     */
+    private function settle_payment( object $payment, $preimage, string $via ): WP_REST_Response {
         global $wpdb;
+
+        $preimage = is_string( $preimage ) ? $preimage : '';
         $table = $wpdb->prefix . 'sk_lightning_payments';
 
         $now    = current_time( 'mysql' );
@@ -547,7 +507,9 @@ class LightningController extends WP_REST_Controller {
         $updated = $wpdb->update(
             $table,
             $update_data,
-            [ 'payment_hash' => $payment->payment_hash, 'status' => 'pending' ]
+            // The state the row was read in, 'pending' or 'expired': whoever
+            // comes second finds neither any more.
+            [ 'payment_hash' => $payment->payment_hash, 'status' => $payment->status ]
         );
 
         // If 0 rows affected, another process already settled this payment.
@@ -707,7 +669,9 @@ class LightningController extends WP_REST_Controller {
          * nothing. Now it runs through the same settle_payment() as the other
          * paths, including its protection against double confirmation.
          */
-        if ( (string) $payment->status === 'pending' ) {
+        // An expired row counts too: the proof is real whenever it arrives, and
+        // it is the only one the vendor has no say in.
+        if ( in_array( (string) $payment->status, [ 'pending', 'expired' ], true ) ) {
             return $this->settle_payment( $payment, $preimage, 'preimage' );
         }
 
@@ -896,13 +860,14 @@ class LightningController extends WP_REST_Controller {
                  preimage = %s, preimage_verified = 1, confirmed_via = 'onchain'
                  WHERE payment_hash = %s AND status = 'pending'
                  AND NOT EXISTS (
-                     SELECT 1 FROM (SELECT id FROM {$table} WHERE context = 'onchain' AND preimage = %s) AS t
+                     SELECT 1 FROM (SELECT id FROM {$table} WHERE context = 'onchain' AND preimage = %s AND verify_url = %s) AS t
                  )",
                 $now,
                 $rep_at,
                 $check['txid'],
                 $payment_hash,
-                $check['txid']
+                $check['txid'],
+                $address
             ) );
 
             if ( ! $claimed ) {
@@ -939,6 +904,8 @@ class LightningController extends WP_REST_Controller {
         return new WP_REST_Response( [
             'status'    => 'pending',
             'confirmed' => false,
+            // No blockchain server answered; see poll_payment().
+            'unknown'   => ! empty( $check['error'] ),
         ], 200 );
     }
 

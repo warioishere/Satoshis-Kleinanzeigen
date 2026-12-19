@@ -506,10 +506,15 @@ function sk_save_account_details() {
     if ( $account_email ) {
         if ( ! is_email( $account_email ) ) {
             wc_add_notice( __( 'Please provide a valid email address.', 'sk-core' ), 'error' );
-        } elseif ( email_exists( $account_email ) && $account_email !== $current_user->user_email ) {
-            wc_add_notice( __( 'This email address is already registered.', 'sk-core' ), 'error' );
+        } elseif ( $account_email !== $current_user->user_email ) {
+            // Takes effect through the link sent to it, not here.
+            $requested = \SK\Core\Vendor\Mailbox::request( $current_user->ID, $account_email );
+
+            is_wp_error( $requested )
+                ? wc_add_notice( $requested->get_error_message(), 'error' )
+                /* translators: %s: e-mail address */
+                : wc_add_notice( sprintf( __( 'Wir haben dir einen Link an %s geschickt. Die neue Adresse gilt, sobald du ihn öffnest.', 'sk-core' ), esc_html( $account_email ) ) );
         }
-        $user->user_email = $account_email;
     }
 
     if ( ! empty( $pass1 ) && ! wp_check_password( $pass_cur, $current_user->user_pass, $current_user->ID ) ) {

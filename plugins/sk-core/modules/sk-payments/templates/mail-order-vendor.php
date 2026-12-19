@@ -46,6 +46,12 @@ defined( 'ABSPATH' ) || exit;
         </p>
     <?php endif; ?>
 
+    <?php if ( $data['offline'] ) : ?>
+        <p style="margin:0 0 18px;">
+            <?php esc_html_e( 'Dein Inserat ist jetzt offline, damit niemand den Artikel ein zweites Mal kauft. Hast du mehr davon, stell es im Dashboard unter Produkte wieder auf „Online“.', 'sk-core' ); ?>
+        </p>
+    <?php endif; ?>
+
     <?php if ( $data['gebuehr'] > 0 ) : ?>
         <p style="margin:0 0 18px;">
             <?php

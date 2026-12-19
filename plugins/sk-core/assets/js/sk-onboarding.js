@@ -398,7 +398,10 @@
 				if (res.data.mailbox) {
 					$('#uob-email').closest('.uob-field').remove();
 				}
-				$status.text(res.data.wallet ? 'Geprüft und gespeichert.' : 'Gespeichert. Es fehlt noch eine Wallet.');
+				$status.text(
+					(res.data.wallet ? 'Wallet geprüft und gespeichert.' : 'Es fehlt noch eine Wallet.') +
+					(res.data.pending ? ' Wir haben dir einen Link an ' + res.data.pending + ' geschickt, bitte bestätige ihn.' : '')
+				);
 				$btn.toggle(!res.data.wallet || !res.data.mailbox);
 
 				if (done) {

@@ -31,6 +31,9 @@ class AccountDeletion {
 
         // Deleting and signing up again with the same key must not clear a debt.
         if ( sk_module_active( 'sk_payments' ) && \SK\Modules\Payments\Commission\Generator::is_enabled() ) {
+            // A sale paid a minute ago may not have been noticed yet.
+            \SK\Modules\Payments\Sweep::run( $user_id );
+
             $open = \SK\Modules\Payments\Commission\Generator::unpaid( $user_id );
 
             if ( $open['count'] ) {

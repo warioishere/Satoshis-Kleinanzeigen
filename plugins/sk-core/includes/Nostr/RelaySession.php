@@ -26,6 +26,7 @@ final class RelaySession {
     private int $timeout;
     private bool $verify;
     private string $auth_privkey;
+    private bool $live;
 
     /** @var \WebSocket\Client|null */
     private $client = null;
@@ -41,12 +42,16 @@ final class RelaySession {
 
     /**
      * @param array $opts timeout (s, for the whole session), verify (default
-     *                    true), auth_privkey (hex or nsec for NIP-42).
+     *                    true), auth_privkey (hex or nsec for NIP-42), live
+     *                    (keep listening after the stored events until one
+     *                    arrives or the time is up — for an answer that is
+     *                    still being written, as from a wallet).
      */
     public function __construct( string $url, array $opts = [] ) {
         $this->url          = $url;
         $this->timeout      = (int) ( $opts['timeout'] ?? Relays::READ_TIMEOUT );
         $this->verify       = (bool) ( $opts['verify'] ?? true );
+        $this->live         = (bool) ( $opts['live'] ?? false );
         $this->auth_privkey = isset( $opts['auth_privkey'] ) && is_string( $opts['auth_privkey'] ) ? $opts['auth_privkey'] : '';
     }
 
@@ -167,6 +172,11 @@ final class RelaySession {
 
                 if ( 'EOSE' === $data[0] || 'CLOSED' === $data[0] ) {
                     $out['eose'] = true;
+
+                    if ( $this->live && 'EOSE' === $data[0] && 0 === $out['count'] ) {
+                        continue;
+                    }
+
                     break;
                 }
 

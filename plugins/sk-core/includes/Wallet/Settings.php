@@ -372,6 +372,15 @@ class Settings {
             return;
         }
 
+        // Unchanged and already proven: the form sends it along with every
+        // save, and a provider that is down for a minute must not cost the
+        // vendor their buy button.
+        if ( strcasecmp( $raw, (string) ( $prev_settings['lightning_address'] ?? '' ) ) === 0 && ! empty( $settings['lightning_lud21'] ) ) {
+            $settings['lightning_address'] = $raw;
+            update_user_meta( $store_id, 'sk_profile_settings', $settings );
+            return;
+        }
+
         /*
          * Without LUD-21, the address is not adopted.
          *
@@ -383,8 +392,8 @@ class Settings {
         $lud21 = self::check_lud21( $raw );
 
         if ( is_wp_error( $lud21 ) ) {
+            // The old address stays, and so does what is known about it.
             $settings['lightning_address'] = $prev_settings['lightning_address'] ?? '';
-            $settings['lightning_lud21']   = false;
 
             update_user_meta( $store_id, 'sk_profile_settings', $settings );
 
@@ -405,6 +414,7 @@ class Settings {
 
     private function save_nwc( int $store_id, array &$settings ) {
         if ( ! empty( $_POST['nwc_remove'] ) && $_POST['nwc_remove'] === '1' ) {
+            self::keep_previous( $store_id, 'nwc' );
             delete_user_meta( $store_id, 'sk_nwc_connection' );
             $settings['lightning_nwc']     = false;
             $settings['lightning_nwc_pay'] = false;
@@ -433,8 +443,13 @@ class Settings {
             return;
         }
 
+        self::keep_previous( $store_id, 'nwc' );
         update_user_meta( $store_id, 'sk_nwc_connection', $encrypted );
         $settings['lightning_nwc'] = $nwc_works;
+        // A connection for zaps only may pay but not create or look up
+        // invoices; it must not put a buy button on the listings.
+        $settings['lightning_nwc_receive'] = $nwc_works
+            && ! array_diff( [ 'make_invoice', 'lookup_invoice' ], (array) ( $info['methods'] ?? [] ) );
         // A connection granted only make_invoice and lookup_invoice can
         // receive but not send. Asked once here, where the wallet is being
         // contacted anyway, instead of on every page that offers a zap.
@@ -487,6 +502,7 @@ class Settings {
 
     private function save_lndhub( int $store_id, array &$settings ) {
         if ( ! empty( $_POST['lndhub_remove'] ) && $_POST['lndhub_remove'] === '1' ) {
+            self::keep_previous( $store_id, 'lndhub' );
             delete_user_meta( $store_id, 'sk_lndhub_connection' );
             $settings['lightning_lndhub'] = false;
             update_user_meta( $store_id, 'sk_profile_settings', $settings );
@@ -514,6 +530,7 @@ class Settings {
             return;
         }
 
+        self::keep_previous( $store_id, 'lndhub' );
         update_user_meta( $store_id, 'sk_lndhub_connection', $encrypted );
         $settings['lightning_lndhub'] = $works;
         update_user_meta( $store_id, 'sk_profile_settings', $settings );
@@ -539,6 +556,55 @@ class Settings {
         }
         $settings = get_user_meta( $vendor_id, 'sk_profile_settings', true );
         return is_array( $settings ) && ! empty( $settings['lightning_lndhub'] );
+    }
+
+    /** How long a replaced connection is still asked about its invoices. */
+    const PREVIOUS_TTL = 26 * HOUR_IN_SECONDS;
+
+    /**
+     * Set a connection aside before it is replaced or removed.
+     *
+     * Invoices it issued can be paid for another day, and only it knows
+     * whether they were.
+     */
+    private static function keep_previous( int $vendor_id, string $kind ): void {
+        $stored = (string) get_user_meta( $vendor_id, "sk_{$kind}_connection", true );
+
+        if ( $stored !== '' ) {
+            update_user_meta( $vendor_id, "sk_{$kind}_previous", $stored );
+            update_user_meta( $vendor_id, "sk_{$kind}_previous_at", time() );
+        }
+    }
+
+    /**
+     * Every connection that may know an open invoice of this vendor.
+     *
+     * @return array<int, array{0:string, 1:object}> [ kind, client ]
+     */
+    public static function settling_clients( int $vendor_id ): array {
+        $clients = [
+            [ 'nwc', self::get_nwc_client( $vendor_id ) ],
+            [ 'lndhub', self::get_lndhub_client( $vendor_id ) ],
+        ];
+
+        foreach ( [ 'nwc' => NWC\Client::class, 'lndhub' => LNDHub\Client::class ] as $kind => $class ) {
+            $since = (int) get_user_meta( $vendor_id, "sk_{$kind}_previous_at", true );
+
+            if ( ! $since ) {
+                continue;
+            }
+
+            if ( $since < time() - self::PREVIOUS_TTL ) {
+                delete_user_meta( $vendor_id, "sk_{$kind}_previous" );
+                delete_user_meta( $vendor_id, "sk_{$kind}_previous_at" );
+                continue;
+            }
+
+            $client    = $class::from_connection_string( Secret::from_user_meta( $vendor_id, "sk_{$kind}_previous" ) );
+            $clients[] = [ $kind, is_wp_error( $client ) ? null : $client ];
+        }
+
+        return array_values( array_filter( $clients, static fn( $entry ) => (bool) $entry[1] ) );
     }
 
     // ── Onchain: Save + Validate ──
@@ -647,8 +713,8 @@ class Settings {
 
     /**
      * Get the next onchain address for a vendor.
-     * xpub: derives next address and increments index.
-     * Static address: returns the stored btc_address.
+     * Derives the next address from the xpub and increments the index.
+     * Empty without a usable xpub, see has_onchain().
      */
     public static function get_next_onchain_address( int $vendor_id ): string {
         if ( self::has_xpub( $vendor_id ) ) {
@@ -696,7 +762,7 @@ class Settings {
             }
         }
 
-        return self::get_btc_address( $vendor_id );
+        return '';
     }
 
     /**
@@ -706,7 +772,10 @@ class Settings {
         if ( ! self::enabled() ) {
             return false;
         }
-        return ! empty( self::get_btc_address( $vendor_id ) ) || self::has_xpub( $vendor_id );
+
+        // An xpub only. On one fixed address any other income of that size
+        // would mark an order as paid, and two buyers could not be told apart.
+        return self::has_xpub( $vendor_id );
     }
 
     /**
@@ -717,7 +786,12 @@ class Settings {
             return false;
         }
 
-        if ( self::has_nwc( $vendor_id ) || self::has_lndhub( $vendor_id ) ) {
+        $settings = get_user_meta( $vendor_id, 'sk_profile_settings', true );
+
+        // Connections saved before the flag existed carry none; the invoice
+        // is checked again when it is created.
+        if ( self::has_lndhub( $vendor_id )
+            || ( self::has_nwc( $vendor_id ) && (bool) ( $settings['lightning_nwc_receive'] ?? true ) ) ) {
             return true;
         }
 
@@ -782,7 +856,7 @@ class Settings {
             $methods = is_array( $info ) ? (array) ( $info['methods'] ?? [] ) : [];
 
             // Without both, a sale could not be invoiced or never be proven.
-            if ( $kind === 'nwc' && $methods && array_diff( [ 'make_invoice', 'lookup_invoice' ], $methods ) ) {
+            if ( $kind === 'nwc' && array_diff( [ 'make_invoice', 'lookup_invoice' ], $methods ) ) {
                 return new \WP_Error( 'nwc_methods', __( 'Diese Verbindung darf keine Rechnungen erstellen und nachsehen. Erlaube in deiner Wallet make_invoice und lookup_invoice.', 'sk-core' ) );
             }
 
@@ -792,12 +866,14 @@ class Settings {
                 return new \WP_Error( 'wallet_store', __( 'Die Verbindung konnte nicht gespeichert werden.', 'sk-core' ) );
             }
 
+            self::keep_previous( $user_id, $kind );
             update_user_meta( $user_id, 'sk_' . $kind . '_connection', $encrypted );
 
             $changes = [ 'lightning_' . $kind => true ];
 
             if ( $kind === 'nwc' ) {
-                $changes['lightning_nwc_pay'] = in_array( 'pay_invoice', $methods, true );
+                $changes['lightning_nwc_pay']     = in_array( 'pay_invoice', $methods, true );
+                $changes['lightning_nwc_receive'] = true;
             }
         } elseif ( $kind === 'address' ) {
             $provable = self::is_local_address( $value )
